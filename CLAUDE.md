@@ -9,3 +9,6 @@ App web instalable (PWA) de un solo archivo, publicada en GitHub Pages para usar
 - El audio usa la voz del sistema (Web Speech API, `en-US`). No reemplazarlo por servicios externos.
 - Después de cada cambio: commit con mensaje en español y `git push`. GitHub Pages publica solo.
 - El usuario no es programador: explicar en español simple, sin jerga, y confirmar antes de borrar o renombrar el repositorio.
+- Los datos están en `const DATA` dentro de `index.html`. En Inglés jurídico, `cl` indica las clases del curso (1 a 15); `concepts` son los conceptos y `cases` los casos prácticos.
+- El avance del usuario (`pron_v2_learned`) y sus palabras propias (`pron_v2_custom`) se guardan en el teléfono. No cambiar esas claves ni el nombre en inglés de una palabra, concepto o caso sin migrarlas.
+- Las notas "En Chile" se verificaron contra LeyChile el 22-12-2026.
