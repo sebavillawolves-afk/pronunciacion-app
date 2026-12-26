@@ -197,7 +197,7 @@ body.conpod #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div class="wrap">
     <div class="title-row">
       <h1>Pronunciación <span class="say">en inglés</span></h1>
-      <span class="count"><span id="count"></span> <button type="button" class="speed" id="speed"></button></span>
+      <span class="count"><span id="count"></span> <button type="button" class="speed" id="speed"></button> <button type="button" class="speed" id="copia">Mi avance</button></span>
     </div>
     <input class="search" id="search" type="search" placeholder="Buscar en inglés, fonética o español" aria-label="Buscar">
     <nav class="tabs" role="tablist" id="tabs"></nav>
@@ -212,6 +212,19 @@ body.conpod #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div class="pb-row pb-full pb-ctl"><button type="button" class="pb-b" data-pod="back" aria-label="Retroceder 10 segundos">−10 s</button><button type="button" class="pb-play" data-pod="toggle"></button><button type="button" class="pb-b" data-pod="fwd" aria-label="Avanzar 10 segundos">+10 s</button><button type="button" class="pb-b" data-pod="rate" id="pbRate" aria-label="Velocidad del episodio"></button></div>
 </div></div>
 
+<dialog id="cdlg" aria-labelledby="cTit">
+  <div class="dlg">
+    <h3 id="cTit">Mi avance</h3>
+    <p id="cRes" style="margin:0"></p>
+    <p style="margin:0">Guarda una copia para recuperar tu avance si cambias de teléfono. Incluye lo aprendido, tus palabras y el avance del podcast.</p>
+    <button type="button" class="btn primary" id="cGuardar">Guardar una copia</button>
+    <button type="button" class="btn" id="cAbrir">Recuperar una copia</button>
+    <input type="file" id="cFile" hidden>
+    <p id="cMsg" role="status" style="margin:0;font-weight:700"></p>
+    <button type="button" class="btn primary" id="cAplicar" hidden>Agregar a este teléfono</button>
+    <div class="dlg-actions"><button type="button" class="btn" id="cCerrar">Cerrar</button></div>
+  </div>
+</dialog>
 <dialog id="dlg">
   <form class="dlg" method="dialog" id="addForm">
     <h3>Agregar palabra</h3>
@@ -941,6 +954,54 @@ document.addEventListener('click',ev=>{
   else if(k==='dl')podDownload(e);
   else if(k==='undl')caches.open(POD_CACHE).then(c=>c.delete(epUrl(e))).then(()=>{podDl.delete(e.id);render()}).catch(()=>{});
 });
+
+/* ---------- copia del avance ---------- */
+// La copia es un archivo de texto. Al recuperarla se suma a lo que ya hay: nunca borra.
+const cdlg=$('#cdlg');let copiaLeida=null;
+const cuenta=(n,s,p)=>n+' '+(n===1?s:p);
+const resumen=c=>[cuenta(c.aprendidas.length,'palabra aprendida','palabras aprendidas'),cuenta(c.propias.length,'palabra propia','palabras propias'),cuenta(Object.values(c.podcast.eps).filter(e=>e.done).length,'episodio escuchado','episodios escuchados')].join(', ');
+function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod}}
+function cMsg(t,aplicar){$('#cMsg').textContent=t;$('#cAplicar').hidden=!aplicar}
+function leerCopia(txt){
+  const o=JSON.parse(txt);if(!o||o.app!=='pronunciacion-app'||o.formato!==1)throw 0;
+  const textos=a=>Array.isArray(a)?a.filter(x=>typeof x==='string'):[];
+  const propias=(Array.isArray(o.propias)?o.propias:[]).filter(p=>p&&typeof p.id==='string'&&p.id.startsWith('c:')&&p.en&&TYPES[p.t]&&p.t!=='verbs').map(p=>{const r={t:p.t};['c','en','f','es','d','ex','n','id'].forEach(k=>r[k]=String(p[k]||''));if(!['f','d','m'].includes(r.d))r.d='f';return r});
+  const eps={},pe=o.podcast&&o.podcast.eps||{};
+  EPISODES.forEach(e=>{const s=pe[e.id];if(s)eps[e.id]={t:Math.min(Math.max(0,+s.t||0),e.dur-1),done:!!s.done,d:+s.d||e.dur}});
+  const f=new Date(o.fecha);
+  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
+}
+function aplicarCopia(c){
+  c.aprendidas.forEach(x=>learned.add(x));c.ocultas.forEach(x=>hidden.add(x));
+  const ids=new Set(custom.map(x=>x.id));c.propias.forEach(x=>{if(!ids.has(x.id))custom.push(x)});
+  // Podcast: manda lo que ya se avanzó en este teléfono; lo demás viene de la copia.
+  const nuevo=!Object.values(pod.eps).some(s=>s.t>0||s.done);
+  for(const id in c.podcast.eps){const s=epSt(id),x=c.podcast.eps[id];s.done=s.done||x.done;if(!(s.t>0)&&x.t>0&&!(podLoaded()&&pod.cur===id)){s.t=x.t;s.d=x.d}}
+  if(nuevo&&!podLoaded()){pod.cur=c.podcast.cur;pod.rate=c.podcast.rate}
+  if(Number.isInteger(c.velocidad)&&VELS[c.velocidad]&&load('pron_v2_vel',null)===null){TTS.vel=c.velocidad;save('pron_v2_vel',TTS.vel)}
+  save(K_LEARN,[...learned]);save(K_HIDDEN,[...hidden]);save(K_CUSTOM,custom);save(K_POD,pod);
+  renderSpeed();render();podBar();
+}
+const cResumen=()=>{$('#cRes').textContent='En este teléfono: '+resumen(armarCopia())+'.'};
+$('#copia').onclick=()=>{copiaLeida=null;cMsg('');cResumen();cdlg.showModal?cdlg.showModal():cdlg.setAttribute('open','')};
+$('#cCerrar').onclick=()=>{cdlg.close?cdlg.close():cdlg.removeAttribute('open')};
+$('#cGuardar').onclick=async()=>{
+  const h=new Date(),dia=[h.getFullYear(),String(h.getMonth()+1).padStart(2,'0'),String(h.getDate()).padStart(2,'0')].join('-');
+  const file=new File([JSON.stringify(armarCopia())],'avance-pronunciacion-'+dia+'.txt',{type:'text/plain'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+    try{await navigator.share({files:[file]});cMsg('Listo. Comprueba que la copia haya quedado donde elegiste.');return}
+    catch(x){if(x&&x.name==='AbortError'){cMsg('No se guardó la copia.');return}}
+  }
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  cMsg('La copia quedó en tus descargas.');
+};
+$('#cAbrir').onclick=()=>$('#cFile').click();
+$('#cFile').onchange=async ev=>{
+  const f=ev.target.files[0];ev.target.value='';if(!f)return;copiaLeida=null;
+  try{if(f.size>5e6)throw 0;copiaLeida=leerCopia(await f.text());cMsg('Copia'+(copiaLeida.fecha?' del '+copiaLeida.fecha:'')+': '+resumen(copiaLeida)+'. Se sumará a lo que ya tienes; no borra nada.',true)}
+  catch(x){copiaLeida=null;cMsg('Ese archivo no es una copia de esta app. Elige el que se llama avance-pronunciacion.')}
+};
+$('#cAplicar').onclick=()=>{if(!copiaLeida)return;aplicarCopia(copiaLeida);copiaLeida=null;cResumen();cMsg('Listo, tu avance quedó en este teléfono.')};
 
 renderTabs();render();renderSpeed();podBar();podCheck();
 document.getElementById('speed').addEventListener('click',()=>{TTS.vel=(TTS.vel+1)%VELS.length;save('pron_v2_vel',TTS.vel);renderSpeed();speak('This is the speed.')});

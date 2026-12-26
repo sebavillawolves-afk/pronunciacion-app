@@ -13,4 +13,5 @@ App web instalable (PWA) de un solo archivo, publicada en GitHub Pages para usar
 - El usuario no es programador: explicar en español simple, sin jerga, y confirmar antes de borrar o renombrar el repositorio.
 - Los datos están en `const DATA` dentro de `index.html`. En Inglés jurídico, `cl` indica las clases del curso (1 a 15); `concepts` son los conceptos y `cases` los casos prácticos.
 - El avance del usuario (`pron_v2_learned`) y sus palabras propias (`pron_v2_custom`) y el avance del podcast (`pron_v2_podcast`) se guardan en el teléfono. No cambiar esas claves ni el nombre en inglés de una palabra, concepto o caso sin migrarlas.
+- El botón **Mi avance** guarda y recupera una copia (archivo de texto, `formato: 1`). Al recuperar se suma, nunca borra. Si se agrega una clave nueva de avance, incluirla en `armarCopia`, `leerCopia` y `aplicarCopia`; las copias antiguas deben seguir funcionando.
 - Las notas "En Chile" se verificaron contra LeyChile el 22-12-2026.
