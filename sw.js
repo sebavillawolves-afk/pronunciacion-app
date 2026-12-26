@@ -1,6 +1,6 @@
 // Guarda la app en el teléfono para usarla sin internet.
 // Al cambiar cualquier archivo, sube el número de versión.
-const VERSION = 'v10';
+const VERSION = 'v11';
 const CACHE = 'pronunciacion-' + VERSION;
 // Episodios descargados por el usuario. No lleva versión: se conservan al actualizar la app.
 const AUDIO = 'podcast-audio';
