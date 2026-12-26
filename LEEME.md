@@ -16,3 +16,4 @@
 - El audio usa la voz del propio iPhone, la misma que lee el texto en voz alta. Para que funcione, el iPhone necesita una voz en inglés descargada: Ajustes > Accesibilidad > Contenido leído > Voces > English > elige una de Estados Unidos. La app pide sonar aunque el teléfono esté en silencio; si aun así no suena, sube el volumen con los botones laterales mientras la app está abierta.
 - Las palabras que agregues en la app quedan guardadas en el iPhone. Las que agregaste en el enlace de Claude no se traspasan.
 - Para actualizarla, pídele los cambios a Claude Code en esta misma carpeta. La app se actualiza sola la próxima vez que la abras con internet.
+- **Podcast:** elige el episodio y toca **Descargar** antes de salir; así suena sin internet. La app recuerda dónde quedaste, incluso si la cierras.

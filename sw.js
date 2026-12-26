@@ -1,7 +1,9 @@
 // Guarda la app en el teléfono para usarla sin internet.
 // Al cambiar cualquier archivo, sube el número de versión.
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE = 'pronunciacion-' + VERSION;
+// Episodios descargados por el usuario. No lleva versión: se conservan al actualizar la app.
+const AUDIO = 'podcast-audio';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
@@ -11,13 +13,31 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== AUDIO).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
+
+// Episodios: si está descargado, sale del teléfono; si no, de internet (sin guardarlo).
+// El iPhone pide el audio por trozos (Range) y exige una respuesta 206.
+async function audio(req) {
+  const c = await caches.open(AUDIO);
+  const res = await c.match(req.url, { ignoreVary: true });
+  if (!res) return fetch(req);
+  const blob = await res.blob(), size = blob.size;
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
+  const head = { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes' };
+  if (!m || (!m[1] && !m[2])) return new Response(blob, { headers: { ...head, 'Content-Length': String(size) } });
+  const start = m[1] ? +m[1] : Math.max(0, size - +m[2]);
+  const end = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+  if (start >= size || start > end) return new Response(null, { status: 416, headers: { 'Content-Range': `bytes */${size}` } });
+  return new Response(blob.slice(start, end + 1, 'audio/mpeg'), { status: 206, statusText: 'Partial Content',
+    headers: { ...head, 'Content-Length': String(end - start + 1), 'Content-Range': `bytes ${start}-${end}/${size}` } });
+}
 
 // Responde desde el teléfono al instante y, si hay internet, actualiza en segundo plano.
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  if (new URL(e.request.url).pathname.includes('/audio/')) { e.respondWith(audio(e.request)); return; }
   e.respondWith(caches.open(CACHE).then(async cache => {
     const cached = await cache.match(e.request, { ignoreSearch: true });
     const network = fetch(e.request).then(res => {

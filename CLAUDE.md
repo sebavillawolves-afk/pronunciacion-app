@@ -6,9 +6,11 @@ App web instalable (PWA) de un solo archivo, publicada en GitHub Pages para usar
 - `sw.js` guarda la app en el teléfono para usarla sin internet. **Cada vez que cambie cualquier archivo, subir `VERSION` en `sw.js`** (v1 → v2…), o el teléfono seguirá mostrando la versión anterior.
 - Si se agrega un archivo nuevo que la app necesite, sumarlo a la lista `FILES` de `sw.js`.
 - No cargar recursos de otros dominios (fuentes, scripts, imágenes): la app debe funcionar sin conexión.
-- El audio usa la voz del sistema (Web Speech API, `en-US`). No reemplazarlo por servicios externos.
+- El audio de las palabras usa la voz del sistema (Web Speech API, `en-US`). No reemplazarlo por servicios externos.
+- Excepción acordada: los episodios de la pestaña Podcast son MP3 pregrabados en `audio/` (voces de Kokoro, licencia Apache 2.0). **No sumarlos a `FILES`** de `sw.js`: el usuario los descarga a pedido al caché `podcast-audio`, que se conserva al cambiar de versión.
+- Los episodios están en `const EPISODES` dentro de `index.html` (frases con tiempos, traducción y palabras usadas). Si se rehace un audio, cambiar el nombre del archivo (`-v1` → `-v2`); si no, quien lo descargó seguirá oyendo el anterior. No cambiar el `id` de un episodio.
 - Después de cada cambio: commit con mensaje en español y `git push`. GitHub Pages publica solo.
 - El usuario no es programador: explicar en español simple, sin jerga, y confirmar antes de borrar o renombrar el repositorio.
 - Los datos están en `const DATA` dentro de `index.html`. En Inglés jurídico, `cl` indica las clases del curso (1 a 15); `concepts` son los conceptos y `cases` los casos prácticos.
-- El avance del usuario (`pron_v2_learned`) y sus palabras propias (`pron_v2_custom`) se guardan en el teléfono. No cambiar esas claves ni el nombre en inglés de una palabra, concepto o caso sin migrarlas.
+- El avance del usuario (`pron_v2_learned`) y sus palabras propias (`pron_v2_custom`) y el avance del podcast (`pron_v2_podcast`) se guardan en el teléfono. No cambiar esas claves ni el nombre en inglés de una palabra, concepto o caso sin migrarlas.
 - Las notas "En Chile" se verificaron contra LeyChile el 22-12-2026.
