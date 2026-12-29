@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Prueba voz">
+<link rel="manifest" href="prueba-voz.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Prueba de voz</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F7F8FA;color:#1D2733;font:17px/1.45 -apple-system,system-ui,sans-serif;padding:calc(16px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));max-width:620px;margin:auto}
+h1{font-size:24px;margin:0 0 6px}h2{font-size:18px;margin:0 0 4px}p{margin:0 0 10px}
+.modo{padding:10px 12px;border-radius:10px;background:#FFF1D6;margin:12px 0}.modo.si{background:#DFF3E6}
+section{background:#fff;border:1px solid #DDE2E8;border-radius:14px;padding:14px;margin:14px 0}
+.frase{font-size:22px;font-weight:600;margin:8px 0}
+button{font:inherit;font-weight:600;min-height:48px;padding:10px 16px;border-radius:12px;border:1px solid #1D2733;background:#fff;color:#1D2733;margin:0 6px 8px 0}
+button.p{background:#1D2733;color:#fff}button.on{background:#B3261E;border-color:#B3261E;color:#fff}button:disabled{opacity:.4}
+.oido{min-height:28px}.ok{color:#17693A}.no{color:#B3261E;text-decoration:underline}
+.est{font-size:15px;color:#4A5766}
+textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:10px;border:1px solid #AAB4C0;border-radius:10px;min-height:76px}
+</style></head><body>
+<h1>Prueba de voz</h1>
+<p>Haz las tres pruebas en orden. En cada una, di la frase en inglés y mira si aparece escrita.</p>
+<div class="modo" id="modo"></div>
+<div id="pruebas"></div>
+<section><h2>4. Dictado del teclado (respaldo)</h2>
+<p>Toca el cuadro, cambia el teclado a inglés, toca el micrófono del teclado y di:</p>
+<div class="frase" lang="en">The contract is valid.</div>
+<textarea id="dictado" lang="en" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Texto dictado"></textarea></section>
+<section><h2>Resultado</h2><p>Cópialo y pégalo en el chat con Claude.</p>
+<button class="p" id="copiar">Copiar resultado</button><span id="copiado" class="est" role="status"></span>
+<textarea id="informe" readonly rows="9" aria-label="Resultado"></textarea></section>
+<script>
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const $=id=>document.getElementById(id);
+const PR=[
+ {t:'1. Solo micrófono',f:'The contract is valid.'},
+ {t:'2. Después de la voz de la app',f:'We need to discuss the agreement.',pre:'Escuchar la frase',voz:1},
+ {t:'3. Después de un podcast',f:'The company will pay the damages.',pre:'Escuchar 5 segundos de podcast'}];
+const res=PR.map(()=>({intentos:[]}));
+let activo=null;
+const audio=new Audio('audio/clase-10-v2.mp3');audio.preload='none';
+$('modo').className='modo'+(app?' si':'');
+$('modo').textContent=app?'Abierta desde la pantalla de inicio: es el modo que queremos probar.'
+ :'Abierta en el navegador. Para que la prueba valga, ábrela desde la pantalla de inicio: Compartir → Agregar a inicio.';
+const norm=s=>s.toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9' ]/g,' ').split(/\s+/).filter(Boolean);
+// Marca las palabras de la frase que aparecen, en orden, en lo escuchado.
+function marcar(frase,dicho){
+ const a=norm(frase),b=norm(dicho),L=Array.from({length:a.length+1},()=>Array(b.length+1).fill(0));
+ for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)L[i][j]=a[i]===b[j]?1+L[i+1][j+1]:Math.max(L[i+1][j],L[i][j+1]);
+ const r=[];let i=0,j=0;
+ while(i<a.length){if(j<b.length&&a[i]===b[j]){r.push([a[i],1]);i++;j++}else if(j<b.length&&L[i][j+1]>L[i+1][j])j++;else{r.push([a[i],0]);i++}}
+ return r}
+PR.forEach((p,n)=>{
+ const s=document.createElement('section');
+ s.innerHTML=`<h2>${p.t}</h2><div class="frase" lang="en">${p.f}</div>${p.pre?`<button id="pre${n}">${p.pre}</button>`:''}<button class="p" id="mic${n}"${p.pre?' disabled':''}>Hablar</button><div class="est" id="est${n}" role="status">${p.pre?'Primero escucha y luego toca Hablar.':'Toca Hablar y di la frase.'}</div><div class="oido" id="oido${n}" lang="en"></div>`;
+ $('pruebas').append(s);
+ if(p.pre)$('pre'+n).onclick=()=>previo(n);
+ $('mic'+n).onclick=()=>activo?activo.parar():hablar(n)});
+function previo(n){
+ if(activo){$('est'+n).textContent='Primero toca Detener en la otra prueba.';return}
+ const est=$('est'+n),b=$('pre'+n);b.disabled=true;est.textContent='Sonando…';
+ let listo=false;
+ const fin=(ok,x)=>{if(listo)return;listo=true;clearTimeout(t);b.disabled=false;res[n].audio=ok?'sonó':'falló: '+x;
+  if(ok)$('mic'+n).disabled=false;est.textContent=ok?'Ahora toca Hablar y di la frase.':'El audio no sonó ('+x+'). Intenta de nuevo.';informe()};
+ const t=setTimeout(()=>{audio.pause();fin(false,'sin respuesta')},20000);
+ if(PR[n].voz){
+  if(!window.speechSynthesis)return fin(false,'sin voz del sistema');
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(PR[n].f);u.lang='en-US';
+  const v=speechSynthesis.getVoices().find(v=>v.lang.replace('_','-')==='en-US');if(v)u.voice=v;
+  u.onend=()=>fin(true);u.onerror=e=>fin(false,e.error);speechSynthesis.speak(u);
+ }else{
+  try{audio.currentTime=0}catch(e){}
+  audio.play().then(()=>setTimeout(()=>{audio.pause();fin(true)},5000)).catch(e=>fin(false,e.name))}}
+function hablar(n){
+ const est=$('est'+n),b=$('mic'+n),o=$('oido'+n),p=PR[n],t0=Date.now(),ev=[];
+ const nota=x=>ev.push(x+' '+((Date.now()-t0)/1000).toFixed(1)+'s');
+ let texto='',error='',cerrado=false,arranco=false,r,t1,t2,t3;o.textContent='';
+ const fin=cuelgue=>{if(cerrado)return;cerrado=true;[t1,t2,t3].forEach(clearTimeout);activo=null;b.textContent='Hablar de nuevo';b.classList.remove('on');
+  if(cuelgue)try{r.abort()}catch(e){}
+  const m=texto?marcar(p.f,texto):[],k=m.filter(x=>x[1]).length;
+  res[n].intentos.push({texto,error,cuelgue,ev,k,de:norm(p.f).length});
+  if(texto){est.textContent=`Entendió: “${texto}”. Coinciden ${k} de ${m.length} palabras.`;
+   o.replaceChildren(...m.flatMap(([w,ok])=>{const s=document.createElement('span');s.className=ok?'ok':'no';s.textContent=w;return[s,' ']}))}
+  else est.textContent=error==='not-allowed'||error==='service-not-allowed'?'El iPhone no dio permiso. Revisa el micrófono y que Dictado o Siri estén activados.'
+   :cuelgue?'Se quedó pegado: '+cuelgue+'.':'No escribió nada'+(error?' ('+error+')':'')+'. Intenta otra vez.';
+  informe()};
+ if(!SR){error='no disponible';return fin()}
+ r=new SR();r.lang='en-US';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+ r.onstart=()=>{nota('inicio');arranco=true;est.textContent='Escuchando… di la frase.'};
+ r.onaudiostart=()=>nota('micrófono');r.onspeechstart=()=>nota('voz');
+ r.onresult=e=>{if(!texto)nota('texto');texto=Array.from(e.results).map(x=>x[0].transcript).join(' ').replace(/\s+/g,' ').trim();if(!cerrado)o.textContent=texto};
+ r.onerror=e=>{error=e.error;nota('error '+e.error)};
+ r.onend=()=>{nota('fin');fin()};
+ activo={parar(){if(t3)return;est.textContent='Procesando…';nota('detener');try{r.stop()}catch(e){}t3=setTimeout(()=>fin('no terminó al detenerlo'),4000)}};
+ b.textContent='Detener';b.classList.add('on');est.textContent='Abriendo el micrófono…';
+ // El primer uso muestra avisos de permiso: se da tiempo para responderlos.
+ t1=setTimeout(()=>{if(!arranco)fin('el micrófono no se abrió')},25000);
+ t2=setTimeout(()=>activo&&activo.parar(),40000);
+ try{r.start()}catch(e){error=e.name;fin()}}
+function informe(){
+ const l=['PRUEBA DE VOZ '+new Date().toLocaleString('es-CL'),'Modo: '+(app?'app instalada':'navegador'),'Reconocimiento: '+(SR?'existe':'NO existe')];
+ PR.forEach((p,n)=>{l.push(p.t+(p.pre?' [audio: '+(res[n].audio||'sin probar')+']':'')+(res[n].intentos.length?'':': sin probar'));
+  res[n].intentos.forEach((x,i)=>l.push(`  ${i+1}) ${x.texto?`FUNCIONA ${x.k}/${x.de}: "${x.texto}"`:'SIN TEXTO'}${x.error?' error='+x.error:''}${x.cuelgue?' PEGADO: '+x.cuelgue:''} | ${x.ev.join(', ')}`))});
+ l.push('4. Dictado: '+($('dictado').value.trim()||'sin probar'),navigator.userAgent);
+ $('informe').value=l.join('\n')}
+$('dictado').oninput=informe;
+$('copiar').onclick=async()=>{informe();const a=$('informe');let ok=true;
+ try{await navigator.clipboard.writeText(a.value)}catch(e){a.focus();a.setSelectionRange(0,a.value.length);ok=document.execCommand('copy')}
+ $('copiado').textContent=ok?'Copiado.':'Mantén presionado el texto para copiarlo.'};
+informe();
+</script></body></html>
