@@ -192,6 +192,15 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .pb-ctl{justify-content:center;margin-top:8px}
 #podseek{flex:1;min-width:0;height:28px;accent-color:var(--accent)}
 .pb-time{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.hab-fr{font-family:var(--head);font-weight:700;font-size:1.5rem;line-height:1.35;margin:10px 0}
+.hab-ok{color:var(--ok)}
+.hab-no{color:var(--bad);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.hab-est{min-height:1.5em;margin:12px 0 4px;font-weight:700}
+.hab-est.on{color:var(--accent)}
+.hab-go{min-height:52px;font-size:1.05rem}
+.quiz-card .btn:disabled,.seg button:disabled{opacity:.5}
+.hab-txt{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:8px 0}
+#habDet{margin-top:14px}
 body.conpod main.wrap{padding-bottom:calc(200px + env(safe-area-inset-bottom,0px))}
 body.conpod #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 </style>
@@ -220,7 +229,7 @@ body.conpod #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div class="dlg">
     <h3 id="cTit">Mi avance</h3>
     <p id="cRes" style="margin:0"></p>
-    <p style="margin:0">Guarda una copia para recuperar tu avance si cambias de teléfono. Incluye lo aprendido, tus palabras y el avance del podcast.</p>
+    <p style="margin:0">Guarda una copia para recuperar tu avance si cambias de teléfono. Incluye lo aprendido, tus palabras y el avance del podcast y de Hablar.</p>
     <button type="button" class="btn primary" id="cGuardar">Guardar una copia</button>
     <button type="button" class="btn" id="cAbrir">Recuperar una copia</button>
     <input type="file" id="cFile" hidden>
@@ -352,7 +361,7 @@ function unlockTTS(ev){
   try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';speechSynthesis.speak(u)}catch(e){}
 }
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,unlockTTS,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sesionAudio()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.tab!=='hab')sesionAudio()});
 
 let curUtt=null,toastTimer=null;
 function toast(msg){
@@ -361,26 +370,31 @@ function toast(msg){
   el.textContent=msg;el.className=msg?'show':'';
   clearTimeout(toastTimer);if(msg)toastTimer=setTimeout(()=>{el.className=''},7000);
 }
-function speak(text){
-  if(!TTS.ok){toast('Este navegador no permite reproducir audio. Abre la página en Safari o Chrome.');return}
+// "fin" recibe true cuando la voz termina y false si no sonó.
+function speak(text,fin){
+  const listo=ok=>{if(fin){const f=fin;fin=null;f(ok)}};
+  if(recViva){toast('Espera a que termine la escucha.');return listo(false)}
+  if(!TTS.ok){toast('Este navegador no permite reproducir audio. Abre la página en Safari o Chrome.');return listo(false)}
   const s=window.speechSynthesis;
   podPause();
   unlockTTS();
   if(!TTS.voice)pickVoice();
-  if(TTS.total&&!TTS.english){toast(AVISO_VOZ);return}
+  if(TTS.total&&!TTS.english){toast(AVISO_VOZ);return listo(false)}
   const u=new SpeechSynthesisUtterance(text);
   u.lang=(TTS.voice&&TTS.voice.lang)||'en-US';if(TTS.voice)u.voice=TTS.voice;
   u.rate=VELS[TTS.vel].r;u.volume=1;u.pitch=1;
   let started=false;
   u.onstart=()=>{started=true;toast('')};
-  u.onerror=e=>{if(e&&e.error!=='interrupted'&&e.error!=='canceled')toast('No se pudo reproducir el audio ('+(e.error||'error')+'). Revisa el volumen y que el teléfono no esté en silencio.')};
+  u.onend=()=>listo(true);
+  if(fin)setTimeout(()=>listo(false),40000);
+  u.onerror=e=>{listo(false);if(e&&e.error!=='interrupted'&&e.error!=='canceled')toast('No se pudo reproducir el audio ('+(e.error||'error')+'). Revisa el volumen y que el teléfono no esté en silencio.')};
   curUtt=u;
   const lanzar=()=>{try{s.resume()}catch(e){}try{s.speak(u)}catch(e){}};
   // Hablar justo después de cancelar deja el audio trabado en el iPhone: se espera un instante.
   if(s.speaking||s.pending){try{s.cancel()}catch(e){}setTimeout(lanzar,140)}else lanzar();
   // Si el iPhone ignoró el primer intento, se repite una vez.
   setTimeout(()=>{if(!started&&!s.speaking&&!s.pending&&curUtt===u)lanzar()},700);
-  setTimeout(()=>{if(!started&&!s.speaking)toast('El audio no comenzó. Revisa que el teléfono no esté en modo silencio y que el volumen esté alto. Si abriste la página dentro de otra app, ábrela en Safari.')},2500);
+  setTimeout(()=>{if(!started&&!s.speaking&&curUtt===u){listo(false);toast('El audio no comenzó. Revisa que el teléfono no esté en modo silencio y que el volumen esté alto. Si abriste la página dentro de otra app, ábrela en Safari.')}},2500);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){e.preventDefault();e.stopPropagation();speak(b.dataset.say)}},true);
 const SPK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
@@ -488,7 +502,7 @@ function tenseTable(v){
 const ED={t:'La terminación -ed suena /t/ (ej: worked → "uorkt")',d:'La terminación -ed suena /d/ (ej: played → "pléid")',id:'La terminación -ed suena /id/: agrega una sílaba (ej: wanted → "uántid")',irr:'Verbo irregular: el pasado no termina en -ed, hay que memorizarlo'};
 
 /* ---------- estado de la vista ---------- */
-const TABS=[['all','Todas'],['pod','Podcast'],['work','Trabajo'],['daily','Día a día'],['legal','Legal'],['jur','Inglés jurídico'],['verbs','Verbos'],['trap','Trampas'],['sounds','Sonidos'],['tenses','Tiempos verbales'],['quiz','Práctica']];
+const TABS=[['all','Todas'],['pod','Podcast'],['hab','Hablar'],['work','Trabajo'],['daily','Día a día'],['legal','Legal'],['jur','Inglés jurídico'],['verbs','Verbos'],['trap','Trampas'],['sounds','Sonidos'],['tenses','Tiempos verbales'],['quiz','Práctica']];
 let state={tab:'all',cat:'',dif:'',q:'',limit:60,open:new Set(),jview:'v',cl:'',st:''};
 
 function renderTabs(){
@@ -496,9 +510,10 @@ function renderTabs(){
 }
 $('#tabs').addEventListener('click',e=>{
   const b=e.target.closest('[data-tab]');if(!b)return;
-  state.tab=b.dataset.tab;state.cat='';state.limit=60;renderTabs();render();podBar();window.scrollTo(0,0);
+  const antes=state.tab;
+  state.tab=b.dataset.tab;if(antes==='hab'&&state.tab!=='hab')habSalir();state.cat='';state.limit=60;renderTabs();render();podBar();window.scrollTo(0,0);
 });
-$('#search').addEventListener('input',e=>{state.q=e.target.value.trim().toLowerCase();state.limit=60;if(['tenses','quiz','sounds','pod'].includes(state.tab)){state.tab='all';renderTabs()}render();podBar()});
+$('#search').addEventListener('input',e=>{state.q=e.target.value.trim().toLowerCase();state.limit=60;if(['tenses','quiz','sounds','pod','hab'].includes(state.tab)){if(state.tab==='hab')habSalir();state.tab='all';renderTabs()}render();podBar()});
 
 function filtered(){
   let items=allItems();
@@ -604,6 +619,7 @@ function render(){
   if(state.tab==='sounds')return renderSounds();
   if(state.tab==='quiz')return renderQuiz();
   if(state.tab==='pod')return renderPod();
+  if(state.tab==='hab')return renderHab();
   if(state.tab==='jur'&&state.jview==='c')return renderConcepts();
   if(state.tab==='jur'&&state.jview==='s')return renderCases();
   let pool=state.tab==='all'?all:all.filter(i=>i.t===state.tab);
@@ -842,6 +858,8 @@ function podPlay(id,desde){
   const nuevo=id&&id!==pod.cur;
   if(nuevo){podSave();pod.cur=id}
   const e=epOf(pod.cur);if(!e)return;
+  if(recViva){try{recViva.abort()}catch(x){}}
+  if(state.tab==='hab')habV.turno++;
   try{if(TTS.ok)speechSynthesis.cancel()}catch(x){}
   sesionAudio();
   const t=desde!==undefined?desde:phraseStart(e,podPos());
@@ -1010,12 +1028,199 @@ document.addEventListener('click',ev=>{
   else if(k==='undl')caches.open(POD_CACHE).then(c=>c.delete(epUrl(e))).then(()=>{podDl.delete(e.id);render()}).catch(()=>{});
 });
 
+/* ---------- hablar: escucha y repite ---------- */
+// Reglas comprobadas en el iPhone (29-12-2026): antes de cada escucha debe sonar la voz, o el micrófono abre pero no oye;
+// se espera 0,4 s, se crea un reconocedor nuevo y se deja terminar solo (cortarlo puede dejarlo sordo).
+const K_HAB='pron_v2_hablar', SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let hab=Object.assign({src:'pod',ep:EPISODES[0].id,pos:{},t:'',d:''},load(K_HAB,{}));
+if(!hab.pos||typeof hab.pos!=='object')hab.pos={};
+let habV={fase:'',res:null,msg:'',lista:null,i:0,oido:'',turno:0,dict:false}, recViva=null;
+
+/* comparación: iguala contracciones, números y palabras que suenan igual */
+const UNI='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '),DEC=',,twenty,thirty,forty,fifty,sixty,seventy,eighty,ninety'.split(',');
+const ORD={one:'first',two:'second',three:'third',five:'fifth',eight:'eighth',nine:'ninth',twelve:'twelfth'};
+function numEn(n){
+  if(n<20)return [UNI[n]];
+  if(n<100)return [DEC[Math.floor(n/10)],...(n%10?[UNI[n%10]]:[])];
+  for(const [v,w] of [[1e6,'million'],[1000,'thousand'],[100,'hundred']])if(n>=v)return [...numEn(Math.floor(n/v)),w,...(n%v?numEn(n%v):[])];
+}
+const IGUALES=['to two too','their there','your youre','its','hear here','by buy bye','for four','know no','knows nose','right write','week weak','weeks weeks','new knew','wait weight','would wood','one won','sale sail','sales sails','principal principle','principals principles','council counsel','brake break','see sea','meet meat','whole hole','peace piece','our hour are','ours hours','waive wave','waived waved','waiver waver','lien lean','liens leans','cite site sight','eight ate','be bee','in inn','or oar','so sew','some sum','son sun','which witch','weather whether','threw through','past passed','paid payed','wear where','role roll','real reel','fair fare','plain plane','mail male','cent sent scent','capital capitol','higher hire','find fined','seller cellar','sell cell','ok okay','mr mister','mrs misses','dr doctor','red read','way weigh','wont want','due do dew','aloud allowed','board bored','clause claws','cause cuz','miner minor','presence presents','assistance assistants','tenants tenance','residence residents','patience patients','dollar dollars','checque check cheque','judgement judgment'];
+const GRUPO=new Map();IGUALES.forEach(g=>g.split(' ').forEach(p=>{if(!GRUPO.has(p))GRUPO.set(p,g.split(' ')[0])}));
+const ES_S=new Set('it that he she what there here who where how let everyone everything nobody someone'.split(' '));
+function fichas(p){
+  let t=p.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[‘’]/g,"'").replace(/^[^a-z0-9$]+|[^a-z0-9%]+$/g,'');
+  if(!t)return [];
+  const n=/^(\$?)(\d[\d,]*)(?:\.(\d+)|:(\d\d))?(%|st|nd|rd|th|s)?$/.exec(t);
+  if(n){
+    const v=+n[2].replace(/,/g,'');if(v>=1e9)return [t];
+    const r=numEn(v);
+    if(n[3]&&+n[3])r.push(...(n[1]?['dollars',...numEn(+n[3]),'cents']:['point',...[...n[3]].map(d=>UNI[d])]));
+    else if(n[1])r.push('dollars');
+    if(n[4]&&+n[4])r.push(...numEn(+n[4]));
+    if(n[5]==='%')r.push('percent');
+    else if(/^(st|nd|rd|th)$/.test(n[5]||'')){const u=r.pop();r.push(ORD[u]||(u.endsWith('y')?u.slice(0,-1)+'ieth':u+'th'))}
+    return r;
+  }
+  if(/[^a-z0-9'.]/.test(t))return t.split(/[^a-z0-9'.$%]+/).flatMap(fichas);
+  t=t.replace(/\./g,'');
+  if(t==="won't")return ['will','not'];if(t==="can't"||t==='cannot')return ['can','not'];if(t==='gonna')return ['going','to'];
+  const c=/^(.+?)(n't|'re|'ll|'ve|'m|'d|'s)$/.exec(t);
+  if(c){
+    if(c[2]!=="'s")return [c[1],{"n't":'not',"'re":'are',"'ll":'will',"'ve":'have',"'m":'am',"'d":"'d"}[c[2]]];
+    if(ES_S.has(c[1]))return [c[1],"'s"];
+  }
+  return [t.replace(/'/g,'')];
+}
+const LIBRE={"'d":['would','had'],"'s":['is','has','us']};
+const suena=(a,b)=>a===b||(GRUPO.get(a)||a)===(GRUPO.get(b)||b)||(LIBRE[a]||[]).includes(b)||(LIBRE[b]||[]).includes(a);
+// Devuelve cada palabra de la frase con ok=true si se reconoció, en orden.
+function comparar(frase,dicho){
+  const pal=frase.split(/\s+/).filter(Boolean).map(w=>({w,n:fichas(w)})),a=pal.flatMap((p,k)=>p.n.map(x=>({x,k}))),b=dicho.split(/\s+/).flatMap(fichas);
+  const A=a.length,B=b.length,T=Array.from({length:A+3},()=>new Array(B+3).fill(0)),paso={};
+  // También une o separa: "layoffs" = "lay offs".
+  for(let i=A-1;i>=0;i--)for(let j=B-1;j>=0;j--){
+    let m=T[i+1][j],q=[1,0,0];if(T[i][j+1]>m){m=T[i][j+1];q=[0,1,0]}
+    const op=(di,dj)=>{if(T[i+di][j+dj]+di>m){m=T[i+di][j+dj]+di;q=[di,dj,1]}};
+    if(suena(a[i].x,b[j]))op(1,1);
+    if(j+1<B&&a[i].x===b[j]+b[j+1])op(1,2);
+    if(i+1<A&&a[i].x+a[i+1].x===b[j])op(2,1);
+    T[i][j]=m;paso[i+','+j]=q;
+  }
+  const ok=new Array(A).fill(false);let i=0,j=0;
+  while(i<A&&j<B){const [di,dj,s]=paso[i+','+j];if(s)for(let k=0;k<di;k++)ok[i+k]=true;i+=di;j+=dj}
+  return pal.map((p,k)=>({w:p.w,vacia:!p.n.length,ok:a.every((x,y)=>x.k!==k||ok[y])}));
+}
+/* ficha de cada palabra: fonética en español e IPA */
+let habIdx=null;
+function fichaDe(w){
+  if(!habIdx){
+    habIdx=new Map();
+    const pon=(t,f,i)=>{const p=String(t||'').replace(/\s*\(.*?\)/g,'').split(' / '),g=String(f||'').split(' / '),h=String(i||'').split(' / ');
+      p.forEach((x,k)=>{x=x.toLowerCase().trim().replace(/[.!?]+$/,'');if(x&&f&&!/\s/.test(x)&&!habIdx.has(x))habIdx.set(x,{w:x,f:p.length===g.length?g[k]:g[0],i:p.length===h.length?h[k]:h[0]})})};
+    const cu=[...baseWords,...custom];
+    cu.filter(x=>x.t!=='trap').forEach(x=>pon(x.en,x.f,x.i));
+    baseVerbs.forEach(v=>{pon(v.b,v.bf,v.bi);pon(v.p,v.pf,v.pi);pon(v.pt,v.ptf,v.pti);pon(v.g,v.gf,v.gi);if(v.b!=='be'){try{const s=sForm(v);pon(s[0],s[1],sIpa(v))}catch(e){}}});
+    cu.filter(x=>x.t==='trap').forEach(x=>pon(x.en,x.f,x.i));
+  }
+  const t=w.toLowerCase().replace(/[‘’]/g,"'").replace(/^[^a-zà-ÿ]+|[^a-zà-ÿ.]+$/g,'').replace(/\.+$/,'');
+  const sin=t.replace(/'s?$/,'');
+  for(const x of [t,sin,sin.replace(/ies$/,'y'),sin.replace(/es$/,''),sin.replace(/s$/,'')])if(habIdx.has(x))return habIdx.get(x);
+  if(P[t])return {w:t,f:P[t],i:''};
+  // "one-sided": se arma con la ficha de cada parte.
+  const partes=t.split('-').filter(Boolean).map(x=>x===t?null:fichaDe(x));
+  return partes.length>1&&partes.every(Boolean)?{w:t,f:partes.map(x=>x.f).join('-'),i:partes.every(x=>x.i)?partes.map(x=>x.i).join(' '):''}:null;
+}
+/* frases */
+const sirve=x=>{const n=x.split(/\s+/).length;return n>=3&&n<=14&&!/[()\/…"“”]/.test(x)};
+function habLista(){
+  if(hab.src==='pod'){
+    const e=epOf(hab.ep)||EPISODES[0];hab.ep=e.id;
+    habV.lista=e.lines.filter(l=>sirve(l[3])).map(l=>({en:l[3],es:l[4]}));
+    habV.i=Math.min(Math.max(0,Math.floor(+hab.pos[e.id]||0)),habV.lista.length-1);
+  }else{
+    const v=new Set();
+    habV.lista=shuffle(allItems().filter(i=>i.ex&&sirve(i.ex)&&(!hab.t||i.t===hab.t)&&(!hab.d||lvlOf(i)===hab.d)&&!v.has(i.ex)&&v.add(i.ex)).map(i=>({en:i.ex,pal:(i.t==='verbs'?i.b:i.en)+': '+i.es})));
+    habV.i=0;
+  }
+  habNueva();
+}
+function habNueva(){habV.res=null;habV.msg='';habV.oido='';habV.dict=false}
+function habMover(d){
+  const n=habV.lista.length;if(!n)return;
+  habV.i=(habV.i+d+n)%n;if(hab.src==='pod')hab.pos[hab.ep]=habV.i;
+  save(K_HAB,hab);habNueva();
+}
+/* sesión: el micrófono no oye si el audio está fijado como "reproducción" */
+function sesionMicro(){try{if(navigator.audioSession&&navigator.audioSession.type!=='auto')navigator.audioSession.type='auto'}catch(e){}}
+function habSalir(){habV.turno++;if(!recViva)habV.fase='';if(!recViva)sesionAudio()}
+// Un episodio abierto deja sordo al micrófono: se suelta el audio conservando el avance.
+function podSoltar(){
+  if(!au.getAttribute('src'))return;
+  podPause();podSave();au.removeAttribute('src');delete au.dataset.ep;au.load();podPend=null;podBar();
+}
+const habPinta=()=>{if(state.tab==='hab')renderHab()};
+function habEmpezar(){
+  const f=habV.lista&&habV.lista[habV.i];if(!f||habV.fase||recViva)return;
+  if(!SR){habV.msg='Este navegador no reconoce la voz. Usa el dictado del teclado, más abajo.';habV.dict=true;return habPinta()}
+  podSoltar();sesionMicro();habNueva();habV.fase='lee';const turno=++habV.turno;habPinta();
+  speak(f.en,ok=>{
+    if(turno!==habV.turno||state.tab!=='hab'){if(habV.fase==='lee'){habV.fase='';habPinta()}return}
+    if(!ok){habV.fase='';habV.msg='La voz no sonó. Vuelve a tocar el botón.';return habPinta()}
+    setTimeout(()=>{if(turno===habV.turno&&state.tab==='hab'&&habV.fase==='lee')habEscuchar(f,turno)},400);
+  });
+}
+function habEscuchar(f,turno){
+  const r=new SR();let texto='',error='',mudo=false,hecho=false,t;
+  recViva=r;habV.fase='abre';habPinta();
+  const plazo=ms=>{clearTimeout(t);t=setTimeout(()=>{mudo=true;try{r.abort()}catch(e){}fin()},ms)};
+  const fin=()=>{
+    if(hecho)return;hecho=true;clearTimeout(t);recViva=null;habV.fase='';
+    if(state.tab!=='hab')sesionAudio();
+    if(turno!==habV.turno)return habPinta();
+    if(texto)habEvaluar(f,texto);
+    else habV.msg=/not-allowed/.test(error)?'No hay permiso para usar el micrófono. Revisa que Dictado o Siri estén activados en Ajustes, y que la app pueda usar el micrófono. Funciona en la app instalada, no en el enlace de Claude.'
+      :error==='network'?'El reconocimiento de voz necesita internet en este momento.'
+      :error==='audio-capture'?'No se pudo abrir el micrófono. Revisa que otra app no lo esté usando.'
+      :mudo?'No te oí. Toca Repetir. Si vuelve a pasar, cierra la app por completo y ábrela de nuevo.':'No te oí. Toca Repetir y habla cuando diga "Te escucho".';
+    habPinta();
+  };
+  r.lang='en-US';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  r.onstart=()=>{plazo(15000);habV.fase='oye';habPinta()};
+  r.onspeechstart=()=>plazo(30000);
+  r.onresult=e=>{texto=Array.from(e.results).map(x=>x[0].transcript).join(' ').replace(/\s+/g,' ').trim();if(hecho)return;plazo(20000);habV.oido=texto;const o=$('#habOido');if(o)o.textContent=texto};
+  r.onerror=e=>{error=e.error||'error'};
+  r.onend=fin;
+  // La primera vez el iPhone pide permisos: se da tiempo para responder.
+  plazo(40000);
+  try{r.start()}catch(e){error=e.name;fin()}
+}
+function habEvaluar(f,texto){habV.oido=texto;habV.msg='';habV.res=comparar(f.en,texto).filter(x=>!x.vacia).map(x=>{const c=fichaDe(x.w);
+  // Sin ficha y con mayúscula es un nombre propio: el teléfono suele escribirlo distinto, así que no cuenta como error.
+  return {...x,c,nombre:!x.ok&&!c&&/^[^a-z]*[A-Z]/.test(x.w)}})}
+function renderHab(){
+  if(!habV.lista)habLista();
+  const L=habV.lista,f=L[habV.i],R=habV.res,ocup=!!habV.fase||!!recViva;
+  const srcs=[['pod','Frases de los podcast'],['voc','Ejemplos del vocabulario']];
+  const cuentan=R?R.filter(x=>!x.nombre):[],bien=cuentan.filter(x=>x.ok).length,malas=[];
+  if(R){const v=new Set();R.forEach(x=>{const k=x.c?x.c.w:x.w.toLowerCase();if(!x.ok&&!x.nombre&&!v.has(k)){v.add(k);malas.push(x)}})}
+  const dis=ocup?'disabled':'';
+  $('#main').innerHTML=`<section class="guide"><h2>Hablar</h2><p class="lead">Escucha la frase y repítela. La app escribe lo que entendió y marca las palabras que no reconoció. Indica si se te entiende, no la calidad de cada sonido.</p></section>
+    <div class="seg" role="group" aria-label="Qué practicar">${srcs.map(([k,l])=>`<button type="button" data-hab="src" data-v="${k}" aria-pressed="${hab.src===k}" ${dis}>${l}</button>`).join('')}</div>
+    <div class="filters">${hab.src==='pod'?`<select id="habEp" aria-label="Episodio" ${dis}>${EPISODES.map(e=>`<option value="${e.id}" ${e.id===hab.ep?'selected':''}>${esc((e.cl?'Clase '+e.cl:'Reuniones')+': '+e.t)}</option>`).join('')}</select>`
+      :`<select id="habT" aria-label="Tipo de palabra" ${dis}><option value="">Todas</option>${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${hab.t===k?'selected':''}>${l}</option>`).join('')}</select>${difSelect('habD',hab.d)}`}</div>
+    ${!f?'<div class="empty">No hay frases en esta selección.</div>':`<div class="quiz-card">
+      <div class="quiz-sub">Frase ${habV.i+1} de ${L.length}</div>
+      <div class="hab-fr" lang="en">${R?R.map(x=>`<span class="${x.nombre?'':x.ok?'hab-ok':'hab-no'}">${esc(x.w)}</span>`).join(' '):esc(f.en)}</div>
+      <div class="quiz-sub">${esc(f.es||f.pal||'')}</div>
+      <div class="hab-est ${habV.fase==='oye'?'on':''}" role="status">${{lee:'Escucha…',abre:'Abriendo el micrófono…',oye:'Te escucho: repite la frase. Termina solo cuando te quedas en silencio.'}[habV.fase]||(R?(bien===cuentan.length?'¡Muy bien! Se entendió toda la frase.':`Se entendieron ${bien} de ${cuentan.length} palabras.`):esc(habV.msg))}</div>
+      ${R||habV.fase==='oye'?`<div class="quiz-sub">Entendí: <span id="habOido" lang="en">${esc(habV.oido)}</span></div>`:''}
+      <div class="options"><button type="button" class="btn primary hab-go" data-hab="go" ${dis}>${ocup?(habV.fase==='oye'?'Te escucho…':'Espera…'):R||habV.msg?'Repetir':'Escuchar y repetir'}</button></div>
+      <div class="options" style="grid-template-columns:1fr 1fr;margin-top:8px"><button type="button" class="btn" data-hab="ant" ${dis}>Anterior</button><button type="button" class="btn" data-hab="sig" ${dis}>Siguiente</button></div>
+    </div>
+    ${malas.length?`<h3 class="st-h3">Palabras por mejorar</h3><ul class="list">${malas.map(x=>`<li class="entry"><div class="word" lang="en">${esc(x.c?x.c.w:x.w.replace(/[.,;:!?]+$/,''))}</div>${x.c?pron(x.c.f,x.c.i,x.c.w):`<div class="pron">${sayBtn(x.w)}</div>`}</li>`).join('')}</ul>`:''}
+    ${ocup?'':`<details class="tense" id="habDet" ${habV.dict?'open':''}><summary>¿El micrófono no te oye? Usa el dictado del teclado</summary><p class="cat">Toca el cuadro, cambia el teclado a inglés, toca el micrófono del teclado y di la frase.</p><textarea id="habTxt" class="hab-txt" rows="2" lang="en" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Frase dictada"></textarea><button type="button" class="btn" data-hab="rev">Revisar</button></details>`}`}`;
+  const cambia=(id,k)=>{const s=$('#'+id);if(s){s.disabled=ocup;s.onchange=e=>{hab[k]=e.target.value;save(K_HAB,hab);habLista();renderHab()}}};
+  cambia('habEp','ep');cambia('habT','t');cambia('habD','d');
+  const d=$('#habDet');if(d)d.ontoggle=()=>{habV.dict=d.open};
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-hab]');if(!b)return;
+  const k=b.dataset.hab;
+  if(k==='rev'){const t=$('#habTxt').value.trim();if(!t){$('#habTxt').focus();return}habEvaluar(habV.lista[habV.i],t);renderHab();window.scrollTo(0,0);return}
+  if(habV.fase||recViva)return;
+  if(k==='go')return habEmpezar();
+  if(k==='src'){hab.src=b.dataset.v;save(K_HAB,hab);habLista()}
+  else if(k==='sig')habMover(1);
+  else if(k==='ant')habMover(-1);
+  renderHab();
+});
+
 /* ---------- copia del avance ---------- */
 // La copia es un archivo de texto. Al recuperarla se suma a lo que ya hay: nunca borra.
 const cdlg=$('#cdlg');let copiaLeida=null;
 const cuenta=(n,s,p)=>n+' '+(n===1?s:p);
 const resumen=c=>[cuenta(c.aprendidas.length,'palabra aprendida','palabras aprendidas'),cuenta(c.propias.length,'palabra propia','palabras propias'),cuenta(Object.values(c.podcast.eps).filter(e=>e.done).length,'episodio escuchado','episodios escuchados')].join(', ');
-function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod}}
+function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod,hablar:{pos:hab.pos}}}
 function cMsg(t,aplicar){$('#cMsg').textContent=t;$('#cAplicar').hidden=!aplicar}
 function leerCopia(txt){
   const o=JSON.parse(txt);if(!o||o.app!=='pronunciacion-app'||o.formato!==1)throw 0;
@@ -1023,8 +1228,10 @@ function leerCopia(txt){
   const propias=(Array.isArray(o.propias)?o.propias:[]).filter(p=>p&&typeof p.id==='string'&&p.id.startsWith('c:')&&p.en&&TYPES[p.t]&&p.t!=='verbs').map(p=>{const r={t:p.t};['c','en','f','es','d','ex','n','id'].forEach(k=>r[k]=String(p[k]||''));if(!['f','d','m'].includes(r.d))r.d='f';return r});
   const eps={},pe=o.podcast&&o.podcast.eps||{};
   EPISODES.forEach(e=>{const s=pe[e.id];if(s)eps[e.id]={t:Math.min(Math.max(0,+s.t||0),e.dur-1),done:!!s.done,d:+s.d||e.dur}});
+  const pos={},ph=o.hablar&&o.hablar.pos||{};
+  EPISODES.forEach(e=>{const n=Math.floor(+ph[e.id]);if(n>0)pos[e.id]=Math.min(n,e.lines.length-1)});
   const f=new Date(o.fecha);
-  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
+  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,hablar:pos,podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
 }
 function aplicarCopia(c){
   c.aprendidas.forEach(x=>learned.add(x));c.ocultas.forEach(x=>hidden.add(x));
@@ -1034,6 +1241,8 @@ function aplicarCopia(c){
   for(const id in c.podcast.eps){const s=epSt(id),x=c.podcast.eps[id];s.done=s.done||x.done;if(!(s.t>0)&&x.t>0&&!(podLoaded()&&pod.cur===id)){s.t=x.t;s.d=x.d}}
   if(nuevo&&!podLoaded()){pod.cur=c.podcast.cur;pod.rate=c.podcast.rate}
   if(Number.isInteger(c.velocidad)&&VELS[c.velocidad]&&load('pron_v2_vel',null)===null){TTS.vel=c.velocidad;save('pron_v2_vel',TTS.vel)}
+  for(const id in c.hablar)if(!hab.pos[id])hab.pos[id]=c.hablar[id];
+  save(K_HAB,hab);if(!habV.fase&&!recViva)habV.lista=null;
   save(K_LEARN,[...learned]);save(K_HIDDEN,[...hidden]);save(K_CUSTOM,custom);save(K_POD,pod);
   renderSpeed();render();podBar();
 }
