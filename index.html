@@ -380,7 +380,7 @@ function unlockTTS(ev){
   try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';speechSynthesis.speak(u)}catch(e){}
 }
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,unlockTTS,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.tab!=='hab')sesionAudio()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.tab!=='hab'&&!recViva)sesionAudio()});
 
 let curUtt=null,toastTimer=null;
 function toast(msg){
@@ -1685,6 +1685,9 @@ document.addEventListener('click',ev=>{
 const K_EJ='pron_v2_ejercicios';
 let ej=Object.assign({pos:{},fal:{},rol:{},esc:{},t:'1.5',g:'en',r:1},load(K_EJ,{}));
 ['pos','fal','rol','esc'].forEach(k=>{if(!esObj(ej[k]))ej[k]={}});
+// "Con micrófono" solo existe donde hay reconocimiento de voz.
+const ROL_MIC=!!SR;
+if(ej.t==='mic'&&!ROL_MIC)ej.t='1.5';
 const eau=$('#ejaudio'), ejSave=()=>save(K_EJ,ej);
 let ejPend=null, ejReloj=null, ejFin=0, ejVez=0, ejLuz=null;
 let dic={ep:'',i:0,txt:'',res:null,rep:false,ok:0,n:0,msg:''}, rol=null;
@@ -1694,8 +1697,9 @@ const falDe=id=>Array.isArray(ej.fal[id])?ej.fal[id]:[];
 function ejCarga(e){return null}
 const ejPausa=()=>{ejVez++;if(!eau.paused)eau.pause()};
 // Suelta el audio al salir: un reproductor abierto deja sordo al micrófono de Hablar.
-function ejSoltar(){
-  ejVez++;rol=null;if(!eau.getAttribute('src'))return;
+function ejSoltar(){rol=null;ejLibera()}
+function ejLibera(){
+  ejVez++;if(!eau.getAttribute('src'))return;
   eau.pause();eau.removeAttribute('src');delete eau.dataset.ep;eau.load();ejPend=null;
   const e=epOf(pod.cur);if(e&&podLoaded())podMedia(e);
 }
@@ -1703,9 +1707,9 @@ function ejRitmo(r,mudo){eau.defaultPlaybackRate=eau.playbackRate=r;eau.muted=!!
 // Suena desde el segundo t. Siempre parte de un toque del usuario.
 function ejPlay(t){
   const e=epOf(podView.ep);if(!e||!ejEn())return;
+  if(recViva)return toast('Espera a que termine la escucha.');
   const vez=++ejVez,c=ejCarga(e);
   if(c){toast('Preparando el audio…');c.then(()=>{if(vez===ejVez){toast('');ejPlay(t)}}).catch(()=>toast('No se pudo cargar el episodio. Revisa tu internet y vuelve a intentarlo.'));return}
-  if(recViva){try{recViva.abort()}catch(x){}}
   podPause();try{if(TTS.ok)speechSynthesis.cancel()}catch(x){}
   sesionAudio();
   if(eau.dataset.ep!==e.id||eau.error){ejPend=t;eau.dataset.ep=e.id;eau.src=epUrl(e)+'#t='+t.toFixed(2)}
@@ -1762,11 +1766,13 @@ function dicMover(d){
   dic.res=null;dic.txt='';dic.msg='';
   if(!dic.rep){ej.pos[e.id]=dic.i;ejSave()}
 }
+const PERSONAS=EPISODES.flatMap(x=>Object.values(x.who));
+const nombre=w=>/^[^a-z]*[A-Z]/.test(w)&&(!fichaDe(w)||PERSONAS.includes(w.replace(/[’']s\b|[^\p{L}]/gu,'')));
+const ejCompara=(en,texto)=>comparar(en,texto).filter(x=>!x.vacia).map(x=>({...x,c:fichaDe(x.w),nombre:!x.ok&&nombre(x.w)}));
 function dicRevisa(texto){
   const e=epOf(podView.ep),f=dicFrase(e);if(!f||dic.res)return;
   dic.i=f.i;
-  const pers=EPISODES.flatMap(x=>Object.values(x.who)),nombre=w=>/^[^a-z]*[A-Z]/.test(w)&&(!fichaDe(w)||pers.includes(w.replace(/[’']s\b|[^\p{L}]/gu,'')));
-  const R=comparar(f.en,texto).filter(x=>!x.vacia).map(x=>({...x,c:fichaDe(x.w),nombre:!x.ok&&nombre(x.w)}));
+  const R=ejCompara(f.en,texto);
   const sobra=comparar(texto,f.en).filter(x=>!x.vacia&&!x.ok).map(x=>x.w);
   // Las que suenan igual valen, pero se avisa cómo se escribe aquí.
   const lim=s=>s.split(/\s+/).map(w=>w.toLowerCase().replace(/[‘’]/g,"'").replace(/^[^a-z]+|[^a-z]+$/g,'')).filter(Boolean),mias=lim(texto),suyas=lim(f.en),eq=[];
@@ -1829,9 +1835,9 @@ function rolEmpieza(oir){
 }
 // Entra a un turno. En el del usuario, el audio sigue en silencio (y más lento, para darle tiempo) o espera su toque.
 function rolEntra(k){
-  rol.k=rol.ver=k;rol.espera=false;
+  rol.k=rol.ver=k;rol.espera=false;rol.fase=rol.msg=rol.oido='';rol.res=null;
   const mio=rol.mio(k);
-  if(mio&&ej.t==='yo'){rol.espera=true;ejRitmo(ej.r);eau.pause()}
+  if(mio&&['yo','mic'].includes(ej.t)){rol.espera=true;ejRitmo(ej.r);eau.pause()}
   else ejRitmo(mio?ej.r/(+ej.t||1):ej.r,mio);
   rolPinta();
 }
@@ -1844,17 +1850,67 @@ function rolTick(t){
 }
 function rolFin(){rol.fin=true;rol.espera=false;ejRitmo(ej.r);if(!eau.paused)eau.pause();rolPinta()}
 function rolDesde(k){
-  rol.fin=rol.espera=false;rol.k=k-1;rol.ver=k; // el reloj entra solo al turno k
+  rol.fin=rol.espera=false;rol.fase=rol.msg=rol.oido='';rol.res=null;rol.k=k-1;rol.ver=k; // el reloj entra solo al turno k
   ejRitmo(ej.r);
   ejPlay(k?rolLim(k-1)+0.01:Math.max(0,rol.T[0].a-0.4));
 }
 function rolPausa(){
-  if(!rol||rol.fin)return;
+  if(!rol||rol.fin||rol.fase)return;
   if(rol.espera)return rolSigue();
   if(!eau.paused)return ejPausa();
   ejPlay(eau.currentTime);
 }
 function rolSigue(){if(rol.k>=rol.T.length-1)return rolFin();rolDesde(rol.k+1)}
+// Turno con micrófono: las mismas reglas de Hablar (soltar el audio, tono, 0,4 s, reconocedor nuevo que termina solo).
+function rolOye(){
+  if(!rol||!rol.espera||rol.fase||recViva)return;
+  const R=rol,k=rol.k,sigue=()=>rol===R&&R.k===k&&R.espera&&ejEn();
+  const falla=m=>{if(rol!==R)return;R.fase='';R.msg=m;rolPinta()};
+  podSoltarTodo();sesionMicro();try{speechSynthesis.cancel()}catch(e){}
+  R.fase='tono';R.msg=R.oido='';R.res=null;rolPinta();
+  const tras=ok=>{
+    if(!sigue())return R.fase='';
+    if(!ok)return falla('No se pudo preparar el micrófono. Toca Hablar otra vez.');
+    setTimeout(()=>{if(sigue()&&!recViva)rolEscucha(R,k);else R.fase=''},400);
+  };
+  habTono().then(tras,()=>tras(false));
+}
+function podSoltarTodo(){const R=rol;podSoltar();rol=R} // podSoltar cierra la escena; aquí debe seguir abierta
+function rolEscucha(R,k){
+  const r=new SR();let texto='',error='',mudo=false,hecho=false,t;
+  recViva=r;R.fase='abre';rolPinta();
+  const plazo=ms=>{clearTimeout(t);t=setTimeout(()=>{mudo=true;try{r.abort()}catch(e){}fin()},ms)};
+  const fin=()=>{
+    if(hecho)return;hecho=true;clearTimeout(t);recViva=null;R.fase='';
+    if(state.tab!=='hab')sesionAudio();else habPinta();
+    if(rol!==R||R.k!==k)return;
+    if(texto){R.oido=texto;R.res=ejCompara(R.T[k].l.map(l=>l[3]).join(' '),texto)}
+    else R.msg=/not-allowed/.test(error)?'No hay permiso para usar el micrófono. Revisa que Dictado o Siri estén activados en Ajustes, y que la app pueda usar el micrófono.'
+      :error==='network'?'El reconocimiento de voz necesita internet en este momento.'
+      :error==='audio-capture'?'No se pudo abrir el micrófono. Revisa que otra app no lo esté usando.'
+      :'No te oí. Toca Hablar otra vez.'+(mudo?' Si vuelve a pasar, cierra la app por completo y ábrela de nuevo.':'');
+    if(ejEn())rolPinta();
+  };
+  r.lang='en-US';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+  r.onstart=()=>{plazo(15000);R.fase='oye';if(rol===R)rolPinta()};
+  r.onspeechstart=()=>plazo(30000);
+  r.onresult=e=>{texto=Array.from(e.results).map(x=>x[0].transcript).join(' ').replace(/\s+/g,' ').trim();if(hecho)return;plazo(20000);R.oido=texto;const o=$('#rolOido');if(o)o.textContent=texto};
+  r.onerror=e=>{error=e.error||'error'};
+  r.onend=fin;
+  plazo(40000);
+  try{r.start()}catch(e){error=e.name;fin()}
+}
+// Tarjeta del turno con micrófono: guion, estado y resultado.
+function rolMic(t){
+  const R=rol.res,cu=R?R.filter(x=>!x.nombre):[],bien=cu.filter(x=>x.ok).length,malas=[],oc=!!rol.fase,v=new Set();
+  if(R)R.forEach(x=>{const k=x.c?x.c.w:x.w.toLowerCase();if(!x.ok&&!x.nombre&&!v.has(k)){v.add(k);malas.push(x)}});
+  return `${R?`<div class="hab-fr rol-fr" lang="en">${R.map(x=>`<span class="${x.nombre?'':x.ok?'hab-ok':'hab-no'}">${esc(x.w)}</span>`).join(' ')}</div>`:rolGuion(t)}
+    <div class="hab-est ${rol.fase==='oye'?'on':''}" role="status">${{tono:'Habla después del tono…',abre:'Abriendo el micrófono…',oye:'Te escucho. Termina solo cuando te quedas en silencio.'}[rol.fase]||(R?(bien===cu.length?'¡Muy bien! Se entendió todo.':`Se entendieron ${bien} de ${cu.length} palabras.`):esc(rol.msg))}</div>
+    ${R||rol.fase==='oye'?`<div class="quiz-sub">Entendí: <span id="rolOido" lang="en">${esc(rol.oido)}</span></div>`:''}
+    ${malas.map(x=>x.c?pron(x.c.f,x.c.i,x.c.w).replace('class="pron"','class="pron" style="justify-content:center"'):'').join('')}
+    <div class="options">${R?'<button type="button" class="btn primary hab-go" data-ej="ya">Seguir</button><button type="button" class="btn" data-ej="mic">Decirla otra vez</button>'
+      :`<button type="button" class="btn primary hab-go" data-ej="mic" ${oc?'disabled':''}>${oc?(rol.fase==='oye'?'Te escucho…':'Espera…'):'Hablar'}</button><button type="button" class="btn" data-ej="ya" ${oc?'disabled':''}>Seguir sin hablar</button>`}</div>`;
+}
 function rolGuion(t){
   if(ej.g==='no')return '<div class="es">Di tu parte de memoria.</div>';
   return `<div class="hab-fr rol-fr" ${ej.g==='es'?'':'lang="en"'}>${esc(t.l.map(l=>l[ej.g==='es'?4:3]).join(' '))}</div>`;
@@ -1866,7 +1922,7 @@ function rolCard(e){
     const T=S[n],p=T[0];
     return `<div class="quiz-card"><div class="quiz-sub">Escena ${n+1} de ${S.length} · ${mmss(T[T.length-1].b-p.a)} min</div>
       <div class="quiz-prompt" style="font-size:1.4rem">Tú eres ${esc(e.who[yo])}</div>
-      <div class="quiz-sub">${esc(e.who[otro])} habla con su voz. Cuando te toca, el audio se calla y tú dices la frase.<br>Empieza ${p.q===yo?'tu parte':esc(e.who[otro])}.</div>
+      <div class="quiz-sub">${esc(e.who[otro])} habla con su voz. ${ej.t==='mic'?'Cuando te toca, tocas Hablar, dices la frase y ves qué se te entendió.':'Cuando te toca, el audio se calla y tú dices la frase.'}<br>Empieza ${p.q===yo?'tu parte':esc(e.who[otro])}.</div>
       <div class="options"><button type="button" class="btn primary hab-go" data-ej="rol">Empezar</button><button type="button" class="btn hab-go" data-ej="rolo">Escuchar antes la escena completa</button></div></div>`;
   }
   if(rol.fin)return `<div class="quiz-card"><div class="quiz-prompt" style="font-size:1.4rem">${rol.oir?'Ahora te toca a ti':'Terminaste la escena'}</div>
@@ -1875,11 +1931,11 @@ function rolCard(e){
   const k=rol.ver,t=rol.T[k],mio=rol.mio(k),ant=rol.T[k-1],sig=rol.T[k+1],pausa=eau.paused&&!rol.espera&&ejPend===null;
   return `<div class="quiz-card rol-card ${mio?'mio':''}"><div class="quiz-sub">Turno ${k+1} de ${rol.T.length}</div>
     <div class="rol-q">${mio?`Tu turno, ${esc(e.who[t.q])}`:esc(e.who[t.q])}</div>
-    ${mio?rolGuion(t):`<div class="hab-fr rol-fr" lang="en">${rolTexto(t)}</div>`}
+    ${mio&&ej.t==='mic'?rolMic(t):`${mio?rolGuion(t):`<div class="hab-fr rol-fr" lang="en">${rolTexto(t)}</div>`}
     <div class="ep-prog"><i id="rolBar" style="width:0"></i></div>
     <div class="rol-sig">${mio||rol.oir?'':`${ant&&ej.g!=='en'?`<p>Tu frase era: <span lang="en">${rolTexto(ant)}</span></p>`:''}${sig&&ej.g!=='no'?`<p><b>Después dices:</b> <span>${esc(sig.l.map(l=>l[ej.g==='es'?4:3]).join(' '))}</span></p>`:''}`}</div>
-    <div class="options">${rol.espera?'<button type="button" class="btn primary hab-go" data-ej="ya">Ya la dije, seguir</button>':`<button type="button" class="btn ${pausa?'primary ':''}hab-go" data-ej="pau">${pausa?'Seguir':'Pausar'}</button>`}</div>
-    <div class="options" style="grid-template-columns:1fr 1fr;margin-top:8px"><button type="button" class="btn" data-ej="atr">Turno anterior</button><button type="button" class="btn" data-ej="sal">Terminar</button></div></div>`;
+    <div class="options">${rol.espera?'<button type="button" class="btn primary hab-go" data-ej="ya">Ya la dije, seguir</button>':`<button type="button" class="btn ${pausa?'primary ':''}hab-go" data-ej="pau">${pausa?'Seguir':'Pausar'}</button>`}</div>`}
+    <div class="options" style="grid-template-columns:1fr 1fr;margin-top:8px"><button type="button" class="btn" data-ej="atr" ${rol.fase?'disabled':''}>Turno anterior</button><button type="button" class="btn" data-ej="sal" ${rol.fase?'disabled':''}>Terminar</button></div></div>`;
 }
 function rolPinta(){const c=$('#rolCard'),e=epOf(podView.ep);if(c&&e)c.innerHTML=rolCard(e)}
 function rolHTML(e){
@@ -1887,16 +1943,17 @@ function rolHTML(e){
   return `<div class="seg" role="group" aria-label="Tu personaje">${['A','B'].map(q=>`<button type="button" data-ej="soy" data-v="${q}" aria-pressed="${yo===q}">Soy ${esc(e.who[q])}</button>`).join('')}</div>
     <div class="filters"><select id="rolEsc" aria-label="Escena">${op(S.map((T,i)=>[i,'Escena '+(i+1)+' de '+S.length]),n)}</select>
       <select id="rolG" aria-label="Guion">${op([['en','Guion en inglés'],['es','Guion en español'],['no','Sin guion']],ej.g)}</select>
-      <select id="rolT" aria-label="Tiempo para hablar">${op([['1','Tiempo justo'],['1.5','Algo más tiempo'],['2','Doble de tiempo'],['yo','Yo aviso']],ej.t)}</select>
+      <select id="rolT" aria-label="Tiempo para hablar">${op([['1','Tiempo justo'],['1.5','Algo más tiempo'],['2','Doble de tiempo'],['yo','Yo aviso'],...(ROL_MIC?[['mic','Con micrófono']]:[])],ej.t)}</select>
       <select id="rolR" aria-label="Velocidad de la voz">${op([[.75,'Voz más lenta'],[.85,'Voz un poco lenta'],[1,'Voz normal'],[1.15,'Voz más rápida']],ej.r)}</select></div>
     <div id="rolCard">${rolCard(e)}</div>`;
 }
 function rolBind(e){
-  const on=(id,fn)=>{const s=$('#'+id);if(s)s.onchange=x=>{ejPausa();rol=null;fn(x.target.value);ejSave();render()}};
+  const on=(id,fn)=>{const s=$('#'+id);if(s)s.onchange=x=>{if(recViva||(rol&&rol.fase)){toast('Espera a que termine la escucha.');return render()}ejPausa();rol=null;fn(x.target.value);ejSave();render()}};
   on('rolEsc',v=>{ej.esc[e.id]=+v});on('rolG',v=>{ej.g=v});on('rolT',v=>{ej.t=v});on('rolR',v=>{ej.r=+v});
 }
 function ejAccion(k,v){
   const e=epOf(podView.ep);if(!e||!ejEn())return;
+  if(recViva||(rol&&rol.fase))return toast('Espera a que termine la escucha.');
   const arriba=()=>window.scrollTo(0,Math.max(0,$('.quiz-card').getBoundingClientRect().top+scrollY-$('.top').offsetHeight-12));
   if(k==='oir')return dicOir(1);
   if(k==='lento')return dicOir(0.7);
@@ -1912,6 +1969,7 @@ function ejAccion(k,v){
   if(k==='escs'){ej.esc[e.id]=rolEsc(e)+1;ejSave();rol=null;render();rolEmpieza(false);return arriba()}
   if(!rol)return;
   if(k==='pau')rolPausa();
+  else if(k==='mic')rolOye();
   else if(k==='ya')rolSigue();
   else if(k==='atr'){rolDesde(Math.max(0,rol.ver-1));rolPinta()}
   else if(k==='sal'){ejPausa();rol=null;rolPinta()}
