@@ -137,6 +137,10 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .semana .algo b{border-color:var(--accent)}
 .semana .todo b{background:var(--ok);border-color:var(--ok);color:var(--paper)}
 .semana .hoy small{color:var(--ink);font-weight:700}
+.silabas{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.silabas .opt{min-width:64px;min-height:48px;padding:10px 14px;font-size:1.2rem}
+.opt:disabled{opacity:1}
+.opt[data-pick]:disabled:not(.right):not(.wrong){color:var(--muted)}
 .cuando{display:block;font-weight:400;font-size:.8rem;color:var(--muted)}
 .phon u,.son u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .ipa{font-family:"Segoe UI","Noto Sans","DejaVu Sans","Lucida Grande","Arial Unicode MS",sans-serif;color:var(--muted);font-size:1rem}
@@ -238,7 +242,7 @@ body.conpod #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div class="dlg">
     <h3 id="cTit">Mi avance</h3>
     <p id="cRes" style="margin:0"></p>
-    <p style="margin:0">Guarda una copia para recuperar tu avance si cambias de teléfono. Incluye lo aprendido, el repaso de Hoy, tus palabras y el avance del podcast y de Hablar.</p>
+    <p style="margin:0">Guarda una copia para recuperar tu avance si cambias de teléfono. Incluye lo aprendido, el repaso de Hoy, tus palabras, tus aciertos en pares mínimos y el avance del podcast y de Hablar.</p>
     <button type="button" class="btn primary" id="cGuardar">Guardar una copia</button>
     <button type="button" class="btn" id="cAbrir">Recuperar una copia</button>
     <input type="file" id="cFile" hidden>
@@ -782,12 +786,14 @@ function renderSounds(){
 }
 
 /* ---------- práctica ---------- */
-let quiz={mode:'cards',src:'all',dif:'',cur:null,ok:0,bad:0,missed:[],revealed:false,answered:false,opts:[],reviewOnly:false,cl:'',st:''};
+let quiz={mode:'cards',src:'all',dif:'',cur:null,ok:0,bad:0,missed:[],revealed:false,answered:false,opts:[],reviewOnly:false,cl:'',st:'',par:'',ac:'',oyo:false,antes:''};
 function quizPool(){
+  if(quiz.mode==='pares'){const ids=new Set(quiz.missed);return pares().filter(p=>(!quiz.par||p.k===quiz.par)&&(!quiz.reviewOnly||ids.has(p.id)))}
   let items=quiz.mode==='concept'?DATA.concepts:allItems();
   if(quiz.mode==='concept')items=items.filter(i=>inClass(i,quiz.cl));
   else if(quiz.mode==='verbs')items=items.filter(i=>i.t==='verbs'&&i.b!=='be');
-  else if(quiz.src!=='all')items=items.filter(i=>i.t===quiz.src);
+  else if(quiz.src!=='all'&&!(quiz.mode==='acento'&&quiz.ac==='nv'))items=items.filter(i=>i.t===quiz.src);
+  if(quiz.mode==='acento')items=items.filter(acentoSirve);
   if(quiz.src==='jur'&&['cards','phon'].includes(quiz.mode))items=items.filter(i=>inClass(i,quiz.cl));
   items=items.filter(i=>inStatus(i,quiz.st));
   if(quiz.dif&&quiz.mode!=='concept')items=items.filter(i=>lvlOf(i)===quiz.dif);
@@ -798,9 +804,11 @@ const qEn=i=>i.t==='verbs'?i.b:i.en, qPh=i=>i.t==='verbs'?i.bf:i.f;
 function nextQ(){
   const pool=quizPool();
   if(!pool.length){quiz.cur=null;return}
-  quiz.cur=pool[Math.floor(Math.random()*pool.length)];
-  quiz.revealed=false;quiz.answered=false;
-  if(quiz.mode==='concept'){
+  quiz.cur=quiz.mode==='pares'?parElige(pool):pool[Math.floor(Math.random()*pool.length)];
+  quiz.revealed=false;quiz.answered=false;quiz.oyo=false;
+  if(quiz.mode==='pares'){quiz.antes=quiz.cur.id;quiz.ans=quiz.cur.l[Math.random()<.5?0:1].w}
+  else if(quiz.mode==='acento')quiz.ans=String(acentoDe(quiz.cur).t);
+  else if(quiz.mode==='concept'){
     const o=shuffle(DATA.concepts.filter(c=>c!==quiz.cur));
     const near=o.filter(c=>c.cat===quiz.cur.cat).slice(0,2);
     quiz.opts=shuffle([quiz.cur.en,...[...near,...o.filter(c=>!near.includes(c))].slice(0,3).map(c=>c.en)]);
@@ -812,6 +820,7 @@ function nextQ(){
 }
 function mark(ok){
   ok?quiz.ok++:quiz.bad++;
+  if(quiz.mode==='pares')oidoAnota(quiz.cur.k,ok);
   if(!ok){if(!quiz.missed.includes(quiz.cur.id))quiz.missed.push(quiz.cur.id);repFalla(quiz.cur.id)}
   if(ok&&quiz.reviewOnly)quiz.missed=quiz.missed.filter(x=>x!==quiz.cur.id);
 }
@@ -819,10 +828,12 @@ const quizMissed=()=>{const ids=new Set(quiz.missed),r=quiz.reviewOnly;quiz.revi
 function renderQuiz(){
   if(!quiz.cur)nextQ();
   const c=quiz.cur;
-  const modes=[['cards','Tarjetas'],['phon','Elige la pronunciación'],['verbs','Pasado de verbos'],['concept','Conceptos jurídicos']];
+  const modes=[['cards','Tarjetas'],['phon','Elige la pronunciación'],['pares','Pares mínimos'],['acento','Acento'],['verbs','Pasado de verbos'],['concept','Conceptos jurídicos']];
   const srcs=[['all','Todas'],['work','Trabajo'],['daily','Día a día'],['legal','Legal'],['jur','Inglés jurídico'],['verbs','Verbos'],['trap','Trampas']];
   let body='';
-  if(!c){body=`<div class="empty">${quiz.reviewOnly?'No quedan palabras falladas. Buen trabajo.':'No hay palabras en esta selección.'}</div>`}
+  if(!c){body=`<div class="empty">${quiz.reviewOnly?(quiz.mode==='pares'?'No quedan pares fallados.':'No quedan palabras falladas.')+' Buen trabajo.':'No hay palabras en esta selección.'}</div>`}
+  else if(quiz.mode==='pares')body=parHTML(c);
+  else if(quiz.mode==='acento')body=acentoHTML(c);
   else if(quiz.mode==='cards'){
     body=`<div class="quiz-card"><div class="quiz-sub">¿Cómo se pronuncia y qué significa?</div>
       <div class="quiz-prompt">${esc(qEn(c))}</div>
@@ -848,13 +859,13 @@ function renderQuiz(){
   }
   $('#main').innerHTML=`
     <div class="seg" role="group" aria-label="Modo">${modes.map(([k,l])=>`<button type="button" aria-pressed="${quiz.mode===k}" data-mode="${k}">${l}</button>`).join('')}</div>
-    <div class="filters">${['cards','phon'].includes(quiz.mode)?`<select id="qsrc" aria-label="Palabras a practicar">${srcs.map(([k,l])=>`<option value="${k}" ${quiz.src===k?'selected':''}>${l}</option>`).join('')}</select>`:''}${quiz.mode==='concept'||(quiz.src==='jur'&&quiz.mode!=='verbs')?classSelect('qcl',quiz.cl):''}${quiz.mode!=='concept'?difSelect('qdif',quiz.dif):''}${statusSelect('qst',quiz.st)}</div>
+    <div class="filters">${quiz.mode==='pares'?`<select id="qpar" aria-label="Sonidos a comparar"><option value="">Todos los sonidos, mezclados</option>${Object.entries(PARES).map(([k,[t]])=>`<option value="${k}" ${quiz.par===k?'selected':''}>${esc(t)}${oidoPct(k)===null?'':' · '+oidoPct(k)+'%'}</option>`).join('')}</select>`:''}${quiz.mode==='acento'?`<select id="qac" style="flex-basis:100%" aria-label="Qué practicar">${AC_TIPOS.map(([k,t])=>`<option value="${k}" ${quiz.ac===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${['cards','phon'].includes(quiz.mode)||(quiz.mode==='acento'&&quiz.ac!=='nv')?`<select id="qsrc" aria-label="Palabras a practicar">${srcs.map(([k,l])=>`<option value="${k}" ${quiz.src===k?'selected':''}>${l}</option>`).join('')}</select>`:''}${quiz.mode==='concept'||(quiz.src==='jur'&&['cards','phon'].includes(quiz.mode))?classSelect('qcl',quiz.cl):''}${!['concept','pares'].includes(quiz.mode)?difSelect('qdif',quiz.dif):''}${quiz.mode==='pares'?'':statusSelect('qst',quiz.st)}</div>
     ${body}
-    ${c&&(quiz.revealed||quiz.answered)?`<div class="row-actions" style="justify-content:center">${learnBtn(c.id)}</div>`:''}
-    <div class="score"><span>Correctas: ${quiz.ok} · Por repasar: ${quiz.bad}</span>
-      ${quizMissed()||quiz.reviewOnly?`<button type="button" class="linkbtn" data-q="review">${quiz.reviewOnly?'Practicar todas':'Repasar falladas ('+quizMissed()+')'}</button>`:''}</div>`;
+    ${c&&quiz.mode!=='pares'&&(quiz.revealed||quiz.answered)?`<div class="row-actions" style="justify-content:center">${learnBtn(c.id)}</div>`:''}
+    <div class="score"><span>Correctas: ${quiz.ok} · ${quiz.mode==='pares'?'Falladas':'Por repasar'}: ${quiz.bad}</span>
+      ${quizMissed()||quiz.reviewOnly?`<button type="button" class="linkbtn" data-q="review">${quiz.reviewOnly?'Practicar todas':(quiz.mode==='pares'?'Repetir fallados (':'Repasar falladas (')+quizMissed()+')'}</button>`:''}</div>`;
   const s=$('#qsrc');if(s)s.onchange=e=>{quiz.src=e.target.value;quiz.cur=null;renderQuiz()};
-  [['qdif','dif'],['qcl','cl'],['qst','st']].forEach(([id,k])=>{const el=$('#'+id);if(el)el.onchange=e=>{quiz[k]=e.target.value;quiz.cur=null;renderQuiz()}});
+  [['qdif','dif'],['qcl','cl'],['qst','st'],['qpar','par'],['qac','ac']].forEach(([id,k])=>{const el=$('#'+id);if(el)el.onchange=e=>{quiz[k]=e.target.value;quiz.cur=null;renderQuiz()}});
   document.querySelectorAll('#main [data-mode]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();quizAction('mode',b.dataset.mode)}));
   document.querySelectorAll('#main [data-pick]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();quizAction('pick',b.dataset.pick)}));
   document.querySelectorAll('#main [data-q]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();quizAction('q',b.dataset.q)}));
@@ -864,7 +875,8 @@ function quizAction(kind,val){
   else if(kind==='pick'){if(quiz.answered||!quiz.cur)return;const correct=quiz.mode==='concept'?quiz.cur.en:quiz.ans;quiz.picked=val;quiz.answered=true;mark(val===correct)}
   else if(val==='show'){quiz.revealed=true}
   else if(val==='yes'||val==='no'){mark(val==='yes');nextQ()}
-  else if(val==='next'){nextQ()}
+  else if(val==='next'){nextQ();if(quiz.mode==='pares'&&quiz.cur)return quizAction('q','oir')}
+  else if(val==='oir'){if(!quiz.cur)return;quiz.oyo=true;renderQuiz();return speak(quiz.ans)}
   else if(val==='review'){quiz.reviewOnly=!quiz.reviewOnly;quiz.cur=null}
   renderQuiz();
 }
@@ -948,6 +960,127 @@ function altPasado(v){
   return [v.p,o];
 }
 
+/* ---------- pares mínimos: dos palabras que cambian en un solo sonido ---------- */
+// Clave: [sonidos, consejo, pares]. Todas las palabras tienen ficha. No usar las que se escriben igual y suenan distinto
+// (live, close, use, lead, tear…): la voz del teléfono podría leer la otra.
+const PARES={
+  'i':['i: larga / i corta','La larga estira los labios como en una sonrisa. La corta es breve y relajada, entre "i" y "e".','deed/did eat/it he\'s/his steal/still reach/rich seek/sick heat/hit seat/sit field/filled leased/list feel/fill feeling/filling leaving/living seating/sitting sleep/slip sleeping/slipping reason/risen'],
+  'ie':['i corta / e','Para la "e" la boca se abre más que para la "i" corta.','bill/bell bid/bed will/well him/hem win/when tin/ten lift/left lit/let sit/set sitting/setting fill/fell hid/head wrist/rest'],
+  'aeu':['æ / a corta','Para æ abre bien la boca y piensa en "e". La "a" corta es breve, con la boca casi cerrada.','staff/stuff match/much cat/cut began/begun ran/run drank/drunk rang/rung sang/sung'],
+  'ae':['æ / e','Para æ la mandíbula baja más que para la "e".','man/men sad/said vast/vest bad/bed had/head land/lend sat/set'],
+  'ao':['a corta / a: abierta','La corta es breve, con la boca casi cerrada. La abierta sale desde atrás, con la boca bien abierta.','cut/caught come/calm but/bought bus/boss'],
+  'ou':['ou / o','"ou" se desliza: los labios terminan redondeados. La otra se queda quieta.','boat/bought note/not owner/honor goat/got own/on won\'t/want cold/called low/law so/saw'],
+  'ei':['ei / e','"ei" se desliza hacia la "i". La "e" es corta y no se mueve.','date/debt main/men late/let bail/bell wait/wet pain/pen later/letter sailing/selling fail/fell sail/sell'],
+  'er':['er / ar, or','En "er" la lengua se recoge desde el comienzo: vocal y "r" suenan juntas.','firm/farm firm/form heard/hard hurt/heart burn/barn shirt/short work/walk worked/walked working/walking'],
+  'bv':['b / v','Para la "v" los dientes de arriba tocan el labio de abajo y el aire vibra. Para la "b" se juntan los dos labios.','best/vest boat/vote ban/van bail/veil bury/very buried/varied burying/varying'],
+  'sz':['s / s que vibra','En la segunda vibra la garganta, como el zumbido de una abeja.','cease/seize house/how\'s'],
+  'zt':['z / t','Para la "z" la punta de la lengua asoma entre los dientes y el aire sale sin cortarse.','death/debt thought/taught through/true both/boat three/tree'],
+  'zs':['z / s','Para la "z" la punta de la lengua asoma entre los dientes. Para la "s" queda detrás.','growth/gross thing/sing thought/sought thumb/some fourth/force worth/worse faith/face'],
+  'dd':['đ / d','Para đ la lengua roza los dientes y el aire sigue saliendo. La "d" inglesa corta el aire de golpe.','they/day though/dough'],
+  'sh':['sh / ch','"sh" es un soplo continuo, como para pedir silencio. "ch" empieza con un golpe.','cash/catch wish/which share/chair shoe/chew'],
+  'ss':['sh / s','Para "sh" los labios se adelantan y la lengua va más atrás.','show/so shoe/sue she/see short/sort sheet/seat partial/parcel'],
+  'fin':['Final: d / t, g / k','No te comas la última consonante. Antes de "d" o "g" la vocal dura más; antes de "t" o "k" se corta.','lied/light ride/right hide/height led/let said/set seed/seat played/plate add/at god/got grand/grant grade/great hard/heart sad/sat tied/tight feed/feet road/wrote stayed/state heard/hurt spend/spent send/sent lend/lent build/built hid/hit broad/brought bag/back pig/pick'],
+  'ini':['Comienzo: d / t, g / k, b / p','Al comienzo, "t", "k" y "p" sueltan un soplo de aire. "d", "g" y "b" no.','die/tie down/town drew/true died/tied dying/tying good/could grew/crew guard/card glass/class game/came gum/come big/pig bar/par bound/pound'],
+  'ng':['ng / n','En "ng" la lengua se apoya atrás, como en "tango", sin que se oiga la "g".','sung/son wing/win rung/run rang/ran bang/ban'],
+  'mn':['Final: m / n','Para la "m" final cierra los labios. En español solemos cambiarla por "n".','some/son seem/seen term/turn']
+};
+const K_PAR='pron_v2_pares'; // contraste → últimas 20 respuestas ("1" acierto, "0" error)
+let oido=load(K_PAR,{});if(!oido||typeof oido!=='object'||Array.isArray(oido))oido={};
+let paresL=null;
+function pares(){
+  if(paresL)return paresL;
+  const es=new Map(),pon=(w,t)=>String(w||'').split(' / ').forEach(x=>{x=x.toLowerCase();if(!es.has(x))es.set(x,t)});
+  baseWords.filter(w=>w.t!=='trap').forEach(w=>pon(letrasDe(w.en),w.es));baseVerbs.forEach(v=>pon(v.b,v.es));
+  baseVerbs.forEach(v=>{pon(v.p,'Pasado de "'+v.b+'"');pon(v.pt,'Participio de "'+v.b+'"');pon(v.g,'"'+v.b+'" con -ing')});
+  baseWords.forEach(w=>pon(letrasDe(w.en),w.es));
+  return paresL=Object.entries(PARES).flatMap(([k,[,,l]])=>l.split(' ').map(p=>({id:'par:'+k+':'+p,k,l:p.split('/').map(w=>({...fichaDe(w),w,es:es.get(w)||''}))})));
+}
+// Porcentaje de aciertos de un contraste; recién con cinco respuestas.
+const oidoPct=k=>{const r=oido[k]||'';return r.length<5?null:Math.round((r.split('1').length-1)/r.length*100)};
+function oidoAnota(k,ok){oido[k]=((oido[k]||'')+(ok?'1':'0')).slice(-20);save(K_PAR,oido)}
+// Mezclados: los contrastes que más fallas salen más seguido.
+function parElige(pool){
+  const otro=pool.filter(p=>p.id!==quiz.antes),l=otro.length?otro:pool;
+  let c=l;
+  if(!quiz.par&&!quiz.reviewOnly){
+    const ks=[...new Set(l.map(p=>p.k))].map(k=>{const r=oido[k]||'';return [k,r?1+3*(r.split('0').length-1)/r.length:2]});
+    let n=Math.random()*ks.reduce((a,x)=>a+x[1],0);const e=ks.find(x=>(n-=x[1])<=0)||ks[0];
+    c=l.filter(p=>p.k===e[0]);
+  }
+  return c[Math.floor(Math.random()*c.length)];
+}
+function parHTML(c){
+  const [t,consejo]=PARES[c.k],r=quiz.answered;
+  return `<div class="quiz-card"><div class="quiz-sub">${esc(t)}</div>
+    <div class="quiz-prompt" style="font-size:1.4rem">¿Cuál de las dos oyes?</div>
+    <div class="options"><button type="button" class="btn primary hab-go" data-q="oir">${SPK.replace('<svg','<svg width="20" height="20" style="vertical-align:-4px;margin-right:6px"')}${quiz.oyo?'Escuchar otra vez':'Escuchar'}</button></div>
+    <div class="options" style="grid-template-columns:1fr 1fr">${c.l.map(x=>`<button type="button" class="opt ${r?(x.w===quiz.ans?'right':x.w===quiz.picked?'wrong':''):''}" data-pick="${esc(x.w)}" ${r||!quiz.oyo?'disabled':''}><span lang="en">${esc(x.w)}</span><small class="cuando son">${senas(x.f,x.i)}</small></button>`).join('')}</div>
+    ${r?`<div class="reveal" style="text-align:left"><div class="edtag" role="status"><b>${quiz.picked===quiz.ans?'Correcto.':'Sonó "'+esc(quiz.ans)+'".'}</b> Ahora compáralas y repítelas en voz alta.</div>
+      ${c.l.map(x=>`<div style="margin-top:12px"><b lang="en">${esc(x.w)}</b>${pron(x.f,x.i,x.w)}<div class="es">${esc(x.es)}</div></div>`).join('')}
+      <div class="note">${esc(consejo)}</div>
+      <div class="options"><button type="button" class="opt" data-q="next">Siguiente</button></div></div>`:quiz.oyo?'':'<div class="quiz-sub" style="margin-top:12px">Toca Escuchar para empezar.</div>'}
+  </div>`;
+}
+
+/* ---------- entrenador de acento ---------- */
+// Divide la fonética en sílabas a partir del IPA: {s: sílabas, t: la que lleva el acento}. null si no calza.
+const ACENTOS=new Map();
+function silabas(f,i){
+  const key=f+'|'+i;if(ACENTOS.has(key))return ACENTOS.get(key);
+  let o=null;
+  if(f&&i&&i.includes('ˈ')&&!/[ \/]/.test(f+i)){
+    const r=emparejar(f,i)||[],v=r.map((x,k)=>VOC.test(x[0])?k:-1).filter(k=>k>=0);
+    if(v.length>1&&v.length===partesIpa(i).filter(x=>VOC.test(x.s)).length){
+      const s=k=>r[k][0],corte=[0];
+      for(let n=1;n<v.length;n++){
+        const c=v[n]-v[n-1]-1;let k=v[n];
+        if(c){
+          k--;
+          const x=s(k),y=c>1?s(k-1):'';
+          if((/[rl]/.test(x)&&/^[pbkɡf]$/.test(y))||(x==='r'&&/^[tdθ]$/.test(y))||(/[wj]/.test(x)&&/^[kɡtdpbfmvh]$/.test(y)))k--;
+          else if(x==='ŋ')k++;
+        }
+        corte.push(r[k][1]);
+      }
+      const l=corte.map((c,k)=>f.slice(c,corte[k+1])),t=v.findIndex(k=>r[k][3]);
+      // La tilde de la fonética debe caer en la misma sílaba que el acento del IPA.
+      if(t>=0&&l.every((x,k)=>/[áéíóú]/.test(x)===(k===t)))o={s:l,t};
+    }
+  }
+  ACENTOS.set(key,o);return o;
+}
+const acentoDe=c=>c.t==='verbs'?silabas(c.bf,c.bi):silabas(c.f,c.i);
+// Palabras que cambian de significado según el acento (récord / ricórd): id → la otra ficha.
+let doblesM=null;
+function dobles(){
+  if(doblesM)return doblesM;
+  doblesM=new Map();const g={};
+  baseWords.filter(w=>w.t==='trap'&&/^Homógrafos/.test(w.c)&&acentoDe(w)).forEach(w=>(g[letrasDe(w.en)]=g[letrasDe(w.en)]||[]).push(w));
+  Object.values(g).forEach(([a,b])=>{if(b&&acentoDe(a).t!==acentoDe(b).t){doblesM.set(a.id,b);doblesM.set(b.id,a)}});
+  return doblesM;
+}
+// Terminaciones que fijan el acento: [terminación, sílaba contada desde el final, explicación].
+const REGLAS_AC=[[/[st]ions?$/,2,'Con -tion o -sion, el acento va justo antes de la terminación.'],[/ity$/,3,'Con -ity, el acento va justo antes de la terminación.'],[/ical$/,3,'Con -ical, el acento va justo antes de la terminación.'],[/ic$/,2,'Con -ic, el acento suele ir justo antes de la terminación.'],[/cian$/,2,'Con -cian, el acento va justo antes de la terminación.'],[/[tc]ial$/,2,'Con -tial o -cial, el acento va justo antes de la terminación.'],[/(ee|eer)$/,1,'Con -ee o -eer, el acento suele ir en la terminación misma.'],[/ify$/,3,'Con -ify, el acento va justo antes de la terminación.'],[/ology$/,3,'Con -ology, el acento va en la primera "o" de la terminación.'],[/ate$/,3,'En palabras de tres o más sílabas con -ate, el acento suele ir dos sílabas antes del final.']];
+function reglaAc(c){
+  const z=acentoDe(c),r=z&&!dobles().has(c.id)&&REGLAS_AC.find(([re,n])=>re.test(letrasDe(qEn(c)))&&z.s.length>=n&&z.s.length-z.t===n&&(n>1||z.s.length>2));
+  return r?r[2]:'';
+}
+const AC_TIPOS=[['','Todas las palabras'],['nv','Cambian según el acento'],['reg','Terminaciones con regla']];
+// Fuera las que admiten dos acentos, salvo las fichas que ya distinguen cada significado.
+const acentoSirve=c=>!!acentoDe(c)&&(dobles().has(c.id)||!DOS_ACENTOS.has(letrasDe(qEn(c))))&&(quiz.ac==='nv'?dobles().has(c.id):quiz.ac!=='reg'||!!reglaAc(c));
+function acentoHTML(c){
+  const z=acentoDe(c),r=quiz.answered,otra=dobles().get(c.id),di=c.t==='verbs'?(c.bs||c.b):spokenOf(c),regla=reglaAc(c);
+  return `<div class="quiz-card"><div class="quiz-sub">¿Qué sílaba suena más fuerte?</div>
+    <div class="quiz-prompt" lang="en">${esc(String(qEn(c)).replace(/\s*\(.*?\)/g,''))}</div><div class="quiz-sub">${esc(c.es)}</div>
+    <div class="silabas">${z.s.map((x,k)=>{const y=sinAcento(x);return `<button type="button" class="opt ${r?(k===z.t?'right':String(k)===quiz.picked?'wrong':''):''}" data-pick="${k}" ${r?'disabled':''}>${esc(r&&k===z.t?x.toUpperCase():y)}</button>`}).join('')}</div>
+    ${r?`<div class="reveal"><div style="display:flex;justify-content:center">${c.t==='verbs'?pron(c.bf,c.bi,di):pron(c.f,c.i,di)}</div>
+      ${otra?`<div class="note" style="text-align:left">Con el acento en la otra sílaba significa: ${esc(otra.es)}.${pron(otra.f,otra.i,spokenOf(otra))}</div>`:regla?`<div class="note" style="text-align:left">${esc(regla)}</div>`:''}
+      <div class="edtag">Repítela en voz alta: esa sílaba es más fuerte, más larga y más aguda; las demás se achican.</div>
+      <div class="options"><button type="button" class="opt" data-q="next">Siguiente</button></div></div>`
+    :`<div class="row-actions" style="justify-content:center;margin-top:16px"><button type="button" class="btn" data-say="${esc(di)}">Escuchar primero</button></div>`}
+  </div>`;
+}
+
 /* ---------- hoy: repaso espaciado y sesión del día ---------- */
 // v: palabra → [nivel, fecha en que toca]. dia: cola de hoy. reg: lo hecho cada día. t: tipo de las palabras nuevas.
 const K_REP='pron_v2_repaso', PLAZOS=[1,3,7,21], HOY_REP=20, HOY_NUEVAS=5, HOY_FRASES=5, HOY_POD=120;
@@ -1017,9 +1150,9 @@ function hoyDomina(id){
     hoyV.ver=false;repSave();render();
   });
 }
-// Las falladas en Práctica entran al repaso y tocan mañana. Los conceptos no: ahí se practica el significado.
+// Las falladas en Práctica entran al repaso y tocan mañana. Los conceptos no (se practica el significado) ni los pares mínimos (se practica el oído).
 function repFalla(id){
-  if(String(id).startsWith('concepto:'))return;
+  if(/^(concepto|par):/.test(id))return;
   hoyDia();rep.v[id]=[0,diaMas(PLAZOS[0])];
   if(rep.dia.cola.includes(id)&&!rep.dia.fal.includes(id))rep.dia.fal.push(id);
   repSave();
@@ -1539,7 +1672,7 @@ document.addEventListener('click',ev=>{
 const cdlg=$('#cdlg');let copiaLeida=null;
 const cuenta=(n,s,p)=>n+' '+(n===1?s:p);
 const resumen=c=>[cuenta(c.aprendidas.length,'palabra aprendida','palabras aprendidas'),cuenta(c.propias.length,'palabra propia','palabras propias'),cuenta(Object.values(c.podcast.eps).filter(e=>e.done).length,'episodio escuchado','episodios escuchados'),cuenta(Object.keys(c.repaso.v).length,'palabra en repaso','palabras en repaso')].join(', ');
-function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod,hablar:{pos:hab.pos},repaso:{v:rep.v,reg:rep.reg,t:rep.t}}}
+function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod,hablar:{pos:hab.pos},repaso:{v:rep.v,reg:rep.reg,t:rep.t},pares:oido}}
 function cMsg(t,aplicar){$('#cMsg').textContent=t;$('#cAplicar').hidden=!aplicar}
 function leerCopia(txt){
   const o=JSON.parse(txt);if(!o||o.app!=='pronunciacion-app'||o.formato!==1)throw 0;
@@ -1553,14 +1686,18 @@ function leerCopia(txt){
   const rv={},rg={},ro=esObj(o.repaso)?o.repaso:{},fe=/^\d{4}-\d\d-\d\d$/,tope=diaMas(PLAZOS[PLAZOS.length-1]);
   Object.entries(esObj(ro.v)?ro.v:{}).forEach(([id,x])=>{if(Array.isArray(x)&&PLAZOS[x[0]]&&fe.test(x[1]))rv[id]=[x[0],x[1]>tope?tope:x[1]]});
   Object.entries(esObj(ro.reg)?ro.reg:{}).forEach(([k,x])=>{if(fe.test(k)&&esObj(x)){rg[k]={};['r','h','p','s','rf'].forEach(c=>rg[k][c]=Math.max(0,+x[c]||0))}});
+  // Pares mínimos: las copias antiguas no los traen.
+  const pa={};Object.entries(esObj(o.pares)?o.pares:{}).forEach(([k,x])=>{if(PARES[k]&&/^[01]+$/.test(x))pa[k]=String(x).slice(-20)});
   const f=new Date(o.fecha);
-  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,hablar:pos,repaso:{v:rv,reg:rg,t:TYPES[ro.t]?ro.t:''},podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
+  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,hablar:pos,pares:pa,repaso:{v:rv,reg:rg,t:TYPES[ro.t]?ro.t:''},podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
 }
 function aplicarCopia(c){
   // Repaso: manda lo de este teléfono; de cada día queda lo que más se hizo.
   if(!Object.keys(rep.v).length&&!rep.t)rep.t=c.repaso.t;
   for(const id in c.repaso.v)if(!rep.v[id]&&!learned.has(id))rep.v[id]=c.repaso.v[id];
   for(const k in c.repaso.reg){const a=rep.reg[k]||(rep.reg[k]={r:0,h:0,p:0,s:0,rf:0}),b=c.repaso.reg[k];for(const x in b)a[x]=Math.max(a[x]||0,b[x])}
+  for(const k in c.pares)if(!oido[k])oido[k]=c.pares[k];
+  save(K_PAR,oido);
   c.aprendidas.forEach(x=>learned.add(x));c.ocultas.forEach(x=>hidden.add(x));
   const ids=new Set(custom.map(x=>x.id));c.propias.forEach(x=>{if(!ids.has(x.id))custom.push(x)});
   // Podcast: manda lo que ya se avanzó en este teléfono; lo demás viene de la copia.
