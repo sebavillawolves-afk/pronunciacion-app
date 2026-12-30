@@ -17,5 +17,5 @@
 - Las palabras que agregues en la app quedan guardadas en el iPhone. Las que agregaste en el enlace de Claude no se traspasan.
 - Para actualizarla, pídele los cambios a Claude Code en esta misma carpeta. La app se actualiza sola la próxima vez que la abras con internet.
 - **Podcast:** elige el episodio y toca **Descargar** antes de salir; así suena sin internet. La app recuerda dónde quedaste, incluso si la cierras.
-- **Hablar:** la app lee una frase, tú la repites y ves escrito lo que entendió. La primera vez, acepta los permisos de micrófono y de reconocimiento de voz.
+- **Hablar:** toca **Hablar** y di la frase después del tono, o **Escuchar y repetir** para oírla antes. Verás escrito lo que entendió. La primera vez, acepta los permisos de micrófono y de reconocimiento de voz.
 - **Copia de tu avance:** toca **Mi avance** > **Guardar una copia** y elige dónde dejarla (por ejemplo, iCloud Drive). En el teléfono nuevo, instala la app y toca **Mi avance** > **Recuperar una copia**. Los episodios se descargan de nuevo.

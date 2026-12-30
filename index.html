@@ -1139,15 +1139,28 @@ function podSoltar(){
   podPause();podSave();au.removeAttribute('src');delete au.dataset.ep;au.load();podPend=null;podBar();
 }
 const habPinta=()=>{if(state.tab==='hab')renderHab()};
-function habEmpezar(){
+// Tono breve con Web Audio: reemplaza a la frase para que el micrófono oiga sin tener que escucharla antes.
+async function habTono(){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  if(!actx||actx.state==='closed')actx=new AC();
+  if(actx.state!=='running')await Promise.race([actx.resume(),new Promise(k=>setTimeout(k,1500))]);
+  if(actx.state!=='running')return false;
+  const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+  o.type='sine';o.frequency.setValueAtTime(660,t);o.frequency.setValueAtTime(880,t+0.22);
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.18,t+0.03);g.gain.setValueAtTime(0.18,t+0.38);g.gain.linearRampToValueAtTime(0,t+0.5);
+  o.connect(g);g.connect(actx.destination);
+  return new Promise(k=>{o.onended=()=>k(true);o.start(t);o.stop(t+0.52);setTimeout(()=>k(true),1500)});
+}
+function habEmpezar(directo){
   const f=habV.lista&&habV.lista[habV.i];if(!f||habV.fase||recViva)return;
   if(!SR){habV.msg='Este navegador no reconoce la voz. Usa el dictado del teclado, más abajo.';habV.dict=true;return habPinta()}
-  podSoltar();sesionMicro();habNueva();habV.fase='lee';const turno=++habV.turno;habPinta();
-  speak(f.en,ok=>{
-    if(turno!==habV.turno||state.tab!=='hab'){if(habV.fase==='lee'){habV.fase='';habPinta()}return}
-    if(!ok){habV.fase='';habV.msg='La voz no sonó. Vuelve a tocar el botón.';return habPinta()}
-    setTimeout(()=>{if(turno===habV.turno&&state.tab==='hab'&&habV.fase==='lee')habEscuchar(f,turno)},400);
-  });
+  podSoltar();sesionMicro();habNueva();habV.directo=directo;const previa=habV.fase=directo?'tono':'lee',turno=++habV.turno;habPinta();
+  const sigue=ok=>{
+    if(turno!==habV.turno||state.tab!=='hab'){if(habV.fase===previa){habV.fase='';habPinta()}return}
+    if(!ok){habV.fase='';habV.msg=directo?'No se pudo preparar el micrófono. Vuelve a tocar Hablar o usa Escuchar y repetir.':'La voz no sonó. Vuelve a tocar el botón.';return habPinta()}
+    setTimeout(()=>{if(turno===habV.turno&&state.tab==='hab'&&habV.fase===previa)habEscuchar(f,turno)},400);
+  };
+  if(directo){try{speechSynthesis.cancel()}catch(e){}habTono().then(sigue,()=>sigue(false))}else speak(f.en,sigue);
 }
 function habEscuchar(f,turno){
   const r=new SR();let texto='',error='',mudo=false,hecho=false,t;
@@ -1161,7 +1174,7 @@ function habEscuchar(f,turno){
     else habV.msg=/not-allowed/.test(error)?'No hay permiso para usar el micrófono. Revisa que Dictado o Siri estén activados en Ajustes, y que la app pueda usar el micrófono. Funciona en la app instalada, no en el enlace de Claude.'
       :error==='network'?'El reconocimiento de voz necesita internet en este momento.'
       :error==='audio-capture'?'No se pudo abrir el micrófono. Revisa que otra app no lo esté usando.'
-      :mudo?'No te oí. Toca Repetir. Si vuelve a pasar, cierra la app por completo y ábrela de nuevo.':'No te oí. Toca Repetir y habla cuando diga "Te escucho".';
+      :mudo?(habV.directo?'No te oí. Prueba con Escuchar y repetir.':'No te oí. Inténtalo otra vez.')+' Si vuelve a pasar, cierra la app por completo y ábrela de nuevo.':'No te oí. Inténtalo otra vez y habla cuando diga "Te escucho".';
     habPinta();
   };
   r.lang='en-US';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
@@ -1184,7 +1197,7 @@ function renderHab(){
   const cuentan=R?R.filter(x=>!x.nombre):[],bien=cuentan.filter(x=>x.ok).length,malas=[];
   if(R){const v=new Set();R.forEach(x=>{const k=x.c?x.c.w:x.w.toLowerCase();if(!x.ok&&!x.nombre&&!v.has(k)){v.add(k);malas.push(x)}})}
   const dis=ocup?'disabled':'';
-  $('#main').innerHTML=`<section class="guide"><h2>Hablar</h2><p class="lead">Escucha la frase y repítela. La app escribe lo que entendió y marca las palabras que no reconoció. Indica si se te entiende, no la calidad de cada sonido.</p></section>
+  $('#main').innerHTML=`<section class="guide"><h2>Hablar</h2><p class="lead">Lee la frase en voz alta, o escúchala primero y repítela. La app escribe lo que entendió y marca las palabras que no reconoció. Indica si se te entiende, no la calidad de cada sonido.</p></section>
     <div class="seg" role="group" aria-label="Qué practicar">${srcs.map(([k,l])=>`<button type="button" data-hab="src" data-v="${k}" aria-pressed="${hab.src===k}" ${dis}>${l}</button>`).join('')}</div>
     <div class="filters">${hab.src==='pod'?`<select id="habEp" aria-label="Episodio" ${dis}>${EPISODES.map(e=>`<option value="${e.id}" ${e.id===hab.ep?'selected':''}>${esc((e.cl?'Clase '+e.cl:'Reuniones')+': '+e.t)}</option>`).join('')}</select>`
       :`<select id="habT" aria-label="Tipo de palabra" ${dis}><option value="">Todas</option>${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${hab.t===k?'selected':''}>${l}</option>`).join('')}</select>${difSelect('habD',hab.d)}`}</div>
@@ -1192,9 +1205,9 @@ function renderHab(){
       <div class="quiz-sub">Frase ${habV.i+1} de ${L.length}</div>
       <div class="hab-fr" lang="en">${R?R.map(x=>`<span class="${x.nombre?'':x.ok?'hab-ok':'hab-no'}">${esc(x.w)}</span>`).join(' '):esc(f.en)}</div>
       <div class="quiz-sub">${esc(f.es||f.pal||'')}</div>
-      <div class="hab-est ${habV.fase==='oye'?'on':''}" role="status">${{lee:'Escucha…',abre:'Abriendo el micrófono…',oye:'Te escucho: repite la frase. Termina solo cuando te quedas en silencio.'}[habV.fase]||(R?(bien===cuentan.length?'¡Muy bien! Se entendió toda la frase.':`Se entendieron ${bien} de ${cuentan.length} palabras.`):esc(habV.msg))}</div>
+      <div class="hab-est ${habV.fase==='oye'?'on':''}" role="status">${{tono:'Habla después del tono…',lee:'Escucha…',abre:'Abriendo el micrófono…',oye:'Te escucho: di la frase. Termina solo cuando te quedas en silencio.'}[habV.fase]||(R?(bien===cuentan.length?'¡Muy bien! Se entendió toda la frase.':`Se entendieron ${bien} de ${cuentan.length} palabras.`):esc(habV.msg))}</div>
       ${R||habV.fase==='oye'?`<div class="quiz-sub">Entendí: <span id="habOido" lang="en">${esc(habV.oido)}</span></div>`:''}
-      <div class="options"><button type="button" class="btn primary hab-go" data-hab="go" ${dis}>${ocup?(habV.fase==='oye'?'Te escucho…':'Espera…'):R||habV.msg?'Repetir':'Escuchar y repetir'}</button></div>
+      <div class="options"><button type="button" class="btn primary hab-go" data-hab="dir" ${dis}>${ocup?(habV.fase==='oye'?'Te escucho…':'Espera…'):'Hablar'}</button><button type="button" class="btn hab-go" data-hab="go" ${dis}>Escuchar y repetir</button></div>
       <div class="options" style="grid-template-columns:1fr 1fr;margin-top:8px"><button type="button" class="btn" data-hab="ant" ${dis}>Anterior</button><button type="button" class="btn" data-hab="sig" ${dis}>Siguiente</button></div>
     </div>
     ${malas.length?`<h3 class="st-h3">Palabras por mejorar</h3><ul class="list">${malas.map(x=>`<li class="entry"><div class="word" lang="en">${esc(x.c?x.c.w:x.w.replace(/[.,;:!?]+$/,''))}</div>${x.c?pron(x.c.f,x.c.i,x.c.w):`<div class="pron">${sayBtn(x.w)}</div>`}</li>`).join('')}</ul>`:''}
@@ -1208,7 +1221,7 @@ document.addEventListener('click',ev=>{
   const k=b.dataset.hab;
   if(k==='rev'){const t=$('#habTxt').value.trim();if(!t){$('#habTxt').focus();return}habEvaluar(habV.lista[habV.i],t);renderHab();window.scrollTo(0,0);return}
   if(habV.fase||recViva)return;
-  if(k==='go')return habEmpezar();
+  if(k==='go'||k==='dir')return habEmpezar(k==='dir');
   if(k==='src'){hab.src=b.dataset.v;save(K_HAB,hab);habLista()}
   else if(k==='sig')habMover(1);
   else if(k==='ant')habMover(-1);
