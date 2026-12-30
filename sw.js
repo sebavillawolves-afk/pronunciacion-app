@@ -1,11 +1,13 @@
 // Guarda la app en el teléfono para usarla sin internet.
 // Al cambiar cualquier archivo, sube el número de versión.
-const VERSION = 'v30';
+const VERSION = 'v31';
 const CACHE = 'pronunciacion-' + VERSION;
 // Episodios descargados por el usuario. No lleva versión: se conservan al actualizar la app.
 const AUDIO = 'podcast-audio';
 // Frases de Habla real (Práctica): la app las guarda sola la primera vez que se abre con internet.
 const HABLA = 'habla-audio';
+// Voz grabada de las palabras: el usuario la descarga con un botón y la app la lee directo del caché.
+const VOZ = 'voz-audio';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
@@ -15,7 +17,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => ![CACHE, AUDIO, HABLA].includes(k)).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => ![CACHE, AUDIO, HABLA, VOZ].includes(k)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
