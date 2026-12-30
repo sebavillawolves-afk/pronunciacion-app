@@ -187,9 +187,18 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .ep-prog{height:4px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden}
 .ep-prog i{display:block;height:100%;background:var(--accent)}
 .lvl.ok{border-color:var(--ok);color:var(--ok)}
-.pline{display:block;width:100%;text-align:left;border:0;border-left:3px solid transparent;background:none;padding:8px 10px;border-radius:0 8px 8px 0;font-size:1.08rem;line-height:1.4}
+.pline{display:flex;align-items:flex-start;gap:4px;border-left:3px solid transparent;padding:4px 2px;border-radius:0 8px 8px 0;font-size:1.08rem;line-height:1.75;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pl-t{flex:1;min-width:0;padding:5px 2px}
+.pl-b{flex:0 0 40px;height:44px;border:0;background:none;color:var(--accent);padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px}
+.pl-b svg{width:20px;height:20px}
+.pl-b.rep{color:var(--muted)}
+.pl-b.rep[aria-pressed="true"]{background:var(--accent);color:var(--paper)}
+.pal{cursor:pointer;padding:5px 0;border-radius:4px;touch-action:manipulation;-webkit-tap-highlight-color:var(--accent-soft)}
+@media (hover:hover){.pal:hover{background:var(--accent-soft)}}
+.pline.buc{border-left-color:var(--accent);background:var(--accent-soft)}
+body.enbucle .pline.on:not(.buc){border-left-color:transparent;background:none}
 .pline small{display:block;color:var(--muted);font-size:.78rem;font-weight:700}
-.pline .tr{display:block;color:var(--muted);font-size:.92rem;margin-top:2px}
+.pline .tr{display:block;color:var(--muted);font-size:.92rem;line-height:1.4;margin-top:2px}
 .pline.on{border-left-color:var(--accent);background:var(--accent-soft)}
 #podbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
 #podbar[hidden]{display:none}
@@ -204,6 +213,20 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 #podbar.full .pb-mini{display:none}
 .pb-ctl{justify-content:center;margin-top:8px}
 #podseek{flex:1;min-width:0;height:28px;accent-color:var(--accent)}
+#pbBucle{display:inline-flex;align-items:center;gap:5px}
+#pbBucle svg{width:18px;height:18px}
+#bucbar[hidden]{display:none}
+body.enbucle #podbar .pb-row:not(.bu-row){display:none}
+.bu-row{display:flex;align-items:center;gap:10px}
+.bu-row .btn{flex:0 0 auto;min-height:48px}
+.bu-op{display:flex;align-items:center;gap:6px;margin-top:8px}
+.bu-op>span{flex:0 0 74px;font-size:.85rem;color:var(--muted)}
+.bu-op button{flex:1;min-width:0;min-height:40px;border:1px solid var(--line);background:var(--paper);border-radius:10px;font-size:.88rem;font-weight:700;padding:0 4px}
+.bu-op button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+#pdlg{margin:auto auto 0;border-radius:16px 16px 0 0;width:100%;max-height:80vh;overflow:auto}
+#pdlg .dlg{padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+#pdlg .fp+.fp{border-top:1px solid var(--line);padding-top:12px}
+@media (min-width:600px){#pdlg{margin:auto;border-radius:16px;width:calc(100% - 24px)}}
 .pb-time{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
 .hab-fr{font-family:var(--head);font-weight:700;font-size:1.5rem;line-height:1.35;margin:10px 0}
 .hab-ok{color:var(--ok)}
@@ -241,8 +264,14 @@ body.conpod #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <div id="podbar" hidden><div class="wrap">
   <div class="pb-row"><button type="button" class="pb-t" data-pod="open"><span id="pbTitle"></span><small id="pbSub"></small></button><button type="button" class="pb-play pb-mini" data-pod="toggle"></button></div>
   <div class="pb-row pb-full"><span class="pb-time" id="pbNow">0:00</span><input type="range" id="podseek" min="0" max="100" step="1" value="0" aria-label="Avance del episodio"><span class="pb-time" id="pbEnd">0:00</span></div>
-  <div class="pb-row pb-full pb-ctl"><button type="button" class="pb-b" data-pod="back" aria-label="Retroceder 10 segundos">−10 s</button><button type="button" class="pb-play" data-pod="toggle"></button><button type="button" class="pb-b" data-pod="fwd" aria-label="Avanzar 10 segundos">+10 s</button><button type="button" class="pb-b" data-pod="rate" id="pbRate" aria-label="Velocidad del episodio"></button></div>
+  <div class="pb-row pb-full pb-ctl"><button type="button" class="pb-b" data-pod="back" aria-label="Retroceder 10 segundos">−10 s</button><button type="button" class="pb-play" data-pod="toggle"></button><button type="button" class="pb-b" data-pod="fwd" aria-label="Avanzar 10 segundos">+10 s</button><button type="button" class="pb-b" data-pod="rate" id="pbRate" aria-label="Velocidad del episodio"></button><button type="button" class="pb-b" data-pod="bucla" id="pbBucle" aria-label="Repetir la frase que está sonando"></button></div>
+  <div id="bucbar" hidden></div>
 </div></div>
+
+<dialog id="pdlg" aria-label="Ficha de la palabra">
+  <div class="dlg"><div id="pCuerpo"></div>
+    <div class="dlg-actions"><button type="button" class="btn primary" id="pCerrar">Cerrar</button></div></div>
+</dialog>
 
 <dialog id="cdlg" aria-labelledby="cTit">
   <div class="dlg">
@@ -686,7 +715,8 @@ function renderCases(){
   bindJur();
 }
 function render(){
-  if(!ejEn())ejSoltar();
+  if(buc&&!(state.tab==='pod'&&podView.ep===buc.ep&&podView.sec==='t'))buc=null;
+  if(!ejEn()&&!buc)ejSoltar();
   const all=allItems();
   $('#count').textContent=all.length+' palabras';
   if(state.tab==='hoy')return renderHoy();
@@ -1304,7 +1334,7 @@ function podPlay(id,desde){
   const e=epOf(pod.cur);if(!e)return;
   if(recViva){try{recViva.abort()}catch(x){}}
   if(state.tab==='hab')habV.turno++;
-  ejPausa();
+  bucFin();ejPausa();
   try{if(TTS.ok)speechSynthesis.cancel()}catch(x){}
   sesionAudio();
   const t=desde!==undefined?desde:phraseStart(e,podPos());
@@ -1358,12 +1388,15 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)podSave();e
 window.addEventListener('pagehide',podSave);
 
 const epTag=e=>e.cl?`Clase ${e.cl}: ${CLASES[e.cl]}`:'Reuniones y negociaciones';
-const ICO={play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'};
+const ICO={play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>',rep:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/></svg>'};
+$('#pbBucle').innerHTML=ICO.rep+'Frase';
 function podBar(){
+  bucPinta();
   const e=epOf(pod.cur),bar=$('#podbar'),s=e&&epSt(e.id),son=!au.paused;
-  const ver=!!e&&!(ejEn()&&!son)&&(son||podLoaded()||s.t>0||(state.tab==='pod'&&podView.ep===e.id));
+  const ver=!!buc||!!e&&!(ejEn()&&!son)&&(son||podLoaded()||s.t>0||(state.tab==='pod'&&podView.ep===e.id));
   bar.hidden=!ver;document.body.classList.toggle('conpod',ver);if(!ver)return;
   bar.classList.toggle('full',state.tab==='pod');
+  if(!e)return;
   $('#pbTitle').textContent=e.t;
   bar.querySelectorAll('.pb-play').forEach(b=>{b.innerHTML=son?ICO.pause:ICO.play;b.setAttribute('aria-label',son?'Pausar':'Reproducir')});
   $('#pbRate').textContent=String(pod.rate).replace('.',',')+'×';
@@ -1442,8 +1475,8 @@ function renderPod(){
   else if(podView.sec==='r')body=rolHTML(e);
   else if(podView.sec==='t'){
     body=`<div class="seg"><button type="button" data-pod="tr" aria-pressed="${pod.tr}">Mostrar traducción</button></div>
-      <p class="cat" style="margin:0 0 8px">Toca una frase para escuchar desde ahí.</p>
-      ${e.lines.map((l,i)=>`<button type="button" class="pline" data-pod="line" data-line="${i}">${i===0||e.lines[i-1][0]!==l[0]?`<small>${esc(e.who[l[0]])}</small>`:''}<span lang="en">${esc(l[3])}</span>${pod.tr?`<span class="tr">${esc(l[4])}</span>`:''}</button>`).join('')}`;
+      <p class="cat" style="margin:0 0 8px">Toca una palabra para ver su ficha. <b>▶</b> escucha desde esa frase; el botón de la derecha la repite hasta que la detengas.</p>
+      ${e.lines.map((l,i)=>`<div class="pline${bucEs(e,i)?' buc':''}" data-pod="line" data-line="${i}"><button type="button" class="pl-b" data-pod="line" data-line="${i}" aria-label="Escuchar desde la frase ${i+1}">${ICO.play}</button><div class="pl-t">${i===0||e.lines[i-1][0]!==l[0]?`<small>${esc(e.who[l[0]])}</small>`:''}<span lang="en">${palabras(l[3])}</span>${pod.tr?`<span class="tr">${esc(l[4])}</span>`:''}</div><button type="button" class="pl-b rep" data-pod="bucle" data-line="${i}" aria-pressed="${bucEs(e,i)}" aria-label="Repetir la frase ${i+1}">${ICO.rep}</button></div>`).join('')}`;
   }else{
     const gs=Object.keys(TYPES).filter(k=>ws.some(i=>i.t===k)),sel=podView.grp?ws.filter(i=>i.t===podView.grp):ws,sh=sel.slice(0,state.limit);
     body=`<div class="filters"><select id="podgrp" aria-label="Tipo de palabra"><option value="">Todas (${ws.length})</option>${gs.map(k=>`<option value="${k}" ${podView.grp===k?'selected':''}>${TYPES[k]} (${ws.filter(i=>i.t===k).length})</option>`).join('')}</select></div>
@@ -1470,6 +1503,13 @@ document.addEventListener('click',ev=>{
   else if(k==='view'){if(!pod.cur||(au.paused&&!epSt(pod.cur).t)){pod.cur=e.id;save(K_POD,pod)}abrir(e.id)}
   else if(k==='restart'){podPlay(e.id,0)}
   else if(k==='line'){const x=epOf(podView.ep);podPlay(x.id,x.lines[+b.dataset.line][1])}
+  else if(k==='pal')palAbre(epOf(podView.ep),+b.closest('.pline').dataset.line,+b.dataset.w);
+  else if(k==='bucle'){const x=epOf(podView.ep),i=+b.dataset.line;bucEs(x,i)?bucFin():bucEmpieza(x,i)}
+  else if(k==='bucla'){const x=epOf(pod.cur);if(!x)return;const i=lineAt(x,podPos());if(podView.ep!==x.id||podView.sec!=='t')abrir(x.id);bucEmpieza(x,i);const p=document.querySelector(`.pline[data-line="${i}"]`);if(p)p.scrollIntoView({block:'center'})}
+  else if(k==='bucoff')bucFin();
+  else if(k==='bucsi')bucSigue();
+  else if(k==='bucr'){ej.br=+b.dataset.v;ejSave();if(buc)eau.defaultPlaybackRate=eau.playbackRate=ej.br;bucPinta()}
+  else if(k==='bucp'){ej.bp=b.dataset.v;ejSave();bucPinta()}
   else if(k==='list'){podView.ep='';render();window.scrollTo(0,0)}
   else if(['sect','secw','secd','secr'].includes(k)){if(k==='secd'||k==='secr'){podPause();ejPausa();rol=null}podView.sec=k[3];state.limit=60;render()}
   else if(k==='tr'){pod.tr=!pod.tr;podSave();render()}
@@ -1683,13 +1723,13 @@ document.addEventListener('click',ev=>{
 // Usan otro reproductor (#ejaudio) con los mismos MP3: así no se mueve el punto donde quedó el episodio ni cuenta como escuchado.
 // pos: episodio → frase del dictado. fal: episodio → frases falladas. rol/esc: personaje y escena. t, g, r: tiempo para hablar, guion y velocidad.
 const K_EJ='pron_v2_ejercicios';
-let ej=Object.assign({pos:{},fal:{},rol:{},esc:{},t:'1.5',g:'en',r:1},load(K_EJ,{}));
+let ej=Object.assign({pos:{},fal:{},rol:{},esc:{},t:'1.5',g:'en',r:1,br:1,bp:'c'},load(K_EJ,{}));
 ['pos','fal','rol','esc'].forEach(k=>{if(!esObj(ej[k]))ej[k]={}});
 // "Con micrófono" solo existe donde hay reconocimiento de voz.
 const ROL_MIC=!!SR;
 if(ej.t==='mic'&&!ROL_MIC)ej.t='1.5';
 const eau=$('#ejaudio'), ejSave=()=>save(K_EJ,ej);
-let ejPend=null, ejReloj=null, ejFin=0, ejVez=0, ejLuz=null;
+let ejPend=null, buc=null, ejReloj=null, ejFin=0, ejVez=0, ejLuz=null;
 let dic={ep:'',i:0,txt:'',res:null,rep:false,ok:0,n:0,msg:''}, rol=null;
 const ejEn=()=>state.tab==='pod'&&!!podView.ep&&['d','r'].includes(podView.sec);
 const falDe=id=>Array.isArray(ej.fal[id])?ej.fal[id]:[];
@@ -1697,7 +1737,7 @@ const falDe=id=>Array.isArray(ej.fal[id])?ej.fal[id]:[];
 function ejCarga(e){return null}
 const ejPausa=()=>{ejVez++;if(!eau.paused)eau.pause()};
 // Suelta el audio al salir: un reproductor abierto deja sordo al micrófono de Hablar.
-function ejSoltar(){rol=null;ejLibera()}
+function ejSoltar(){rol=null;buc=null;ejLibera()}
 function ejLibera(){
   ejVez++;if(!eau.getAttribute('src'))return;
   eau.pause();eau.removeAttribute('src');delete eau.dataset.ep;eau.load();ejPend=null;
@@ -1706,7 +1746,7 @@ function ejLibera(){
 function ejRitmo(r,mudo){eau.defaultPlaybackRate=eau.playbackRate=r;eau.muted=!!mudo}
 // Suena desde el segundo t. Siempre parte de un toque del usuario.
 function ejPlay(t){
-  const e=epOf(podView.ep);if(!e||!ejEn())return;
+  const e=epOf(podView.ep);if(!e||!(ejEn()||buc))return;
   if(recViva)return toast('Espera a que termine la escucha.');
   const vez=++ejVez,c=ejCarga(e);
   if(c){toast('Preparando el audio…');c.then(()=>{if(vez===ejVez){toast('');ejPlay(t)}}).catch(()=>toast('No se pudo cargar el episodio. Revisa tu internet y vuelve a intentarlo.'));return}
@@ -1720,18 +1760,18 @@ function ejPlay(t){
 }
 function ejMedia(e){
   if(!('mediaSession' in navigator))return;
-  const ms=navigator.mediaSession,seguir=()=>{if(podView.sec==='r')rolPausa();else dicOir(1)};
-  try{ms.metadata=new MediaMetadata({title:(podView.sec==='r'?'Juego de roles: ':'Dictado: ')+e.t,artist:'Pronunciación en inglés'})}catch(x){}
+  const ms=navigator.mediaSession,seguir=()=>{if(buc)bucSigue();else if(podView.sec==='r')rolPausa();else dicOir(1)};
+  try{ms.metadata=new MediaMetadata({title:(buc?'Frase en bucle: ':podView.sec==='r'?'Juego de roles: ':'Dictado: ')+e.t,artist:'Pronunciación en inglés'})}catch(x){}
   const h={play:seguir,pause:ejPausa,seekbackward:null,seekforward:null,previoustrack:null,nexttrack:null,seekto:null};
   for(const k in h)try{ms.setActionHandler(k,h[k])}catch(x){}
 }
 function ejTick(){
   if(ejPend!==null||eau.paused||eau.seeking)return;
-  if(podView.sec==='r')rolTick(eau.currentTime);else if(eau.currentTime>=ejFin)eau.pause();
+  if(buc)bucTick(eau.currentTime);else if(podView.sec==='r')rolTick(eau.currentTime);else if(eau.currentTime>=ejFin)eau.pause();
 }
 eau.addEventListener('loadedmetadata',()=>{if(ejPend!==null){const t=ejPend;ejPend=null;if(Math.abs(eau.currentTime-t)>0.3)eau.currentTime=t}});
 eau.addEventListener('timeupdate',ejTick);
-eau.addEventListener('play',()=>{clearInterval(ejReloj);ejReloj=setInterval(ejTick,40);ejPinta();if(podView.sec==='r')ejPantalla(true)});
+eau.addEventListener('play',()=>{clearInterval(ejReloj);ejReloj=setInterval(ejTick,40);ejPinta();if(buc||podView.sec==='r')ejPantalla(true)});
 eau.addEventListener('pause',()=>{clearInterval(ejReloj);ejPinta();ejPantalla(false)});
 eau.addEventListener('ended',()=>{if(rol&&!rol.fin)rolFin()});
 eau.addEventListener('error',()=>{
@@ -1746,10 +1786,159 @@ function ejPantalla(si){
   if(!ejLuz&&navigator.wakeLock)ejLuz=navigator.wakeLock.request('screen').catch(()=>null);
 }
 function ejPinta(){
+  if(buc)return bucPinta();
   if(!ejEn())return;
   if(podView.sec==='r')return rolPinta();
   const b=$('#dicOir');if(b)b.textContent=eau.paused?'Escuchar':'Sonando…';
 }
+
+/* frase en bucle (sección Texto) */
+// Usa el reproductor de los ejercicios: el episodio queda en su punto y las repeticiones no suman a Hoy.
+// El silencio entre una vez y otra es la misma frase con el sonido apagado (muted), no una pausa:
+// así el iPhone no exige otro toque para volver a sonar. fase: voz, mudo o vuelve.
+const BUC_R=[0.55,0.7,0.85,1], BUC_P={c:'Corta',l:'Para repetirla'}, BUC_ANTES=0.18;
+if(!BUC_R.includes(ej.br))ej.br=1;if(!BUC_P[ej.bp])ej.bp='c';
+const bucEs=(e,i)=>!!buc&&buc.ep===e.id&&buc.i===i;
+function bucIni(){return Math.max(0,epOf(buc.ep).lines[buc.i][1]-BUC_ANTES)}
+function bucEmpieza(e,i){
+  if(recViva)return toast('Espera a que termine la escucha.');
+  podPause();buc={ep:e.id,i,n:0,fase:'voz'};
+  ejRitmo(ej.br);ejPlay(bucIni());bucMarca();podBar();
+}
+function bucTick(t){
+  const e=epOf(buc.ep),l=e.lines[buc.i],a=bucIni(),fin=Math.min(l[2]+0.15,e.dur-0.15);
+  if(buc.fase==='voz'){if(t<fin)return;buc.n++;eau.muted=true;buc.fase='mudo';eau.currentTime=a;bucPinta()}
+  else if(buc.fase==='mudo'){if(t<(ej.bp==='l'?fin:Math.min(a+0.8*ej.br,e.dur-0.15)))return;buc.fase='vuelve';eau.currentTime=a}
+  // El sonido vuelve cuando el reproductor ya está al inicio, para que no se cuele el final de la frase.
+  else if(t<fin){eau.muted=false;buc.fase='voz'}
+}
+function bucSigue(){if(!buc)return;buc.fase='voz';ejRitmo(ej.br);ejPlay(bucIni())}
+function bucFin(){if(!buc)return;buc=null;eau.muted=false;ejLibera();bucMarca();podBar()}
+function bucMarca(){
+  document.querySelectorAll('.pline').forEach(x=>{const si=!!buc&&+x.dataset.line===buc.i;x.classList.toggle('buc',si);const b=x.querySelector('.rep');if(b)b.setAttribute('aria-pressed',si)});
+}
+function bucPinta(){
+  const c=$('#bucbar');document.body.classList.toggle('enbucle',!!buc);c.hidden=!buc;
+  if(!buc){c.innerHTML='';return}
+  const par=eau.paused&&ejPend===null,txt=par?'En pausa':buc.n?'Repetida '+cuenta(buc.n,'vez','veces'):'Primera vez';
+  // Entre una vez y otra solo cambia el texto: rehacer los botones podría perder un toque.
+  const f=[par,ej.br,ej.bp].join();if(c.dataset.f===f&&c.firstChild){$('#bucTxt').textContent=txt;return}
+  c.dataset.f=f;
+  const op=(k,v,x,t)=>`<button type="button" data-pod="${k}" data-v="${v}" aria-pressed="${v===x}">${t}</button>`;
+  c.innerHTML=`<div class="pb-row bu-row"><div class="pb-t">Frase en bucle<small id="bucTxt">${txt}</small></div>${par?'<button type="button" class="btn" data-pod="bucsi">Seguir</button>':''}<button type="button" class="btn primary" data-pod="bucoff">Detener</button></div>
+    <div class="bu-op" role="group" aria-label="Velocidad de la frase"><span>Velocidad</span>${BUC_R.map(v=>op('bucr',v,ej.br,String(v).replace('.',',')+'×')).join('')}</div>
+    <div class="bu-op" role="group" aria-label="Pausa entre repeticiones"><span>Pausa</span>${Object.entries(BUC_P).map(([k,t])=>op('bucp',k,ej.bp,t)).join('')}</div>`;
+}
+
+/* ficha de una palabra (sección Texto) */
+// Palabras que se escriben igual y suenan distinto: qué sonido corresponde en los episodios (IPA de la ficha).
+// SUENA: el habitual. SUENA_EN: excepciones, por episodio y posición de la frase. Al agregar episodios, revisarlas.
+const SUENA={contract:'ˈkɑntrækt',subject:'ˈsʌbdʒɪkt',read:'rid',use:'juz',conduct:'ˈkɑndʌkt',proceeds:'ˈproʊsidz',refuse:'rɪˈfjuz',excuse:'ɪkˈskjuz',estimate:'ˈɛstəmət',object:'əbˈdʒɛkt',record:'ˈrɛkɚd',close:'kloʊz',live:'lɪv'};
+const SUENA_EN={'c7:5:read':'rɛd','m2:5:read':'rɛd','m3:4:read':'rɛd','m4:2:read':'rɛd','c9:60:excuse':'ɪkˈskjus','m4:69:estimate':'ˈɛstəˌmeɪt'};
+// Palabras de los episodios sin ficha en el vocabulario, que por su terminación se confundirían con otra.
+const PAL_PROPIA={am:['am','æm','Soy/estoy','Forma de “be”.'],is:['is','ɪz','Es/está','Forma de “be”.'],are:['ar','ɑr','Eres/estás; somos/estamos; son/están','Forma de “be”.'],lives:['láivs','laɪvz','Vida','Plural de “life”.'],news:['niús','nuz','Noticia/noticias'],ours:['áuers','ˈaʊɚz','El nuestro/la nuestra'],theirs:['ders','ðɛrz','El suyo/la suya (de ellos)'],meanings:['mínings','ˈminɪŋz','Significado','Plural de “meaning”.'],supersedes:['supersíds','ˌsupɚˈsidz','Reemplazar/dejar sin efecto','Forma de he, she, it de “supersede”.']};
+// Significado que tienen en los episodios cuando la ficha solo trae otro uso (rule: regla, no solo fallar).
+const PAL_ES={well:'Bien',will:'Indica futuro: “I will sign” es “firmaré”',like:'Como (parecido a); gustar',safe:'A salvo/seguro; caja fuerte',fire:'Incendio/fuego; despedir (coloquial)',rule:'Regla; fallar/resolver',title:'Título',building:'Edificio; construir',promise:'Promesa; prometer',lost:'Perdido/a; perder',address:'Dirección; abordar',exchange:'Intercambio; intercambiar',show:'Función/espectáculo; mostrar',lie:'Mentira; mentir',paint:'Pintura; pintar',writing:'Escrito/documento; escribir',sentence:'Frase; condenar (a una pena)',correct:'Correcto/a; corregir',repair:'Reparación; reparar',consent:'Consentimiento; consentir',guide:'Guía; guiar',purchase:'Compra; comprar',rush:'Apuro/urgencia; apurarse',open:'Abierto/a; abrir',change:'Cambio; cambiar',call:'Llamada; llamar',burden:'Carga; gravar',mail:'Correo; enviar por correo',roast:'Asado/a; asar'};
+// Con -s pueden ser plural o verbo: se muestran ambos usos.
+const PAL_DOBLE=new Set('sound act contract offer mail control file plan matter state shop dance breach name order answer form fund record test work limit side claim result rule promise call change'.split(' '));
+const limpia=w=>w.toLowerCase().replace(/[‘’]/g,"'").replace(/^[^a-zà-ÿ0-9]+|[^a-zà-ÿ0-9]+$/g,'');
+// Cada palabra se toca por separado. El espacio va dentro, para que un toque entre dos palabras no haga sonar la frase.
+const palabras=t=>t.split(/\s+/).filter(Boolean).map((w,k)=>`<span class="pal" role="button" data-pod="pal" data-w="${k}">${esc(w)} </span>`).join('');
+// Índice: palabra o expresión → sus fichas, con la forma exacta (pasado, participio, -ing, he/she/it).
+function palIndice(){
+  const m=new Map(),pon=(t,f,i,x)=>{
+    const p=String(t||'').replace(/\s*\(.*?\)/g,'').split(' / '),g=String(f||'').split(' / '),h=String(i||'').split(' / '),s=String(x.es||'').split(' / '),n=p.length;
+    p.forEach((w,k)=>{const c=limpia(w),q=a=>a.length===n?a[k]:a[0];if(!c||!f)return;
+      const y={...x,w:w.trim(),f:q(g),i:q(h),es:n>1&&s.length===n?s[k]:x.es,varias:n>1,di:n>1?w.trim():x.di};
+      if(!m.has(c))m.set(c,[]);const l=m.get(c),ya=l.find(z=>z.vb&&z.vb===y.vb&&z.i===y.i&&z.f===y.f);
+      if(ya)ya.forma=[...new Set([...ya.forma,...y.forma])];else l.push(y)})};
+  [...baseWords,...custom].forEach(x=>pon(x.en,x.f,x.i,{es:x.es,di:spokenOf(x),trap:x.t==='trap',par:/\(/.test(x.en)}));
+  baseVerbs.forEach(v=>{
+    const z=(t,f,i,di,forma)=>pon(t,f,i,{es:v.es,di,vb:v.b,forma:[forma]});
+    z(v.b,v.bf,v.bi,v.bs||v.b,'base');z(v.p,v.pf,v.pi,v.ps||v.p,'pasado');z(v.pt,v.ptf,v.pti,v.pts||v.pt,'participio');z(v.g,v.gf,v.gi,v.g,'-ing');
+    if(v.b!=='be'){const s=sForm(v);z(s[0],s[1],sIpa(v),s[0],'he/she/it')}
+  });
+  return m;
+}
+const unaVez=l=>{const v=new Set();return l.flatMap(t=>String(t).split(/;(?![^(]*\))/)).map(x=>x.trim()).filter(t=>{const p=t.toLowerCase().replace(/\(.*?\)/g,'').split(/[/,]/).map(x=>x.trim()).filter(Boolean),n=p.some(x=>!v.has(x));p.forEach(x=>v.add(x));return n}).map((x,k)=>k?x[0].toLowerCase()+x.slice(1):x)};
+// Ficha de una palabra: {w, f, i, es, di, nota, otra}. clave: episodio y frase, para las que cambian de sonido.
+function palFicha(m,t,clave){
+  let k=t,nota='',plural=false;
+  const p=PAL_PROPIA[t];
+  if(p)return {w:t,f:p[0],i:p[1],es:p[2],di:t,nota:p[3]||'',otra:null};
+  const rz=/s$/.test(t)&&[t.replace(/s$/,''),t.replace(/es$/,'')].find(x=>PAL_DOBLE.has(x));
+  if(rz){
+    const x=palFicha(m,rz,''),v={b:rz,bf:x.f,bi:x.i},s=sForm(v);
+    return {w:t,f:s[1],i:sIpa(v),es:x.es,di:t,nota:'Plural de “'+rz+'”'+(SUENA[rz]?'.':' o forma de he, she, it.'),otra:null};
+  }
+  if(!m.has(k)){
+    const s=t.replace(/'s?$/,'');
+    if(s!==t&&m.has(s)){k=s;nota='“'+t+'” indica pertenencia.'}
+    else{k=[s.replace(/ies$/,'y'),s.replace(/s$/,''),s.replace(/es$/,'')].find(x=>x!==s&&m.has(x));plural=!!k}
+  }
+  if(!k)return null;
+  const todas=m.get(k),pel=x=>x.replace(/[ˈˌ]/g,''),fijo=SUENA_EN[clave+':'+k]||SUENA[k];
+  const base=todas.find(x=>x.i===fijo&&x.par)||todas.find(x=>x.i===fijo)||todas.find(x=>!x.varias&&!(plural&&x.vb))||todas[0];
+  const igual=x=>fijo?x.i===base.i:pel(x.i||'')===pel(base.i||'')||x.vb||!x.par;
+  let mias=todas.filter(x=>x===base||igual(x));
+  if(mias.some(x=>!x.varias))mias=mias.filter(x=>!x.varias);
+  if(plural&&mias.some(x=>!x.vb))mias=mias.filter(x=>!x.vb);
+  const vb=mias.find(x=>x.vb&&x.forma.some(f=>f!=='base'));
+  if(vb&&vb.forma.includes('base'))nota='También es su '+vb.forma.slice(1).join(' y ')+'.';
+  else if(vb)nota=vb.forma.map(x=>({pasado:'Pasado',participio:'Participio','-ing':'Forma -ing','he/she/it':'Forma de he, she, it'}[x])).join(' y ').replace(' y P',' y p').replace(' y F',' y f')+' de “'+vb.vb+'”.';
+  const r={w:base.w.toLowerCase()===k?base.w:k,f:base.f,i:base.i||'',es:PAL_ES[k]||unaVez(mias.map(x=>x.es)).join('; '),di:base.di||base.w,nota,otra:null};
+  if(['do','does','did'].includes(k))nota+=(nota?' ':'')+'En preguntas y negaciones solo acompaña al otro verbo.';
+  r.nota=nota;
+  if(plural){
+    const s=sForm({b:k,bf:r.f,bi:r.i});
+    nota='Plural de “'+r.w+'”.';if(s[0]===t.replace(/'$/,''))Object.assign(r,{w:s[0],f:s[1],i:sIpa({b:k,bi:r.i}),di:s[0]});
+    r.nota=nota;
+  }
+  // En estas frases el audio lo dice en presente (comprobado el 30-12-2026); quitar el aviso si se rehacen.
+  if(k==='read'&&fijo==='rɛd')r.nota+=' En esta frase la voz del episodio dice “rid”, pero lo correcto es “red”.';
+  const o=fijo&&todas.find(x=>x.par&&pel(x.i)!==pel(base.i));if(o)r.otra=o;
+  return r;
+}
+// Expresiones del vocabulario que incluyen la palabra tocada ("statute of limitations").
+function palExpr(m,T,k){
+  const r=[];
+  for(let n=Math.min(8,T.length);n>1;n--)for(let a=Math.max(0,k-n+1);a<=k&&a+n<=T.length;a++){
+    const t=T.slice(a,a+n).join(' '),c=[t,t.replace(/s$/,'')].find(x=>m.has(x));
+    if(c&&!r.some(x=>x.c.includes(c)))r.push({c,...palFicha(m,c,'')});
+  }
+  return r.slice(0,2);
+}
+const palHTML=(x,sub)=>`<div class="fp">${sub?`<div class="cat">${sub}</div>`:''}<div class="word" lang="en">${esc(x.w)}</div>${pron(x.f,x.i,x.di)}<div class="es">${esc(x.es)}</div>${x.nota?`<div class="cat">${esc(x.nota)}</div>`:''}${x.otra?`<div class="note">Con otro significado suena distinto: <b>${senas(x.otra.f,x.otra.i)}</b> ${ipaSpan(x.otra.i)} ${esc(x.otra.es)}.</div>`:''}</div>`;
+let palSigue='';
+const pdlg=$('#pdlg');
+function palAbre(e,i,k){
+  if(!e||!e.lines[i])return;
+  const m=palIndice(),W=e.lines[i][3].split(/\s+/).filter(Boolean),T=W.map(limpia),clave=e.id+':'+i,t=T[k];
+  let h;const f=palFicha(m,t,clave);
+  if(f)h=palHTML(f);
+  else{
+    // "one-year": una ficha por cada parte. Lo demás sin ficha son nombres propios.
+    const p=t.split('-').map(x=>palFicha(m,x,clave)),w=W[k].replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu,'');
+    h=`<div class="fp"><div class="word" lang="en">${esc(w)}</div><div class="pron">${sayBtn(w)}</div>${p.length>1&&p.every(Boolean)?'':'<div class="es">Nombre propio: no tiene ficha.</div>'}</div>`;
+    if(p.length>1)h+=p.filter(Boolean).map(x=>palHTML(x)).join('');
+  }
+  h+=palExpr(m,T,k).map(x=>palHTML(x,'En esta frase es parte de una expresión')).join('');
+  $('#pCuerpo').innerHTML=h;
+  // El audio se detiene y sigue al cerrar.
+  palSigue=buc&&!eau.paused?'buc':!au.paused?'pod':'';
+  podPause();ejPausa();
+  pdlg.showModal?pdlg.showModal():pdlg.setAttribute('open','');pdlg.scrollTop=0;
+}
+function palCierra(){
+  if(!pdlg.open)return;
+  pdlg.close?pdlg.close():pdlg.removeAttribute('open');
+  const s=palSigue;palSigue='';
+  try{if(TTS.ok)speechSynthesis.cancel()}catch(x){}
+  if(s==='buc')bucSigue();else if(s==='pod')podPlay();
+}
+$('#pCerrar').onclick=palCierra;
+pdlg.addEventListener('click',ev=>{if(ev.target===pdlg)palCierra()});
+pdlg.addEventListener('cancel',ev=>{ev.preventDefault();palCierra()});
 
 /* dictado */
 const dicLista=e=>e.lines.map((l,i)=>({i,a:l[1],b:l[2],en:l[3],es:l[4],q:l[0]})).filter(l=>sirve(l.en)&&(!dic.rep||falDe(e.id).includes(l.i)||l.i===dic.i&&dic.res));
