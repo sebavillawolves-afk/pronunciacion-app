@@ -1,9 +1,11 @@
 // Guarda la app en el teléfono para usarla sin internet.
 // Al cambiar cualquier archivo, sube el número de versión.
-const VERSION = 'v29';
+const VERSION = 'v30';
 const CACHE = 'pronunciacion-' + VERSION;
 // Episodios descargados por el usuario. No lleva versión: se conservan al actualizar la app.
 const AUDIO = 'podcast-audio';
+// Frases de Habla real (Práctica): la app las guarda sola la primera vez que se abre con internet.
+const HABLA = 'habla-audio';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
@@ -13,7 +15,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== AUDIO).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => ![CACHE, AUDIO, HABLA].includes(k)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -21,7 +23,8 @@ self.addEventListener('activate', e => {
 // El iPhone pide el audio por trozos (Range) y exige una respuesta 206.
 async function audio(req) {
   const c = await caches.open(AUDIO);
-  const res = await c.match(req.url, { ignoreVary: true });
+  const res = await c.match(req.url, { ignoreVary: true })
+    || await (await caches.open(HABLA)).match(req.url, { ignoreVary: true });
   if (!res) return fetch(req);
   const blob = await res.blob(), size = blob.size;
   const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get('range') || '');
