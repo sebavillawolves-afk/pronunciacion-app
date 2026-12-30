@@ -214,6 +214,11 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .quiz-card .btn:disabled,.seg button:disabled{opacity:.5}
 .hab-txt{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:8px 0}
 #habDet{margin-top:14px}
+.rol-card.mio{border-color:var(--accent);background:var(--accent-soft)}
+.rol-q{font-weight:700;color:var(--accent);margin-top:6px}
+.rol-fr{font-size:1.3rem}
+.rol-sig{min-height:3em;margin-top:12px;color:var(--muted);font-size:.95rem}
+.rol-sig p{margin:0 0 6px}
 body.conpod main.wrap{padding-bottom:calc(200px + env(safe-area-inset-bottom,0px))}
 body.conpod #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 </style>
@@ -232,6 +237,7 @@ body.conpod #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
 <main class="wrap" id="main"></main>
 
 <audio id="podaudio" preload="none"></audio>
+<audio id="ejaudio" preload="none"></audio>
 <div id="podbar" hidden><div class="wrap">
   <div class="pb-row"><button type="button" class="pb-t" data-pod="open"><span id="pbTitle"></span><small id="pbSub"></small></button><button type="button" class="pb-play pb-mini" data-pod="toggle"></button></div>
   <div class="pb-row pb-full"><span class="pb-time" id="pbNow">0:00</span><input type="range" id="podseek" min="0" max="100" step="1" value="0" aria-label="Avance del episodio"><span class="pb-time" id="pbEnd">0:00</span></div>
@@ -242,7 +248,7 @@ body.conpod #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
   <div class="dlg">
     <h3 id="cTit">Mi avance</h3>
     <p id="cRes" style="margin:0"></p>
-    <p style="margin:0">Guarda una copia para recuperar tu avance si cambias de teléfono. Incluye lo aprendido, el repaso de Hoy, tus palabras, tus aciertos en pares mínimos y el avance del podcast y de Hablar.</p>
+    <p style="margin:0">Guarda una copia para recuperar tu avance si cambias de teléfono. Incluye lo aprendido, el repaso de Hoy, tus palabras, tus aciertos en pares mínimos y el avance del podcast, del dictado y de Hablar.</p>
     <button type="button" class="btn primary" id="cGuardar">Guardar una copia</button>
     <button type="button" class="btn" id="cAbrir">Recuperar una copia</button>
     <input type="file" id="cFile" hidden>
@@ -395,7 +401,7 @@ function speak(text,fin){
   if(recViva){toast('Espera a que termine la escucha.');return listo(false)}
   if(!TTS.ok){toast('Este navegador no permite reproducir audio. Abre la página en Safari o Chrome.');return listo(false)}
   const s=window.speechSynthesis;
-  podPause();
+  podPause();ejPausa();
   unlockTTS();
   if(!TTS.voice)pickVoice();
   if(TTS.total&&!TTS.english){toast(AVISO_VOZ);return listo(false)}
@@ -680,6 +686,7 @@ function renderCases(){
   bindJur();
 }
 function render(){
+  if(!ejEn())ejSoltar();
   const all=allItems();
   $('#count').textContent=all.length+' palabras';
   if(state.tab==='hoy')return renderHoy();
@@ -1297,6 +1304,7 @@ function podPlay(id,desde){
   const e=epOf(pod.cur);if(!e)return;
   if(recViva){try{recViva.abort()}catch(x){}}
   if(state.tab==='hab')habV.turno++;
+  ejPausa();
   try{if(TTS.ok)speechSynthesis.cancel()}catch(x){}
   sesionAudio();
   const t=desde!==undefined?desde:phraseStart(e,podPos());
@@ -1353,7 +1361,7 @@ const epTag=e=>e.cl?`Clase ${e.cl}: ${CLASES[e.cl]}`:'Reuniones y negociaciones'
 const ICO={play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',pause:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'};
 function podBar(){
   const e=epOf(pod.cur),bar=$('#podbar'),s=e&&epSt(e.id),son=!au.paused;
-  const ver=!!e&&(son||podLoaded()||s.t>0||(state.tab==='pod'&&podView.ep===e.id));
+  const ver=!!e&&!(ejEn()&&!son)&&(son||podLoaded()||s.t>0||(state.tab==='pod'&&podView.ep===e.id));
   bar.hidden=!ver;document.body.classList.toggle('conpod',ver);if(!ver)return;
   bar.classList.toggle('full',state.tab==='pod');
   $('#pbTitle').textContent=e.t;
@@ -1412,7 +1420,7 @@ async function podDownload(e){
 function podActions(e){
   const s=epSt(e.id),dl=podDl.has(e.id);
   return `<div class="row-actions">
-    ${podView.ep?'':`<button type="button" class="btn primary" data-pod="play" data-ep="${e.id}">${s.t>0?'Continuar en '+mmss(s.t):'Escuchar'}</button><button type="button" class="btn" data-pod="view" data-ep="${e.id}">Texto y palabras</button>`}
+    ${podView.ep?'':`<button type="button" class="btn primary" data-pod="play" data-ep="${e.id}">${s.t>0?'Continuar en '+mmss(s.t):'Escuchar'}</button><button type="button" class="btn" data-pod="view" data-ep="${e.id}">Texto y ejercicios</button>`}
     ${podCaches?(dl?`<button type="button" class="linkbtn del" data-pod="undl" data-ep="${e.id}">Quitar descarga</button>`:`<button type="button" class="btn small" data-pod="dl" data-dl="${e.id}" data-ep="${e.id}">${podDown[e.id]!==undefined?`Descargando ${podDown[e.id]} %`:`Descargar (${(e.size/1048576).toFixed(1).replace('.',',')} MB)`}</button>`):''}
     ${s.t>0?`<button type="button" class="linkbtn" data-pod="restart" data-ep="${e.id}">Empezar de nuevo</button>`:''}</div>`;
 }
@@ -1429,8 +1437,10 @@ function renderPod(){
   }
   const por=new Map(allItems().map(i=>[i.id,i]));
   const ws=e.words.map(id=>por.get(id)).filter(Boolean).filter(i=>i.id);
-  let body;
-  if(podView.sec==='t'){
+  let body;const ejer=ejEn();
+  if(podView.sec==='d')body=dicHTML(e);
+  else if(podView.sec==='r')body=rolHTML(e);
+  else if(podView.sec==='t'){
     body=`<div class="seg"><button type="button" data-pod="tr" aria-pressed="${pod.tr}">Mostrar traducción</button></div>
       <p class="cat" style="margin:0 0 8px">Toca una frase para escuchar desde ahí.</p>
       ${e.lines.map((l,i)=>`<button type="button" class="pline" data-pod="line" data-line="${i}">${i===0||e.lines[i-1][0]!==l[0]?`<small>${esc(e.who[l[0]])}</small>`:''}<span lang="en">${esc(l[3])}</span>${pod.tr?`<span class="tr">${esc(l[4])}</span>`:''}</button>`).join('')}`;
@@ -1440,8 +1450,9 @@ function renderPod(){
       <ul class="list">${sh.map(entryHTML).join('')}</ul>${sel.length>state.limit?`<button class="btn more" id="more">Mostrar más (${sel.length-state.limit} restantes)</button>`:''}`;
   }
   $('#main').innerHTML=`<button type="button" class="linkbtn" data-pod="list">‹ Todos los episodios</button>
-    <section class="guide"><h2>${esc(e.t)}</h2><p class="lead" style="margin-bottom:4px">${esc(epTag(e))} · ${mmss(e.dur)} min</p>${podTags(e)}</section>${podActions(e)}
-    <div class="seg" style="margin-top:14px"><button type="button" data-pod="sect" aria-pressed="${podView.sec==='t'}">Texto</button><button type="button" data-pod="secw" aria-pressed="${podView.sec==='w'}">Palabras (${ws.length})</button></div>${body}`;
+    <section class="guide"><h2>${esc(e.t)}</h2><p class="lead" style="margin-bottom:4px">${esc(epTag(e))} · ${mmss(e.dur)} min</p>${podTags(e)}</section>${ejer?'':podActions(e)}
+    <div class="seg" style="margin-top:14px"><button type="button" data-pod="sect" aria-pressed="${podView.sec==='t'}">Texto</button><button type="button" data-pod="secw" aria-pressed="${podView.sec==='w'}">Palabras (${ws.length})</button><button type="button" data-pod="secd" aria-pressed="${podView.sec==='d'}">Dictado</button><button type="button" data-pod="secr" aria-pressed="${podView.sec==='r'}">Juego de roles</button></div>${body}`;
+  if(podView.sec==='d')dicBind();else if(podView.sec==='r')rolBind(e);
   const g=$('#podgrp');if(g)g.onchange=x=>{podView.grp=x.target.value;state.limit=60;render()};
   const m=$('#more');if(m)m.onclick=()=>{state.limit+=60;render()};
   podBar();
@@ -1460,7 +1471,7 @@ document.addEventListener('click',ev=>{
   else if(k==='restart'){podPlay(e.id,0)}
   else if(k==='line'){const x=epOf(podView.ep);podPlay(x.id,x.lines[+b.dataset.line][1])}
   else if(k==='list'){podView.ep='';render();window.scrollTo(0,0)}
-  else if(k==='sect'||k==='secw'){podView.sec=k==='sect'?'t':'w';state.limit=60;render()}
+  else if(['sect','secw','secd','secr'].includes(k)){if(k==='secd'||k==='secr'){podPause();ejPausa();rol=null}podView.sec=k[3];state.limit=60;render()}
   else if(k==='tr'){pod.tr=!pod.tr;podSave();render()}
   else if(k==='auto'){pod.auto=!pod.auto;podSave();render()}
   else if(k==='dl')podDownload(e);
@@ -1574,6 +1585,7 @@ function sesionMicro(){try{if(navigator.audioSession&&navigator.audioSession.typ
 function habSalir(){habV.turno++;if(!recViva)habV.fase='';if(!recViva)sesionAudio()}
 // Un episodio abierto deja sordo al micrófono: se suelta el audio conservando el avance.
 function podSoltar(){
+  ejSoltar();
   if(!au.getAttribute('src'))return;
   podPause();podSave();au.removeAttribute('src');delete au.dataset.ep;au.load();podPend=null;podBar();
 }
@@ -1667,12 +1679,251 @@ document.addEventListener('click',ev=>{
   renderHab();
 });
 
+/* ---------- podcast: dictado y juego de roles ---------- */
+// Usan otro reproductor (#ejaudio) con los mismos MP3: así no se mueve el punto donde quedó el episodio ni cuenta como escuchado.
+// pos: episodio → frase del dictado. fal: episodio → frases falladas. rol/esc: personaje y escena. t, g, r: tiempo para hablar, guion y velocidad.
+const K_EJ='pron_v2_ejercicios';
+let ej=Object.assign({pos:{},fal:{},rol:{},esc:{},t:'1.5',g:'en',r:1},load(K_EJ,{}));
+['pos','fal','rol','esc'].forEach(k=>{if(!esObj(ej[k]))ej[k]={}});
+const eau=$('#ejaudio'), ejSave=()=>save(K_EJ,ej);
+let ejPend=null, ejReloj=null, ejFin=0, ejVez=0, ejLuz=null;
+let dic={ep:'',i:0,txt:'',res:null,rep:false,ok:0,n:0,msg:''}, rol=null;
+const ejEn=()=>state.tab==='pod'&&!!podView.ep&&['d','r'].includes(podView.sec);
+const falDe=id=>Array.isArray(ej.fal[id])?ej.fal[id]:[];
+// Devuelve una promesa si antes hay que bajar el episodio completo (solo en el enlace de Claude).
+function ejCarga(e){return null}
+const ejPausa=()=>{ejVez++;if(!eau.paused)eau.pause()};
+// Suelta el audio al salir: un reproductor abierto deja sordo al micrófono de Hablar.
+function ejSoltar(){
+  ejVez++;rol=null;if(!eau.getAttribute('src'))return;
+  eau.pause();eau.removeAttribute('src');delete eau.dataset.ep;eau.load();ejPend=null;
+  const e=epOf(pod.cur);if(e&&podLoaded())podMedia(e);
+}
+function ejRitmo(r,mudo){eau.defaultPlaybackRate=eau.playbackRate=r;eau.muted=!!mudo}
+// Suena desde el segundo t. Siempre parte de un toque del usuario.
+function ejPlay(t){
+  const e=epOf(podView.ep);if(!e||!ejEn())return;
+  const vez=++ejVez,c=ejCarga(e);
+  if(c){toast('Preparando el audio…');c.then(()=>{if(vez===ejVez){toast('');ejPlay(t)}}).catch(()=>toast('No se pudo cargar el episodio. Revisa tu internet y vuelve a intentarlo.'));return}
+  if(recViva){try{recViva.abort()}catch(x){}}
+  podPause();try{if(TTS.ok)speechSynthesis.cancel()}catch(x){}
+  sesionAudio();
+  if(eau.dataset.ep!==e.id||eau.error){ejPend=t;eau.dataset.ep=e.id;eau.src=epUrl(e)+'#t='+t.toFixed(2)}
+  else if(eau.readyState>0){ejPend=null;eau.currentTime=t}
+  else ejPend=t;
+  const p=eau.play();if(p&&p.catch)p.catch(x=>{if(x&&x.name==='NotAllowedError')toast('Toca otra vez para que suene.')});
+  ejMedia(e);
+}
+function ejMedia(e){
+  if(!('mediaSession' in navigator))return;
+  const ms=navigator.mediaSession,seguir=()=>{if(podView.sec==='r')rolPausa();else dicOir(1)};
+  try{ms.metadata=new MediaMetadata({title:(podView.sec==='r'?'Juego de roles: ':'Dictado: ')+e.t,artist:'Pronunciación en inglés'})}catch(x){}
+  const h={play:seguir,pause:ejPausa,seekbackward:null,seekforward:null,previoustrack:null,nexttrack:null,seekto:null};
+  for(const k in h)try{ms.setActionHandler(k,h[k])}catch(x){}
+}
+function ejTick(){
+  if(ejPend!==null||eau.paused||eau.seeking)return;
+  if(podView.sec==='r')rolTick(eau.currentTime);else if(eau.currentTime>=ejFin)eau.pause();
+}
+eau.addEventListener('loadedmetadata',()=>{if(ejPend!==null){const t=ejPend;ejPend=null;if(Math.abs(eau.currentTime-t)>0.3)eau.currentTime=t}});
+eau.addEventListener('timeupdate',ejTick);
+eau.addEventListener('play',()=>{clearInterval(ejReloj);ejReloj=setInterval(ejTick,40);ejPinta();if(podView.sec==='r')ejPantalla(true)});
+eau.addEventListener('pause',()=>{clearInterval(ejReloj);ejPinta();ejPantalla(false)});
+eau.addEventListener('ended',()=>{if(rol&&!rol.fin)rolFin()});
+eau.addEventListener('error',()=>{
+  if(!eau.getAttribute('src'))return;
+  ejPend=null;delete eau.dataset.ep;ejPinta();
+  toast(podDl.has(podView.ep)?'No se pudo reproducir la descarga. Quítala y descárgala de nuevo.':'No se pudo cargar el audio. Revisa tu internet, o descarga antes el episodio.');
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)ejPausa()});
+// En el juego de roles no se toca la pantalla: se pide que no se apague sola.
+function ejPantalla(si){
+  if(!si){const l=ejLuz;ejLuz=null;if(l)l.then(x=>x&&x.release()).catch(()=>{});return}
+  if(!ejLuz&&navigator.wakeLock)ejLuz=navigator.wakeLock.request('screen').catch(()=>null);
+}
+function ejPinta(){
+  if(!ejEn())return;
+  if(podView.sec==='r')return rolPinta();
+  const b=$('#dicOir');if(b)b.textContent=eau.paused?'Escuchar':'Sonando…';
+}
+
+/* dictado */
+const dicLista=e=>e.lines.map((l,i)=>({i,a:l[1],b:l[2],en:l[3],es:l[4],q:l[0]})).filter(l=>sirve(l.en)&&(!dic.rep||falDe(e.id).includes(l.i)||l.i===dic.i&&dic.res));
+function dicFrase(e){const L=dicLista(e);return L.find(l=>l.i>=dic.i)||L[0]}
+function dicAbre(e){dic={ep:e.id,i:Math.max(0,Math.floor(+ej.pos[e.id]||0)),txt:'',res:null,rep:false,ok:0,n:0,msg:''}}
+function dicOir(r){
+  const e=epOf(podView.ep),f=e&&dicFrase(e);if(!f)return;
+  ejFin=f.b+0.2;ejRitmo(r);ejPlay(Math.max(0,f.a-0.15));
+}
+function dicMover(d){
+  const e=epOf(podView.ep),f=dicFrase(e),L=dicLista(e),k=L.findIndex(l=>f&&l.i===f.i),g=L[(k+d+L.length)%L.length];
+  dic.i=g?g.i:0;
+  // En "repetir falladas", una frase ya acertada sale de la lista al avanzar.
+  dic.res=null;dic.txt='';dic.msg='';
+  if(!dic.rep){ej.pos[e.id]=dic.i;ejSave()}
+}
+function dicRevisa(texto){
+  const e=epOf(podView.ep),f=dicFrase(e);if(!f||dic.res)return;
+  dic.i=f.i;
+  const pers=EPISODES.flatMap(x=>Object.values(x.who)),nombre=w=>/^[^a-z]*[A-Z]/.test(w)&&(!fichaDe(w)||pers.includes(w.replace(/[’']s\b|[^\p{L}]/gu,'')));
+  const R=comparar(f.en,texto).filter(x=>!x.vacia).map(x=>({...x,c:fichaDe(x.w),nombre:!x.ok&&nombre(x.w)}));
+  const sobra=comparar(texto,f.en).filter(x=>!x.vacia&&!x.ok).map(x=>x.w);
+  // Las que suenan igual valen, pero se avisa cómo se escribe aquí.
+  const lim=s=>s.split(/\s+/).map(w=>w.toLowerCase().replace(/[‘’]/g,"'").replace(/^[^a-z]+|[^a-z]+$/g,'')).filter(Boolean),mias=lim(texto),suyas=lim(f.en),eq=[];
+  suyas.forEach(w=>{const o=w.replace(/'/g,''),m=!mias.includes(w)&&GRUPO.has(o)&&mias.find(x=>!suyas.includes(x)&&GRUPO.get(x.replace(/'/g,''))===GRUPO.get(o));if(m&&m.replace(/'/g,'')!==o&&!eq.some(x=>x[0]===w))eq.push([w,m])});
+  // Con un nombre propio mal escrito siempre "sobra" lo que se escribió en su lugar: no se cuenta.
+  const nom=R.filter(x=>x.nombre).length,extra=sobra.length>nom?sobra.slice(nom):[],bien=!extra.length&&R.every(x=>x.ok||x.nombre);
+  dic.res={R,eq,extra:sobra.length>nom?sobra:[],bien};dic.txt=texto;dic.msg='';dic.n++;if(bien)dic.ok++;
+  const s=new Set(falDe(e.id));bien?s.delete(f.i):s.add(f.i);ej.fal[e.id]=[...s].sort((a,b)=>a-b);
+  if(!dic.rep)ej.pos[e.id]=f.i;
+  ejSave();
+}
+function dicHTML(e){
+  if(dic.ep!==e.id)dicAbre(e);
+  const L=dicLista(e),f=dicFrase(e),fal=falDe(e.id).length,lnk=fal||dic.rep?`<button type="button" class="linkbtn" data-ej="rep">${dic.rep?'Volver a todas las frases':`Repetir falladas (${fal})`}</button>`:'';
+  const pie=`<div class="score"><span>${dic.n?`Completas: ${dic.ok} de ${dic.n}`:''}</span>${lnk}</div>`;
+  if(!f)return `<div class="empty">No quedan frases falladas. Buen trabajo.</div>${pie}`;
+  const R=dic.res,cu=R?R.R.filter(x=>!x.nombre):[],bien=cu.filter(x=>x.ok).length,malas=[];
+  if(R){const v=new Set();R.R.forEach(x=>{const k=x.c?x.c.w:x.w.toLowerCase();if(!x.ok&&!x.nombre&&!v.has(k)){v.add(k);malas.push(x)}})}
+  const n=f.en.split(/\s+/).length;
+  return `<p class="cat" style="margin:0 0 8px">Escucha la frase y escríbela en inglés. No importan las mayúsculas, la puntuación ni las contracciones.</p>
+    <div class="quiz-card"><div class="quiz-sub">Frase ${L.findIndex(l=>l.i===f.i)+1} de ${L.length} · ${esc(e.who[f.q])} · ${n} palabras</div>
+    <div class="options" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ${R?'':'primary'} hab-go" id="dicOir" data-ej="oir">${eau.paused?'Escuchar':'Sonando…'}</button><button type="button" class="btn hab-go" data-ej="lento">Más lento</button></div>
+    ${R?`<div class="hab-fr" lang="en">${R.R.map(x=>`<span class="${x.nombre?'':x.ok?'hab-ok':'hab-no'}">${esc(x.w)}</span>`).join(' ')}</div>
+      <div class="quiz-sub">${esc(f.es)}</div>
+      <div class="hab-est" role="status">${R.bien?'¡Muy bien! La escribiste completa.':bien===cu.length?'Escribiste todas las palabras, pero agregaste otras.':`Entendiste ${bien} de ${cu.length} palabras.`}</div>
+      ${dic.txt?`<div class="quiz-sub">Escribiste: <span lang="en">${esc(dic.txt)}</span></div>`:''}
+      ${R.eq.length?`<div class="note" style="text-align:left">${R.eq.map(([a,b])=>`Suenan igual, pero aquí se escribe <b lang="en">${esc(a)}</b>, no <span lang="en">${esc(b)}</span>.`).join('<br>')}</div>`:''}
+      <div class="options"><button type="button" class="btn primary hab-go" data-ej="sig">Siguiente</button></div>`
+    :`<textarea id="dicTxt" class="hab-txt" rows="3" lang="en" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Escribe lo que escuchaste" placeholder="Escribe aquí">${esc(dic.txt)}</textarea>
+      <div class="hab-est" id="dicMsg" role="status">${esc(dic.msg)}</div>
+      <div class="options" style="margin-top:4px"><button type="button" class="btn primary hab-go" data-ej="rev">Revisar</button></div>
+      <div class="options" style="grid-template-columns:1fr 1fr;margin-top:8px"><button type="button" class="btn" data-ej="ant">Anterior</button><button type="button" class="btn" data-ej="sig">Saltar</button></div>
+      <div class="row-actions" style="justify-content:center"><button type="button" class="linkbtn" data-ej="ver">No la entiendo, ver la respuesta</button></div>`}</div>
+    ${malas.length?`<h3 class="st-h3">Palabras que se te escaparon</h3><ul class="list">${malas.map(x=>`<li class="entry"><div class="word" lang="en">${esc(x.c?x.c.w:x.w.replace(/[.,;:!?]+$/,''))}</div>${x.c?pron(x.c.f,x.c.i,x.c.w):`<div class="pron">${sayBtn(x.w)}</div>`}</li>`).join('')}</ul>`:''}${pie}`;
+}
+function dicBind(){
+  const t=$('#dicTxt');if(!t)return;
+  t.oninput=()=>{dic.txt=t.value;const m=$('#dicMsg');if(m)m.textContent=dic.msg=''};
+  t.onkeydown=ev=>{if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();ejAccion('rev')}};
+}
+
+/* juego de roles */
+// Turnos (frases seguidas del mismo personaje) agrupados en escenas de unas 12 frases, siempre completas.
+const ESC=new Map();
+function escenas(e){
+  if(ESC.has(e.id))return ESC.get(e.id);
+  const T=[];e.lines.forEach(l=>{const u=T[T.length-1];if(u&&u.q===l[0]){u.l.push(l);u.b=l[2]}else T.push({q:l[0],a:l[1],b:l[2],l:[l]})});
+  const r=[[]];let n=0,quedan=e.lines.length;
+  T.forEach(t=>{if(n>=12&&quedan>=8){r.push([]);n=0}r[r.length-1].push(t);n+=t.l.length;quedan-=t.l.length});
+  ESC.set(e.id,r);return r;
+}
+const rolYo=e=>e.who[ej.rol[e.id]]?ej.rol[e.id]:'B';
+const rolEsc=e=>Math.min(Math.max(0,Math.floor(+ej.esc[e.id]||0)),escenas(e).length-1);
+// Límite entre el turno k y el siguiente: el silencio corta justo después de la voz ajena y vuelve justo antes de ella.
+const rolLim=k=>{const T=rol.T;return k<0?T[0].a-0.15:k>=T.length-1?T[k].b+0.3:rol.mio(k)?T[k+1].a-0.2:T[k].b+0.12};
+function rolEmpieza(oir){
+  const e=epOf(podView.ep),T=escenas(e)[rolEsc(e)],yo=rolYo(e);
+  rol={ep:e.id,T,yo,oir,k:-1,ver:0,espera:false,fin:false,mio:k=>!oir&&T[k].q===yo};
+  ejRitmo(ej.r);ejPlay(Math.max(0,T[0].a-0.4));rolPinta();
+}
+// Entra a un turno. En el del usuario, el audio sigue en silencio (y más lento, para darle tiempo) o espera su toque.
+function rolEntra(k){
+  rol.k=rol.ver=k;rol.espera=false;
+  const mio=rol.mio(k);
+  if(mio&&ej.t==='yo'){rol.espera=true;ejRitmo(ej.r);eau.pause()}
+  else ejRitmo(mio?ej.r/(+ej.t||1):ej.r,mio);
+  rolPinta();
+}
+function rolTick(t){
+  if(!rol||rol.fin||rol.espera)return;
+  let k=rol.k;while(k<rol.T.length&&t>=rolLim(k))k++;
+  if(k>=rol.T.length)return rolFin();
+  if(k!==rol.k)return rolEntra(k);
+  const b=$('#rolBar');if(b&&k>=0){const a=rolLim(k-1),z=rolLim(k);b.style.width=Math.min(100,Math.max(0,(t-a)/(z-a)*100)).toFixed(1)+'%'}
+}
+function rolFin(){rol.fin=true;rol.espera=false;ejRitmo(ej.r);if(!eau.paused)eau.pause();rolPinta()}
+function rolDesde(k){
+  rol.fin=rol.espera=false;rol.k=k-1;rol.ver=k; // el reloj entra solo al turno k
+  ejRitmo(ej.r);
+  ejPlay(k?rolLim(k-1)+0.01:Math.max(0,rol.T[0].a-0.4));
+}
+function rolPausa(){
+  if(!rol||rol.fin)return;
+  if(rol.espera)return rolSigue();
+  if(!eau.paused)return ejPausa();
+  ejPlay(eau.currentTime);
+}
+function rolSigue(){if(rol.k>=rol.T.length-1)return rolFin();rolDesde(rol.k+1)}
+function rolGuion(t){
+  if(ej.g==='no')return '<div class="es">Di tu parte de memoria.</div>';
+  return `<div class="hab-fr rol-fr" ${ej.g==='es'?'':'lang="en"'}>${esc(t.l.map(l=>l[ej.g==='es'?4:3]).join(' '))}</div>`;
+}
+const rolTexto=t=>esc(t.l.map(l=>l[3]).join(' '));
+function rolCard(e){
+  const yo=rolYo(e),otro=yo==='A'?'B':'A',S=escenas(e),n=rolEsc(e);
+  if(!rol||rol.ep!==e.id){
+    const T=S[n],p=T[0];
+    return `<div class="quiz-card"><div class="quiz-sub">Escena ${n+1} de ${S.length} · ${mmss(T[T.length-1].b-p.a)} min</div>
+      <div class="quiz-prompt" style="font-size:1.4rem">Tú eres ${esc(e.who[yo])}</div>
+      <div class="quiz-sub">${esc(e.who[otro])} habla con su voz. Cuando te toca, el audio se calla y tú dices la frase.<br>Empieza ${p.q===yo?'tu parte':esc(e.who[otro])}.</div>
+      <div class="options"><button type="button" class="btn primary hab-go" data-ej="rol">Empezar</button><button type="button" class="btn hab-go" data-ej="rolo">Escuchar antes la escena completa</button></div></div>`;
+  }
+  if(rol.fin)return `<div class="quiz-card"><div class="quiz-prompt" style="font-size:1.4rem">${rol.oir?'Ahora te toca a ti':'Terminaste la escena'}</div>
+    <div class="options">${rol.oir?'<button type="button" class="btn primary hab-go" data-ej="rol">Empezar</button><button type="button" class="btn" data-ej="rolo">Escucharla otra vez</button>'
+      :`${n<S.length-1?'<button type="button" class="btn primary hab-go" data-ej="escs">Siguiente escena</button>':'<div class="quiz-sub">Era la última escena del episodio.</div>'}<button type="button" class="btn" data-ej="rol">Repetir la escena</button><button type="button" class="btn" data-ej="camb">Repetirla como ${esc(e.who[otro])}</button>`}</div></div>`;
+  const k=rol.ver,t=rol.T[k],mio=rol.mio(k),ant=rol.T[k-1],sig=rol.T[k+1],pausa=eau.paused&&!rol.espera&&ejPend===null;
+  return `<div class="quiz-card rol-card ${mio?'mio':''}"><div class="quiz-sub">Turno ${k+1} de ${rol.T.length}</div>
+    <div class="rol-q">${mio?`Tu turno, ${esc(e.who[t.q])}`:esc(e.who[t.q])}</div>
+    ${mio?rolGuion(t):`<div class="hab-fr rol-fr" lang="en">${rolTexto(t)}</div>`}
+    <div class="ep-prog"><i id="rolBar" style="width:0"></i></div>
+    <div class="rol-sig">${mio||rol.oir?'':`${ant&&ej.g!=='en'?`<p>Tu frase era: <span lang="en">${rolTexto(ant)}</span></p>`:''}${sig&&ej.g!=='no'?`<p><b>Después dices:</b> <span>${esc(sig.l.map(l=>l[ej.g==='es'?4:3]).join(' '))}</span></p>`:''}`}</div>
+    <div class="options">${rol.espera?'<button type="button" class="btn primary hab-go" data-ej="ya">Ya la dije, seguir</button>':`<button type="button" class="btn ${pausa?'primary ':''}hab-go" data-ej="pau">${pausa?'Seguir':'Pausar'}</button>`}</div>
+    <div class="options" style="grid-template-columns:1fr 1fr;margin-top:8px"><button type="button" class="btn" data-ej="atr">Turno anterior</button><button type="button" class="btn" data-ej="sal">Terminar</button></div></div>`;
+}
+function rolPinta(){const c=$('#rolCard'),e=epOf(podView.ep);if(c&&e)c.innerHTML=rolCard(e)}
+function rolHTML(e){
+  const yo=rolYo(e),S=escenas(e),n=rolEsc(e),op=(o,v)=>o.map(([k,l])=>`<option value="${k}" ${String(v)===String(k)?'selected':''}>${esc(l)}</option>`).join('');
+  return `<div class="seg" role="group" aria-label="Tu personaje">${['A','B'].map(q=>`<button type="button" data-ej="soy" data-v="${q}" aria-pressed="${yo===q}">Soy ${esc(e.who[q])}</button>`).join('')}</div>
+    <div class="filters"><select id="rolEsc" aria-label="Escena">${op(S.map((T,i)=>[i,'Escena '+(i+1)+' de '+S.length]),n)}</select>
+      <select id="rolG" aria-label="Guion">${op([['en','Guion en inglés'],['es','Guion en español'],['no','Sin guion']],ej.g)}</select>
+      <select id="rolT" aria-label="Tiempo para hablar">${op([['1','Tiempo justo'],['1.5','Algo más tiempo'],['2','Doble de tiempo'],['yo','Yo aviso']],ej.t)}</select>
+      <select id="rolR" aria-label="Velocidad de la voz">${op([[.75,'Voz más lenta'],[.85,'Voz un poco lenta'],[1,'Voz normal'],[1.15,'Voz más rápida']],ej.r)}</select></div>
+    <div id="rolCard">${rolCard(e)}</div>`;
+}
+function rolBind(e){
+  const on=(id,fn)=>{const s=$('#'+id);if(s)s.onchange=x=>{ejPausa();rol=null;fn(x.target.value);ejSave();render()}};
+  on('rolEsc',v=>{ej.esc[e.id]=+v});on('rolG',v=>{ej.g=v});on('rolT',v=>{ej.t=v});on('rolR',v=>{ej.r=+v});
+}
+function ejAccion(k,v){
+  const e=epOf(podView.ep);if(!e||!ejEn())return;
+  const arriba=()=>window.scrollTo(0,Math.max(0,$('.quiz-card').getBoundingClientRect().top+scrollY-$('.top').offsetHeight-12));
+  if(k==='oir')return dicOir(1);
+  if(k==='lento')return dicOir(0.7);
+  if(k==='rev'||k==='ver'){
+    const t=$('#dicTxt'),x=t?t.value.trim():'';
+    if(k==='rev'&&!/[a-z0-9]/i.test(x)){dic.msg='Escribe primero lo que escuchaste.';$('#dicMsg').textContent=dic.msg;return}
+    if(t)t.blur();ejPausa();dicRevisa(k==='ver'?'':x);render();return arriba();
+  }
+  if(k==='sig'||k==='ant'){dicMover(k==='sig'?1:-1);render();return dicFrase(e)?dicOir(1):ejPausa()}
+  if(k==='rep'){ejPausa();const r=!dic.rep;dic.rep=r;dic.i=r?0:Math.floor(+ej.pos[e.id]||0);dic.res=null;dic.txt='';dic.msg='';return render()}
+  if(k==='rol'||k==='rolo'){rolEmpieza(k==='rolo');return arriba()}
+  if(k==='soy'||k==='camb'){ejPausa();rol=null;ej.rol[e.id]=k==='soy'?v:rolYo(e)==='A'?'B':'A';ejSave();render();if(k==='camb'){rolEmpieza(false);arriba()}return}
+  if(k==='escs'){ej.esc[e.id]=rolEsc(e)+1;ejSave();rol=null;render();rolEmpieza(false);return arriba()}
+  if(!rol)return;
+  if(k==='pau')rolPausa();
+  else if(k==='ya')rolSigue();
+  else if(k==='atr'){rolDesde(Math.max(0,rol.ver-1));rolPinta()}
+  else if(k==='sal'){ejPausa();rol=null;rolPinta()}
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-ej]');if(b)ejAccion(b.dataset.ej,b.dataset.v)});
+
 /* ---------- copia del avance ---------- */
 // La copia es un archivo de texto. Al recuperarla se suma a lo que ya hay: nunca borra.
 const cdlg=$('#cdlg');let copiaLeida=null;
 const cuenta=(n,s,p)=>n+' '+(n===1?s:p);
 const resumen=c=>[cuenta(c.aprendidas.length,'palabra aprendida','palabras aprendidas'),cuenta(c.propias.length,'palabra propia','palabras propias'),cuenta(Object.values(c.podcast.eps).filter(e=>e.done).length,'episodio escuchado','episodios escuchados'),cuenta(Object.keys(c.repaso.v).length,'palabra en repaso','palabras en repaso')].join(', ');
-function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod,hablar:{pos:hab.pos},repaso:{v:rep.v,reg:rep.reg,t:rep.t},pares:oido}}
+function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod,hablar:{pos:hab.pos},repaso:{v:rep.v,reg:rep.reg,t:rep.t},pares:oido,ejercicios:{pos:ej.pos,fal:ej.fal}}}
 function cMsg(t,aplicar){$('#cMsg').textContent=t;$('#cAplicar').hidden=!aplicar}
 function leerCopia(txt){
   const o=JSON.parse(txt);if(!o||o.app!=='pronunciacion-app'||o.formato!==1)throw 0;
@@ -1688,8 +1939,11 @@ function leerCopia(txt){
   Object.entries(esObj(ro.reg)?ro.reg:{}).forEach(([k,x])=>{if(fe.test(k)&&esObj(x)){rg[k]={};['r','h','p','s','rf'].forEach(c=>rg[k][c]=Math.max(0,+x[c]||0))}});
   // Pares mínimos: las copias antiguas no los traen.
   const pa={};Object.entries(esObj(o.pares)?o.pares:{}).forEach(([k,x])=>{if(PARES[k]&&/^[01]+$/.test(x))pa[k]=String(x).slice(-20)});
+  // Dictado: las copias antiguas no lo traen.
+  const ej2={pos:{},fal:{}},oe=esObj(o.ejercicios)?o.ejercicios:{},vale=(e,n)=>Number.isInteger(n)&&n>=0&&n<e.lines.length;
+  EPISODES.forEach(e=>{const n=(esObj(oe.pos)?oe.pos:{})[e.id],l=(esObj(oe.fal)?oe.fal:{})[e.id];if(vale(e,n))ej2.pos[e.id]=n;if(Array.isArray(l))ej2.fal[e.id]=[...new Set(l.filter(n=>vale(e,n)))]});
   const f=new Date(o.fecha);
-  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,hablar:pos,pares:pa,repaso:{v:rv,reg:rg,t:TYPES[ro.t]?ro.t:''},podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
+  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,hablar:pos,pares:pa,ejercicios:ej2,repaso:{v:rv,reg:rg,t:TYPES[ro.t]?ro.t:''},podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
 }
 function aplicarCopia(c){
   // Repaso: manda lo de este teléfono; de cada día queda lo que más se hizo.
@@ -1698,6 +1952,9 @@ function aplicarCopia(c){
   for(const k in c.repaso.reg){const a=rep.reg[k]||(rep.reg[k]={r:0,h:0,p:0,s:0,rf:0}),b=c.repaso.reg[k];for(const x in b)a[x]=Math.max(a[x]||0,b[x])}
   for(const k in c.pares)if(!oido[k])oido[k]=c.pares[k];
   save(K_PAR,oido);
+  // Dictado: manda lo de este teléfono, episodio por episodio.
+  for(const k of ['pos','fal'])for(const id in c.ejercicios[k])if(ej[k][id]===undefined)ej[k][id]=c.ejercicios[k][id];
+  ejSave();dic.ep='';
   c.aprendidas.forEach(x=>learned.add(x));c.ocultas.forEach(x=>hidden.add(x));
   const ids=new Set(custom.map(x=>x.id));c.propias.forEach(x=>{if(!ids.has(x.id))custom.push(x)});
   // Podcast: manda lo que ya se avanzó en este teléfono; lo demás viene de la copia.
