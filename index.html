@@ -2763,7 +2763,7 @@ const DES={p:{c:'voz-audio',P:VOZ_P,B:null,baja:null,av:'av',otra:'otra',t:'Pala
 const desMB=d=>Math.round(d.P.reduce((a,x)=>a+x[1],0)/1048576);
 const vau=$('#vozaudio'), vozN=s=>String(s).toLowerCase().replace(/[‘’]/g,"'").replace(/[.!?]+$/,'').replace(/\s+/g,' ').trim(), vozUrl=x=>new URL(x[0],location.href).href;
 const VOZ_M=new Map(), VOZ_DOS=new Set();
-for(const [d,L] of [['p',VOZ_L],['f',FRA_L]]){const F=DES[d].P;let p=0,o=0;L.split('\n').forEach(l=>{const [k,n]=l.split('\t'),z=+n;if(o+z>F[p][1]){p++;o=0}VOZ_M.set(k,[p,o,z,d]);o+=z;const c=k.split('|')[0];if(c!==k){VOZ_DOS.add(c);if(!VOZ_M.has(c))VOZ_M.set(c,VOZ_M.get(k))}})}
+for(const [d,L] of [['p',VOZ_L],['f',FRA_L]]){const F=DES[d].P;let p=0,o=0;L.split('\n').forEach(l=>{const [k,n]=l.split('\t'),z=+n;if(o+z>F[p][1]){p++;o=0}if(d==='p'||!VOZ_M.has(k))VOZ_M.set(k,[p,o,z,d]);o+=z;const c=k.split('|')[0];if(c!==k){VOZ_DOS.add(c);if(!VOZ_M.has(c))VOZ_M.set(c,VOZ_M.get(k))}})}
 function vozBusca(t,ipa){
   const k=vozN(t),x=(ipa&&VOZ_M.get(k+'|'+ipa))||VOZ_M.get(k);if(x)return [x];
   const p=k.split(/, | \/ /).map(y=>VOZ_M.get(vozN(y)));return p.length>1&&p.every(Boolean)?p:null;
