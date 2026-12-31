@@ -195,6 +195,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .ces{color:var(--muted)}
 .legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .eng-fr{font-size:1.45rem;line-height:1.35}
+.hueco{display:inline-block;width:3.4em;height:1em;border-bottom:3px solid var(--accent);vertical-align:-2px}
 .eng-fr mark{background:var(--accent-soft);color:var(--ink);border-bottom:3px solid var(--accent);border-radius:4px 4px 0 0;padding:0 3px}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--paper);padding:12px 14px;border-radius:10px;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:560px;margin:0 auto}
 #toast.show{opacity:1}
@@ -970,11 +971,198 @@ function errHTML(x){
   </div>`;
 }
 
+/* ---------- completar la palabra ---------- */
+// Suena una frase y se escribe la palabra que falta. Una por línea:
+// clave (no cambiarla: ahí se guarda el avance, como hue:clave) | grupo | frase, con la palabra que falta entre asteriscos | traducción | dato para la explicación:
+// en las contracciones, la forma completa; en la terminación -s, n (plural) o v (verbo con he, she, it).
+// Todas son ejemplos del vocabulario, ya grabados en la descarga Frases: si se cambia una, tiene que ser por otra que esté grabada.
+const K_HUE='pron_v2_completar', HUE_G={cor:'Palabras cortas',con:'Contracciones',ed:'Terminación -ed',ese:'Terminación -s',aux:'Auxiliares, be y have',cla:'Palabras clave'};
+const HUE=new Map(`cor1|cor|The deadline *for* the report is Friday.|El plazo del informe vence el viernes.|
+cor2|cor|Can you give *us* a status update?|¿Nos puedes contar cómo va el tema?|
+cor3|cor|Headquarters is *in* Santiago.|La casa matriz está en Santiago.|
+cor4|cor|He works *as* a freelancer.|Trabaja como independiente.|
+cor5|cor|Let me check and I'll get back *to* you.|Déjame revisarlo y te respondo.|
+cor6|cor|Let's agree *on* the next steps.|Pongámonos de acuerdo en los próximos pasos.|
+cor7|cor|I work better *in* the morning.|Trabajo mejor en la mañana.|
+cor8|cor|I need an answer *by* Monday.|Necesito una respuesta a más tardar el lunes.|
+cor9|cor|A glass *of* water, please.|Un vaso de agua, por favor.|
+cor10|cor|He fell *from* the ladder.|Se cayó de la escalera.|
+cor11|cor|I usually arrive *at* eight.|Normalmente llego a las ocho.|
+cor12|cor|I'll meet you *at* the airport.|Te espero en el aeropuerto.|
+cor13|cor|They agreed *with* a handshake.|Cerraron el acuerdo con un apretón de manos.|
+cor14|cor|I have ten years *of* experience.|Tengo diez años de experiencia.|
+cor15|cor|Let me share *an* outline of the proposal.|Les comparto un esquema de la propuesta.|
+cor16|cor|This is going better *than* I expected.|Esto va mejor de lo que esperaba.|
+cor17|cor|Excuse me *for* a moment.|Discúlpame un momento.|
+cor18|cor|There is a better way *to* do this.|Hay una mejor manera de hacer esto.|
+cor19|cor|He showed *me* a sample.|Me mostró una muestra.|
+cor20|cor|She trusted *her* employer.|Ella confiaba en su empleador.|
+con1|con|*I'll* add it to my calendar.|Lo voy a anotar en mi calendario.|I will
+con2|con|*We'll* talk this evening.|Conversamos esta tarde.|We will
+con3|con|*I've* worked here for five years.|Trabajo aquí hace cinco años.|I have
+con4|con|*I'd* be happy to reciprocate.|Con gusto devolvería el favor.|I would
+con5|con|*I'm* very busy today.|Hoy estoy muy ocupado.|I am
+con6|con|*That's* not a problem.|Eso no es problema.|That is
+con7|con|*It's* a small world.|El mundo es un pañuelo.|It is
+con8|con|*What's* your phone number?|¿Cuál es tu número de teléfono?|What is
+con9|con|*Let's* have lunch together.|Almorcemos juntos.|Let us
+con10|con|We *don't* have much time.|No tenemos mucho tiempo.|do not
+con11|con|*Don't* forget your passport.|No olvides tu pasaporte.|Do not
+con12|con|*He's* a foreign worker.|Es un trabajador extranjero.|He is
+con13|con|The price *isn't* final.|El precio no es definitivo.|is not
+con14|con|*You're* late for your meeting.|Vas atrasado a tu reunión.|You are
+con15|con|*They're* in their office over there.|Están en su oficina, por allá.|They are
+con16|con|*There's* a subtle difference.|Hay una diferencia sutil.|There is
+con17|con|Although *it's* late, let's finish.|Aunque es tarde, terminemos.|it is
+con18|con|Let's make sure *we're* on the same page.|Asegurémonos de estar de acuerdo.|we are
+con19|con|*I'll* get back to you on Friday.|Te respondo el viernes.|I will
+con20|con|Nice to meet you, *I'm* Sebastián.|Mucho gusto, soy Sebastián.|I am
+ed1|ed|I *updated* the spreadsheet.|Actualicé la planilla.|
+ed2|ed|She *requested* time off next month.|Pidió días libres para el próximo mes.|
+ed3|ed|My supervisor *approved* it.|Mi supervisor lo aprobó.|
+ed4|ed|He *mentioned* a bonus.|Mencionó un bono.|
+ed5|ed|They *reported* a loss this quarter.|Informaron una pérdida este trimestre.|
+ed6|ed|We *hired* an external consultant.|Contratamos a un consultor externo.|
+ed7|ed|My flight was *delayed*.|Mi vuelo se atrasó.|
+ed8|ed|Is the tip *included*?|¿Está incluida la propina?|
+ed9|ed|The owner *offered* a reward.|El dueño ofreció una recompensa.|
+ed10|ed|We *solved* four problems before lunch.|Resolvimos cuatro problemas antes de almuerzo.|
+ed11|ed|He *painted* a giant mural.|Pintó un mural gigante.|
+ed12|ed|She *worked* here for eighteen months.|Trabajó aquí durante dieciocho meses.|
+ed13|ed|The letter never *arrived*.|La carta nunca llegó.|
+ed14|ed|He *answered* all questions.|Respondió todas las preguntas.|
+ed15|ed|She *finished* the plans.|Terminó los planos.|
+ed16|ed|We *talked* for an hour.|Conversamos una hora.|
+ed17|ed|We *created* a new policy.|Creamos una política nueva.|
+ed18|ed|I *learned* a lot.|Aprendí mucho.|
+ed19|ed|She *asked* for a raise.|Pidió un aumento de sueldo.|
+ed20|ed|The inspector *checked* every room.|El inspector revisó todas las salas.|
+ese1|ese|The meeting *starts* at nine sharp.|La reunión empieza a las nueve en punto.|v
+ese2|ese|We answer *calls* during business hours.|Contestamos llamadas en horario de oficina.|n
+ese3|ese|Keep the receipt for your *expenses*.|Guarda la boleta de tus gastos.|n
+ese4|ese|The company has 200 *employees*.|La empresa tiene 200 empleados.|n
+ese5|ese|The fiscal year *ends* in December.|El año fiscal termina en diciembre.|v
+ese6|ese|Our *fees* are fixed.|Nuestros honorarios son fijos.|n
+ese7|ese|*Taxes* are withheld from salary.|Los impuestos se descuentan del sueldo.|n
+ese8|ese|Any *questions* before we finish?|¿Alguna pregunta antes de terminar?|n
+ese9|ese|The charity *helps* children.|La fundación ayuda a niños.|v
+ese10|ese|She *wants* the painting.|Ella quiere el cuadro.|v
+ese11|ese|The store *sells* camping equipment.|La tienda vende equipo para acampar.|v
+ese12|ese|There are *exceptions* to this rule.|Esta regla tiene excepciones.|n
+ese13|ese|The boy *plays* the piano.|El niño toca el piano.|v
+ese14|ese|She *works* for an American company.|Trabaja para una empresa estadounidense.|v
+ese15|ese|Our *costs* increased this year.|Nuestros costos subieron este año.|n
+ese16|ese|The factory *closes* in August.|La fábrica cierra en agosto.|v
+ese17|ese|The course *begins* in January.|El curso empieza en enero.|v
+ese18|ese|The class has thirteen *students*.|El curso tiene trece alumnos.|n
+ese19|ese|The audit found no *problems*.|La auditoría no encontró problemas.|n
+ese20|ese|He *wears* a tie to work.|Usa corbata para ir al trabajo.|v
+aux1|aux|Sorry, *could* you repeat that?|Perdón, ¿podría repetirlo?|
+aux2|aux|Good afternoon, how *can* I help you?|Buenas tardes, ¿en qué puedo ayudarle?|
+aux3|aux|He *has* one child.|Tiene un hijo.|
+aux4|aux|It *was* a long day.|Fue un día largo.|
+aux5|aux|Three men *were* hired.|Contrataron a tres hombres.|
+aux6|aux|Your request has *been* approved.|Su solicitud fue aprobada.|
+aux7|aux|What *did* he say?|¿Qué dijo?|
+aux8|aux|What *do* you mean?|¿Qué quieres decir?|
+aux9|aux|I *have* a question.|Tengo una pregunta.|
+aux10|aux|Moving forward, we *will* meet weekly.|De ahora en adelante nos reuniremos todas las semanas.|
+aux11|aux|The truck *had* an accident.|El camión tuvo un accidente.|
+aux12|aux|How long *does* she have to wait?|¿Cuánto tiempo tiene que esperar?|
+aux13|aux|*Would* you like a cup of tea?|¿Quieres una taza de té?|
+aux14|aux|On a weekend? You *should* take some time off.|¿En fin de semana? Deberías tomarte unos días libres.|
+aux15|aux|*Can* I have the bill, please?|¿Me trae la cuenta, por favor?|
+aux16|aux|The meeting *was* canceled.|La reunión se canceló.|
+aux17|aux|They *could* find an investor.|Podrían encontrar un inversionista.|
+aux18|aux|Which department *do* you work in?|¿En qué departamento trabajas?|
+aux19|aux|The intern *will* help you.|El practicante te va a ayudar.|
+aux20|aux|How *did* you solve the problem?|¿Cómo resolviste el problema?|
+cla1|cla|Let's check the *schedule* for next week.|Revisemos el horario de la próxima semana.|
+cla2|cla|Thanks for your *feedback* on the draft.|Gracias por tus comentarios sobre el borrador.|
+cla3|cla|Where can I pick up my *luggage*?|¿Dónde puedo retirar mi equipaje?|
+cla4|cla|I have a *reservation* under Pérez.|Tengo una reserva a nombre de Pérez.|
+cla5|cla|We need a new *strategy*.|Necesitamos una estrategia nueva.|
+cla6|cla|Please take a *seat*.|Tome asiento, por favor.|
+cla7|cla|What a beautiful *view*.|Qué linda vista.|
+cla8|cla|Did you have *breakfast* at the hotel?|¿Tomaste desayuno en el hotel?|
+cla9|cla|I have a dentist *appointment* on Tuesday.|Tengo hora al dentista el martes.|
+cla10|cla|The CFO reviewed the *budget*.|El gerente de finanzas revisó el presupuesto.|
+cla11|cla|We have an important *announcement*.|Tenemos un anuncio importante.|
+cla12|cla|We still need your *signature*.|Todavía nos falta su firma.|
+cla13|cla|Let's try that *restaurant*.|Probemos ese restaurante.|
+cla14|cla|This car has a new *engine*.|Este auto tiene motor nuevo.|
+cla15|cla|She has her own *office*.|Ella tiene su propia oficina.|
+cla16|cla|I am *glad* to hear that.|Me alegra oír eso.|
+cla17|cla|The seventh question was *difficult*.|La séptima pregunta fue difícil.|
+cla18|cla|Please send the *invoice* to accounting.|Por favor, envía la factura a contabilidad.|
+cla19|cla|Take the *subway* to the courthouse.|Toma el metro hasta el tribunal.|
+cla20|cla|You can use my *computer*.|Puedes usar mi computador.|`.split('\n').map(l=>{const [id,g,fr,tr,x]=l.split('|'),[a,w,b]=fr.split('*'),k='hue:'+id;return [k,{id:k,g,a,w,b,en:a+w+b,tr,x}]}));
+let hueV=load(K_HUE,{});if(!esObj(hueV))hueV={}; // clave → 1 si la última vez acertó al primer intento, 0 si no
+// Palabras que suenan igual y no están en IGUALES (ahí se comparan sin apóstrofo).
+const HUE_IGUAL={"they're":['their','there'],"there's":['theirs']};
+const hueLimpia=t=>String(t).toLowerCase().replace(/[‘’`´]/g,"'").replace(/^[^a-z0-9']+|[^a-z0-9']+$/g,'').replace(/\s+/g,' ');
+// 2: bien escrita. 1: vale, pero se escribe de otra manera (suena igual, le falta el apóstrofo o va en su forma completa). 0: es otra.
+function hueRevisa(x,txt){
+  const t=hueLimpia(txt),w=x.w.toLowerCase(),sin=y=>y.replace(/'/g,'');
+  if(t===w)return 2;
+  if(sin(t)===sin(w)||(x.g==='con'&&t===x.x.toLowerCase())||(HUE_IGUAL[w]||[]).includes(t))return 1;
+  const g=GRUPO.get(sin(w));return g&&!/\s/.test(t)&&GRUPO.get(sin(t))===g?1:0;
+}
+// Fonética e IPA de la palabra tal como va en la frase: la ficha del singular no trae la "s".
+function hueSon(w){
+  const d=fichaDe(w),t=w.toLowerCase();if(!d||d.w===t||!/s$/.test(t))return d;
+  const v={b:d.w,bf:d.f,bi:d.i};return {w:t,f:sForm(v)[1],i:sIpa(v)};
+}
+function hueNota(x,d){
+  const fin=(d.i.match(/(əd|ɪd|t|d|əz|s|z)$/)||[''])[0];
+  if(x.g==='con')return `"${x.w}" es la forma corta de "${x.x}". Al hablar se unen, y de la segunda palabra queda muy poco.`;
+  if(x.g==='ed')return /[td]ed$/.test(x.w)?'Aquí -ed suena /id/: agrega una sílaba, así que se oye mejor.':`Aquí -ed suena /${d.i.slice(-1)}/: no agrega una sílaba, es solo un golpe corto al final.`;
+  if(x.g==='ese')return (x.x==='n'?'La "s" indica que son varios. ':'La "s" va porque habla de he, she o it. ')+(fin==='əz'?'Aquí agrega una sílaba: /əz/.':fin==='z'?'Aquí suena /z/, con vibración: es más suave que la "s" del español.':'Aquí suena /s/, corta y pegada al final.');
+  if(x.g==='cla'){const c=baseWords.find(y=>y.en.toLowerCase()===x.w);return c?`Significa: ${c.es}`:''}
+  // Une con la palabra que sigue si esta parte con vocal.
+  const sig=(/^ ([a-z']+)/i.exec(x.b)||[])[1]||'',une=/[^iɪɛæɑɔʊuʌəɝɚ]$/.test(d.i)&&/^[aeiou]/i.test(sig)&&sig!=='one';
+  return (x.g==='cor'?'Es una palabra corta: en la frase se dice rápido y sin fuerza.':'En la frase se dice rápido y sin fuerza; la fuerza va en otras palabras.')+(une?` Además se une con la que sigue: "${x.w.toLowerCase()} ${sig}" suena como una sola palabra.`:x.w==='to'?' Suena casi como "ta".':'');
+}
+// Pista del segundo intento. Si solo falló el final de la palabra, lo dice.
+function huePista(x){
+  const t=hueLimpia(quiz.txt),w=x.w.toLowerCase();
+  const fin=t.length>1&&t!==w&&['ed','ese'].includes(x.g)&&(w.startsWith(t.replace(/(e|es|s|ed|d|ing)$/,''))&&Math.abs(w.length-t.length)<4&&t.length>2);
+  return (fin?'Casi: fíjate en cómo termina. ':'')+`Empieza con "${x.w[0]}" y tiene ${w.replace(/[^a-z]/g,'').length} letras${x.g==='con'?'. Son dos palabras unidas, con apóstrofo':''}.`;
+}
+function hueHTML(x){
+  const r=quiz.answered,s=quiz.vez>0,n=Object.keys(hueV).filter(k=>HUE.has(k)).length,d=r?hueSon(x.w):null,v=quiz.val;
+  const nota=d?hueNota(x,d):'';
+  return `<div class="quiz-card"><div class="quiz-sub">Escucha la frase y escribe la palabra que falta</div>
+    <div class="options" style="grid-template-columns:3fr 2fr"><button type="button" class="btn ${r?'':'primary '}hab-go" data-q="oir">${SPK.replace('<svg','<svg width="20" height="20" style="vertical-align:-4px;margin-right:6px"')}${quiz.oyo?'Otra vez':'Escuchar'}</button><button type="button" class="btn hab-go" data-q="lento">Más lento</button></div>
+    <div class="quiz-prompt eng-fr" lang="en" style="margin-top:14px">${esc(x.a)}${r?`<mark>${esc(x.w)}</mark>`:'<span class="hueco" role="img" aria-label="palabra que falta"></span>'}${esc(x.b)}</div>
+    ${r?`<div class="reveal" style="text-align:left"><div class="edtag" role="status"><b>${v?(s?'Ahora sí.':'Correcto.'):'Era "'+esc(x.w)+'".'}</b>${v===1?` Escribiste "${esc(quiz.txt.trim())}": vale, pero aquí se escribe "${esc(x.w)}".`:!v&&quiz.txt.trim()?` Escribiste "${esc(quiz.txt.trim())}".`:''}${s?' Cuenta como fallada, porque vale el primer intento.':''}</div>
+      <div style="margin-top:12px"><b lang="en">${esc(x.w)}</b>${pron(d.f,d.i,x.w)}</div>
+      <div class="es" style="margin-top:8px">${esc(x.tr)}</div>
+      ${nota?`<div class="note"><b>${HUE_G[x.g]}.</b> ${esc(nota)}</div>`:''}
+      <div class="options"><button type="button" class="opt" data-q="next">Siguiente</button></div></div>`
+    :`<input id="hueTxt" class="hab-txt" style="font-size:1.2rem;text-align:center" type="text" lang="en" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Escribe la palabra que falta" placeholder="Escribe la palabra" value="${esc(quiz.txt)}" ${quiz.oyo?'':'disabled'}>
+      <div class="hab-est" id="hueMsg" role="status">${esc(quiz.msg)}</div>
+      <div class="options" style="margin-top:4px"><button type="button" class="btn primary hab-go" data-q="rev" ${quiz.oyo?'':'disabled'}>Revisar</button><button type="button" class="linkbtn" data-q="nose" ${quiz.oyo?'':'disabled'}>${s?'Ver la respuesta':'No la entiendo'}</button></div>
+      <div class="quiz-sub" style="margin-top:12px">${quiz.oyo?'':'Toca Escuchar para empezar. '}Has visto ${n} de ${HUE.size}.</div>
+      ${vozOp.si&&!vozPide(x.en)?'<div class="cat" style="margin-top:8px">Suena la voz del teléfono. Para oír la voz de mujer, toca "Voz", arriba, y descarga "Frases".</div>':''}`}
+  </div>`;
+}
+// Vale el primer intento: ahí se cuenta. El segundo, con pista, es para volver a escuchar.
+function hueResponde(nose){
+  const x=quiz.cur;if(!x||quiz.answered||!quiz.oyo)return;
+  if(!nose&&!hueLimpia(quiz.txt)){if(!quiz.vez)quiz.msg='Escribe primero la palabra que oíste.';$('#hueMsg').textContent=quiz.msg;return}
+  const v=nose?0:hueRevisa(x,quiz.txt),primero=!quiz.vez;
+  if(primero)mark(!!v);
+  if(v||!primero){quiz.answered=true;quiz.val=v;if(nose)quiz.txt=''}
+  else{quiz.vez=1;quiz.msg=(nose?'':'No es esa. ')+huePista(x)+' Escúchala de nuevo.';quiz.txt=''}
+}
+
 /* ---------- práctica ---------- */
-let quiz={mode:'cards',src:'all',dif:'',cur:null,ok:0,bad:0,missed:[],revealed:false,answered:false,opts:[],reviewOnly:false,cl:'',st:'',par:'',ac:'',num:'',nr:'',eng:'',err:'',txt:'',msg:'',oyo:false,antes:''};
+let quiz={mode:'cards',src:'all',dif:'',cur:null,ok:0,bad:0,missed:[],revealed:false,answered:false,opts:[],reviewOnly:false,cl:'',st:'',par:'',ac:'',num:'',nr:'',eng:'',err:'',txt:'',msg:'',oyo:false,antes:'',hue:'',vez:0,val:0};
 function quizPool(){
   if(quiz.mode==='num')return quiz.reviewOnly?numFallados().map(numDe):[numDe(numNuevo())];
   if(quiz.mode==='err')return [...ERR.values()].filter(x=>(!quiz.err||x.g===quiz.err)&&(!quiz.reviewOnly||quiz.missed.includes(x.id)));
+  if(quiz.mode==='hue')return [...HUE.values()].filter(x=>(!quiz.hue||x.g===quiz.hue)&&(!quiz.reviewOnly||quiz.missed.includes(x.id)));
   if(quiz.mode==='trad')return [...TRAD.values()].filter(x=>(!quiz.err||x.g===quiz.err)&&(!quiz.reviewOnly||quiz.missed.includes(x.id)));
   if(quiz.mode==='pares'){const ids=new Set(quiz.missed);return pares().filter(p=>(!quiz.par||p.k===quiz.par)&&(!quiz.reviewOnly||ids.has(p.id)))}
   let items=quiz.mode==='concept'?DATA.concepts:allItems();
@@ -993,9 +1181,10 @@ const qEn=i=>i.t==='verbs'?i.b:i.en, qPh=i=>i.t==='verbs'?i.bf:i.f;
 function nextQ(){
   const pool=quizPool();
   if(!pool.length){quiz.cur=null;return}
-  quiz.cur=quiz.mode==='pares'?parElige(pool):quiz.mode==='eng'?engElige(pool):quiz.mode==='err'?engElige(pool,errV):quiz.mode==='trad'?engElige(pool,tradV):pool[Math.floor(Math.random()*pool.length)];
-  quiz.revealed=false;quiz.answered=false;quiz.oyo=false;quiz.txt=quiz.msg='';
+  quiz.cur=quiz.mode==='pares'?parElige(pool):quiz.mode==='eng'?engElige(pool):quiz.mode==='err'?engElige(pool,errV):quiz.mode==='trad'?engElige(pool,tradV):quiz.mode==='hue'?engElige(pool,hueV):pool[Math.floor(Math.random()*pool.length)];
+  quiz.revealed=false;quiz.answered=false;quiz.oyo=false;quiz.txt=quiz.msg='';quiz.vez=quiz.val=0;
   if(quiz.mode==='trad'){quiz.antes=quiz.cur.id;return tradNueva()}
+  if(quiz.mode==='hue'){quiz.antes=quiz.cur.id;quiz.ans=quiz.cur.en;return}
   if(quiz.mode==='num'){quiz.antes=quiz.cur.id;quiz.ans=quiz.cur.fig;quiz.opts=shuffle([quiz.ans,...numAlt(quiz.cur)]);return}
   if(quiz.mode==='pares'){quiz.antes=quiz.cur.id;quiz.ans=quiz.cur.l[Math.random()<.5?0:1].w}
   else if(quiz.mode==='err'){quiz.antes=quiz.cur.id;quiz.ans=quiz.cur.en;quiz.opts=shuffle([quiz.ans,...quiz.cur.mal])}
@@ -1017,6 +1206,7 @@ function mark(ok){
   if(quiz.mode==='eng'){eng[quiz.cur.id]=ok?1:0;save(K_ENG,eng)}
   if(quiz.mode==='err'){errV[quiz.cur.id]=ok?1:0;save(K_ERR,errV)}
   if(quiz.mode==='trad'){tradV[quiz.cur.id]=ok?1:0;save(K_TRAD,tradV)}
+  if(quiz.mode==='hue'){hueV[quiz.cur.id]=ok?1:0;save(K_HUE,hueV)}
   ejCuenta(quiz.mode);
   if(!ok){if(!quiz.missed.includes(quiz.cur.id))quiz.missed.push(quiz.cur.id);repFalla(quiz.cur.id)}
   if(ok&&quiz.reviewOnly)quiz.missed=quiz.missed.filter(x=>x!==quiz.cur.id);
@@ -1027,7 +1217,7 @@ function renderQuiz(){
   if(!tradEn())tradSale();
   if(!quiz.cur&&!hrEn())nextQ();
   const c=quiz.cur;
-  const modes=[['cards','Tarjetas'],['phon','Elige la pronunciación'],['eng','Palabras engañosas'],['err','Errores típicos'],...(ROL_MIC?[['trad','Traducir hablando']]:[]),['pares','Pares mínimos'],['acento','Acento'],['real','Habla real'],['num','Números y montos'],['verbs','Pasado de verbos'],['concept','Conceptos jurídicos']];
+  const modes=[['cards','Tarjetas'],['phon','Elige la pronunciación'],['eng','Palabras engañosas'],['err','Errores típicos'],...(ROL_MIC?[['trad','Traducir hablando']]:[]),['hue','Completar la palabra'],['pares','Pares mínimos'],['acento','Acento'],['real','Habla real'],['num','Números y montos'],['verbs','Pasado de verbos'],['concept','Conceptos jurídicos']];
   const srcs=[['all','Todas'],['work','Trabajo'],['daily','Día a día'],['legal','Legal'],['jur','Inglés jurídico'],['verbs','Verbos'],['trap','Trampas']];
   let body='';
   if(hrEn()){
@@ -1035,11 +1225,12 @@ function renderQuiz(){
     document.querySelectorAll('#main [data-mode]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();quizAction('mode',b.dataset.mode)}));
     return hrBind();
   }
-  if(!c){body=`<div class="empty">${quiz.reviewOnly?(quiz.mode==='num'?'No quedan números fallados.':quiz.mode==='pares'?'No quedan pares fallados.':['err','trad'].includes(quiz.mode)?'No quedan frases falladas.':'No quedan palabras falladas.')+' Buen trabajo.':'No hay palabras en esta selección.'}</div>`}
+  if(!c){body=`<div class="empty">${quiz.reviewOnly?(quiz.mode==='num'?'No quedan números fallados.':quiz.mode==='pares'?'No quedan pares fallados.':['err','trad','hue'].includes(quiz.mode)?'No quedan frases falladas.':'No quedan palabras falladas.')+' Buen trabajo.':'No hay palabras en esta selección.'}</div>`}
   else if(quiz.mode==='pares')body=parHTML(c);
   else if(quiz.mode==='num')body=numHTML(c);
   else if(quiz.mode==='eng')body=engHTML(c);
   else if(quiz.mode==='err')body=errHTML(c);
+  else if(quiz.mode==='hue')body=hueHTML(c);
   else if(quiz.mode==='trad')body=tradHTML(c);
   else if(quiz.mode==='acento')body=acentoHTML(c);
   else if(quiz.mode==='cards'){
@@ -1067,14 +1258,17 @@ function renderQuiz(){
   }
   $('#main').innerHTML=`${ejBarra()}
     <div class="seg" role="group" aria-label="Modo">${modes.map(([k,l])=>`<button type="button" aria-pressed="${quiz.mode===k}" data-mode="${k}">${l}</button>`).join('')}</div>
-    <div class="filters">${quiz.mode==='eng'?`<select id="qeng" aria-label="Tema de las frases"><option value="">Todos los temas</option>${Object.entries(ENG_T).map(([k,t])=>`<option value="${k}" ${quiz.eng===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${['err','trad'].includes(quiz.mode)?`<select id="qerr" aria-label="${quiz.mode==='err'?'Tipo de error':'Tema de las frases'}" ${quiz.mode==='trad'&&(tr.fase||recViva)?'disabled':''}><option value="">${quiz.mode==='err'?'Todos los errores, mezclados':'Todas las frases, mezcladas'}</option>${Object.entries(ERR_G).map(([k,t])=>`<option value="${k}" ${quiz.err===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='num'?`<select id="qnum" aria-label="Qué practicar">${NUM_T.map(([k,t])=>`<option value="${k}" ${quiz.num===k?'selected':''}>${t}</option>`).join('')}</select><select id="qnr" aria-label="Cómo responder"><option value="">Elegir la respuesta</option><option value="w" ${quiz.nr==='w'?'selected':''}>Escribirla</option></select>`:''}${quiz.mode==='pares'?`<select id="qpar" aria-label="Sonidos a comparar"><option value="">Todos los sonidos, mezclados</option>${Object.entries(PARES).map(([k,[t]])=>`<option value="${k}" ${quiz.par===k?'selected':''}>${esc(t)}${oidoPct(k)===null?'':' · '+oidoPct(k)+'%'}</option>`).join('')}</select>`:''}${quiz.mode==='acento'?`<select id="qac" style="flex-basis:100%" aria-label="Qué practicar">${AC_TIPOS.map(([k,t])=>`<option value="${k}" ${quiz.ac===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${['cards','phon'].includes(quiz.mode)||(quiz.mode==='acento'&&!['nv','fam'].includes(quiz.ac))?`<select id="qsrc" aria-label="Palabras a practicar">${srcs.map(([k,l])=>`<option value="${k}" ${quiz.src===k?'selected':''}>${l}</option>`).join('')}</select>`:''}${quiz.mode==='concept'||(quiz.src==='jur'&&['cards','phon'].includes(quiz.mode))?classSelect('qcl',quiz.cl):''}${!['concept','pares','num','eng','err','trad'].includes(quiz.mode)?difSelect('qdif',quiz.dif):''}${['pares','num','err','trad'].includes(quiz.mode)?'':statusSelect('qst',quiz.st)}</div>
+    <div class="filters">${quiz.mode==='eng'?`<select id="qeng" aria-label="Tema de las frases"><option value="">Todos los temas</option>${Object.entries(ENG_T).map(([k,t])=>`<option value="${k}" ${quiz.eng===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${['err','trad'].includes(quiz.mode)?`<select id="qerr" aria-label="${quiz.mode==='err'?'Tipo de error':'Tema de las frases'}" ${quiz.mode==='trad'&&(tr.fase||recViva)?'disabled':''}><option value="">${quiz.mode==='err'?'Todos los errores, mezclados':'Todas las frases, mezcladas'}</option>${Object.entries(ERR_G).map(([k,t])=>`<option value="${k}" ${quiz.err===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='hue'?`<select id="qhue" style="flex-basis:100%" aria-label="Tipo de palabra que falta"><option value="">Todas las palabras, mezcladas</option>${Object.entries(HUE_G).map(([k,t])=>`<option value="${k}" ${quiz.hue===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='num'?`<select id="qnum" aria-label="Qué practicar">${NUM_T.map(([k,t])=>`<option value="${k}" ${quiz.num===k?'selected':''}>${t}</option>`).join('')}</select><select id="qnr" aria-label="Cómo responder"><option value="">Elegir la respuesta</option><option value="w" ${quiz.nr==='w'?'selected':''}>Escribirla</option></select>`:''}${quiz.mode==='pares'?`<select id="qpar" aria-label="Sonidos a comparar"><option value="">Todos los sonidos, mezclados</option>${Object.entries(PARES).map(([k,[t]])=>`<option value="${k}" ${quiz.par===k?'selected':''}>${esc(t)}${oidoPct(k)===null?'':' · '+oidoPct(k)+'%'}</option>`).join('')}</select>`:''}${quiz.mode==='acento'?`<select id="qac" style="flex-basis:100%" aria-label="Qué practicar">${AC_TIPOS.map(([k,t])=>`<option value="${k}" ${quiz.ac===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${['cards','phon'].includes(quiz.mode)||(quiz.mode==='acento'&&!['nv','fam'].includes(quiz.ac))?`<select id="qsrc" aria-label="Palabras a practicar">${srcs.map(([k,l])=>`<option value="${k}" ${quiz.src===k?'selected':''}>${l}</option>`).join('')}</select>`:''}${quiz.mode==='concept'||(quiz.src==='jur'&&['cards','phon'].includes(quiz.mode))?classSelect('qcl',quiz.cl):''}${!['concept','pares','num','eng','err','trad','hue'].includes(quiz.mode)?difSelect('qdif',quiz.dif):''}${['pares','num','err','trad','hue'].includes(quiz.mode)?'':statusSelect('qst',quiz.st)}</div>
     ${body}
-    ${c&&!['pares','num','err','trad'].includes(quiz.mode)&&(quiz.revealed||quiz.answered)?`<div class="row-actions" style="justify-content:center">${learnBtn(c.id)}</div>`:''}
-    <div class="score"><span>Correctas: ${quiz.ok} · ${['pares','num','err','trad'].includes(quiz.mode)?'Falladas':'Por repasar'}: ${quiz.bad}</span>
-      ${quizMissed()||quiz.reviewOnly?`<button type="button" class="linkbtn" data-q="review">${quiz.reviewOnly?'Practicar todas':(['pares','num'].includes(quiz.mode)?'Repetir fallados (':['err','trad'].includes(quiz.mode)?'Repetir falladas (':'Repasar falladas (')+quizMissed()+')'}</button>`:''}</div>`;
+    ${c&&!['pares','num','err','trad','hue'].includes(quiz.mode)&&(quiz.revealed||quiz.answered)?`<div class="row-actions" style="justify-content:center">${learnBtn(c.id)}</div>`:''}
+    <div class="score"><span>Correctas: ${quiz.ok} · ${['pares','num','err','trad','hue'].includes(quiz.mode)?'Falladas':'Por repasar'}: ${quiz.bad}</span>
+      ${quizMissed()||quiz.reviewOnly?`<button type="button" class="linkbtn" data-q="review">${quiz.reviewOnly?'Practicar todas':(['pares','num'].includes(quiz.mode)?'Repetir fallados (':['err','trad','hue'].includes(quiz.mode)?'Repetir falladas (':'Repasar falladas (')+quizMissed()+')'}</button>`:''}</div>`;
   const s=$('#qsrc');if(s)s.onchange=e=>{quiz.src=e.target.value;quiz.cur=null;renderQuiz()};
-  [['qdif','dif'],['qcl','cl'],['qst','st'],['qpar','par'],['qac','ac'],['qnum','num'],['qnr','nr'],['qeng','eng'],['qerr','err']].forEach(([id,k])=>{const el=$('#'+id);if(el)el.onchange=e=>{quiz[k]=e.target.value;quiz.cur=null;renderQuiz()}});
+  [['qdif','dif'],['qcl','cl'],['qst','st'],['qpar','par'],['qac','ac'],['qnum','num'],['qnr','nr'],['qeng','eng'],['qerr','err'],['qhue','hue']].forEach(([id,k])=>{const el=$('#'+id);if(el)el.onchange=e=>{quiz[k]=e.target.value;quiz.cur=null;renderQuiz()}});
   const nt=$('#numTxt');if(nt){nt.oninput=()=>{quiz.txt=nt.value;$('#numMsg').textContent=quiz.msg=''};nt.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();quizAction('q','rev')}}}
+  const ht=$('#hueTxt');if(ht){ht.oninput=()=>{quiz.txt=ht.value;if(!quiz.vez)$('#hueMsg').textContent=quiz.msg=''};ht.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();quizAction('q','rev')}};
+    // Volver a escuchar sin que se cierre el teclado.
+    document.querySelectorAll('#main [data-q=oir],#main [data-q=lento]').forEach(b=>b.addEventListener('mousedown',ev=>{if(document.activeElement===ht)ev.preventDefault()}))}
   const td=$('#tradDet');if(td)td.ontoggle=()=>{tr.dict=td.open};
   document.querySelectorAll('#main [data-mode]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();quizAction('mode',b.dataset.mode)}));
   document.querySelectorAll('#main [data-pick]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();quizAction('pick',b.dataset.pick)}));
@@ -1085,7 +1279,15 @@ function quizAction(kind,val){
   else if(kind==='pick'){if(quiz.answered||!quiz.cur)return;const correct=quiz.mode==='concept'?quiz.cur.en:quiz.ans;quiz.picked=val;quiz.answered=true;mark(val===correct)}
   else if(val==='show'){quiz.revealed=true}
   else if(val==='yes'||val==='no'){mark(val==='yes');nextQ()}
-  else if(val==='next'){nextQ();if(['pares','num'].includes(quiz.mode)&&quiz.cur)return quizAction('q','oir')}
+  else if(val==='next'){nextQ();if(['pares','num','hue'].includes(quiz.mode)&&quiz.cur)return quizAction('q','oir')}
+  else if(quiz.mode==='hue'&&(val==='oir'||val==='lento')){
+    if(!quiz.cur)return;
+    if(!quiz.oyo){quiz.oyo=true;renderQuiz()} // si ya la oyó no se vuelve a dibujar: así no se cierra el teclado
+    const v=TTS.vel;if(val==='lento')TTS.vel=Math.max(0,Math.min(v,2)-1);
+    try{speak(quiz.cur.en)}finally{TTS.vel=v}
+    return;
+  }
+  else if(quiz.mode==='hue'&&(val==='rev'||val==='nose')){hueResponde(val==='nose')}
   else if(val==='oir'){if(!quiz.cur)return;quiz.oyo=true;renderQuiz();return speak(quiz.mode==='num'?quiz.cur.txt:quiz.ans)}
   else if(val==='rev'){if(!quiz.cur||quiz.answered)return;const x=numLee(quiz.cur,quiz.txt);if(typeof x==='string'){quiz.msg=x;$('#numMsg').textContent=x;return}quiz.picked=x?quiz.ans:'';quiz.answered=true;mark(x)}
   else if(val==='review'){quiz.reviewOnly=!quiz.reviewOnly;quiz.cur=null}
@@ -1487,7 +1689,7 @@ function hoyDomina(id){
 }
 // Las falladas en Práctica entran al repaso y tocan mañana. Los conceptos no (se practica el significado) ni los pares mínimos y los números (se practica el oído). Tampoco Errores típicos ni Traducir hablando: son frases, no palabras.
 function repFalla(id){
-  if(/^(concepto|par|num|err|trad):/.test(id))return;
+  if(/^(concepto|par|num|err|trad|hue):/.test(id))return;
   hoyDia();rep.v[id]=[0,diaMas(PLAZOS[0])];
   if(rep.dia.cola.includes(id)&&!rep.dia.fal.includes(id))rep.dia.fal.push(id);
   repSave();
@@ -1521,7 +1723,7 @@ function sonidoHoy(){
 }
 // Ejercicio del día: uno distinto cada día. Es un extra: no se exige para el ✓. Sin los del podcast: el usuario los hace cuando quiere.
 // rep.dia.ej: m (el que toca) y n (respuestas de hoy en cada uno). reg.e: 1 si completó alguno.
-const HOY_EJ=10, EJ_DIA={pares:['Pares mínimos','Suena una palabra y eliges cuál de las dos fue.'],eng:['Palabras engañosas','Se parecen al español, pero significan otra cosa. Lees una frase y eliges qué quiere decir.'],err:['Errores típicos','Lees una frase en español y eliges cómo se dice bien en inglés.'],acento:['Acento','Tocas la sílaba que suena más fuerte.'],num:['Números y montos','Suena un monto, una fecha o un plazo y eliges cuál fue.'],real:['Habla real','Suena una frase dicha rápido y eliges cuál fue.']};
+const HOY_EJ=10, EJ_DIA={pares:['Pares mínimos','Suena una palabra y eliges cuál de las dos fue.'],eng:['Palabras engañosas','Se parecen al español, pero significan otra cosa. Lees una frase y eliges qué quiere decir.'],err:['Errores típicos','Lees una frase en español y eliges cómo se dice bien en inglés.'],acento:['Acento','Tocas la sílaba que suena más fuerte.'],num:['Números y montos','Suena un monto, una fecha o un plazo y eliges cuál fue.'],real:['Habla real','Suena una frase dicha rápido y eliges cuál fue.'],hue:['Completar la palabra','Suena una frase y escribes la palabra que falta.']};
 function ejDia(){
   hoyDia();const l=Object.keys(EJ_DIA),h=new Date(),d=rep.dia;
   if(!d.ej||!EJ_DIA[d.ej.m]||!esObj(d.ej.n)){const n=Math.round((Date.UTC(h.getFullYear(),h.getMonth(),h.getDate())-Date.UTC(2026,11,31))/864e5);d.ej={m:l[(n%l.length+l.length)%l.length],n:{}}}
@@ -1538,7 +1740,7 @@ function ejCuenta(m){
 const ejBarra=()=>hoyV.ej?`<button type="button" class="linkbtn" data-hoy="volver">‹ Volver a Hoy · ${regHoy().e?'ejercicio listo ✓':ejVa()+' de '+HOY_EJ+' respuestas'}</button>`:'';
 function ejAbre(){
   const m=ejDia().m;
-  Object.assign(quiz,{mode:m,cur:null,reviewOnly:false,src:'all',dif:'',st:'',par:'',ac:'',num:'',eng:'',err:''});
+  Object.assign(quiz,{mode:m,cur:null,reviewOnly:false,src:'all',dif:'',st:'',par:'',ac:'',num:'',eng:'',err:'',hue:''});
   if(m==='real'){hr.e='rec';hrV.fal=false;hrLista();if(!hrV.L.length){hr.g=hr.t='';hrLista()}hrSave()}
   hoyV.ses=hoyV.de=false;hoyV.ej=true;state.tab='quiz';
 }
@@ -3322,7 +3524,7 @@ document.addEventListener('click',ev=>{
 const cdlg=$('#cdlg');let copiaLeida=null;
 const cuenta=(n,s,p)=>n+' '+(n===1?s:p);
 const resumen=c=>[cuenta(c.aprendidas.length,'palabra aprendida','palabras aprendidas'),cuenta(c.propias.length,'palabra propia','palabras propias'),cuenta(Object.values(c.podcast.eps).filter(e=>e.done).length,'episodio escuchado','episodios escuchados'),cuenta(Object.keys(c.repaso.v).length,'palabra en repaso','palabras en repaso')].join(', ');
-function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod,hablar:{pos:hab.pos},repaso:{v:rep.v,reg:rep.reg,t:rep.t},pares:oido,enganosas:eng,errores:errV,traducir:tradV,ejercicios:{pos:ej.pos,fal:ej.fal,com:ej.com},habla:{rec:hr.rec,fue:hr.fue}}}
+function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod,hablar:{pos:hab.pos},repaso:{v:rep.v,reg:rep.reg,t:rep.t},pares:oido,enganosas:eng,errores:errV,traducir:tradV,completar:hueV,ejercicios:{pos:ej.pos,fal:ej.fal,com:ej.com},habla:{rec:hr.rec,fue:hr.fue}}}
 function cMsg(t,aplicar){$('#cMsg').textContent=t;$('#cAplicar').hidden=!aplicar}
 function leerCopia(txt){
   const o=JSON.parse(txt);if(!o||o.app!=='pronunciacion-app'||o.formato!==1)throw 0;
@@ -3344,13 +3546,15 @@ function leerCopia(txt){
   const er={};Object.entries(esObj(o.errores)?o.errores:{}).forEach(([k,x])=>{if(ERR.has(k)&&(x===0||x===1))er[k]=x});
   // Traducir hablando: las copias antiguas no lo traen.
   const td={};Object.entries(esObj(o.traducir)?o.traducir:{}).forEach(([k,x])=>{if(TRAD.has(k)&&(x===0||x===1))td[k]=x});
+  // Completar la palabra: las copias antiguas no lo traen.
+  const hu={};Object.entries(esObj(o.completar)?o.completar:{}).forEach(([k,x])=>{if(HUE.has(k)&&(x===0||x===1))hu[k]=x});
   // Dictado: las copias antiguas no lo traen.
   const ej2={pos:{},fal:{},com:{}},oe=esObj(o.ejercicios)?o.ejercicios:{},vale=(e,n)=>Number.isInteger(n)&&n>=0&&n<e.lines.length;
   EPISODES.forEach(e=>{const n=(esObj(oe.pos)?oe.pos:{})[e.id],l=(esObj(oe.fal)?oe.fal:{})[e.id];if(vale(e,n))ej2.pos[e.id]=n;const q=(esObj(oe.com)?oe.com:{})[e.id];if(Number.isInteger(q)&&q>=0&&q<=PREG[e.id].length)ej2.com[e.id]=q;if(Array.isArray(l))ej2.fal[e.id]=[...new Set(l.filter(n=>vale(e,n)))]});
   // Habla real: las copias antiguas no lo traen.
   const ha={rec:{},fue:{}},oh=esObj(o.habla)?o.habla:{};for(const k in ha)HR_L.forEach(x=>{const n=(esObj(oh[k])?oh[k]:{})[x.id];if(n===0||n===1)ha[k][x.id]=n});
   const f=new Date(o.fecha);
-  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,hablar:pos,pares:pa,enganosas:en,errores:er,traducir:td,ejercicios:ej2,habla:ha,repaso:{v:rv,reg:rg,t:TYPES[ro.t]?ro.t:''},podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
+  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,hablar:pos,pares:pa,enganosas:en,errores:er,traducir:td,completar:hu,ejercicios:ej2,habla:ha,repaso:{v:rv,reg:rg,t:TYPES[ro.t]?ro.t:''},podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
 }
 function aplicarCopia(c){
   // Repaso: manda lo de este teléfono; de cada día queda lo que más se hizo.
@@ -3365,6 +3569,8 @@ function aplicarCopia(c){
   save(K_ERR,errV);
   for(const k in c.traducir)if(tradV[k]===undefined)tradV[k]=c.traducir[k];
   save(K_TRAD,tradV);
+  for(const k in c.completar)if(hueV[k]===undefined)hueV[k]=c.completar[k];
+  save(K_HUE,hueV);
   // Dictado: manda lo de este teléfono, episodio por episodio.
   for(const k of ['pos','fal'])for(const id in c.ejercicios[k])if(ej[k][id]===undefined)ej[k][id]=c.ejercicios[k][id];
   for(const id in c.ejercicios.com)ej.com[id]=Math.max(ej.com[id]||0,c.ejercicios.com[id]);
