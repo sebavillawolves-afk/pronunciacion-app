@@ -124,8 +124,6 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .dlg{padding:18px;display:grid;gap:10px}
 .dlg h3{margin:0;font-family:var(--head)}
 .dlg input,.dlg select,.dlg textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
-.dlg .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.dlg .err{color:var(--bad);font-size:.9rem;min-height:1.2em}
 .dlg-actions{display:flex;gap:8px;justify-content:flex-end}
 .pron{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px}
 .pron .phon{margin-top:0}
@@ -318,31 +316,6 @@ body.conpod #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <div class="dlg-actions"><button type="button" class="btn" id="cCerrar">Cerrar</button></div>
   </div>
 </dialog>
-<dialog id="dlg">
-  <form class="dlg" method="dialog" id="addForm">
-    <h3>Agregar palabra</h3>
-    <input id="fEn" placeholder="Palabra en inglés" required>
-    <input id="fPh" placeholder="Cómo se pronuncia (ej: skéchul)" required>
-    <input id="fEs" placeholder="Significado en español" required>
-    <div class="two">
-      <select id="fType" aria-label="Tipo">
-        <option value="work">Trabajo</option><option value="daily">Día a día</option>
-        <option value="legal">Legal</option><option value="jur">Inglés jurídico</option><option value="trap">Trampas</option>
-      </select>
-      <select id="fDif" aria-label="Dificultad">
-        <option value="f">Fácil</option><option value="d">Difícil</option><option value="m">Muy difícil</option>
-      </select>
-    </div>
-    <input id="fCat" placeholder="Categoría (ej: Reuniones y agenda)">
-    <input id="fEx" placeholder="Frase de ejemplo (opcional)">
-    <textarea id="fNote" rows="2" placeholder="Nota (opcional)"></textarea>
-    <div class="err" id="fErr"></div>
-    <div class="dlg-actions">
-      <button type="button" class="btn" id="fCancel">Cancelar</button>
-      <button type="button" class="btn primary" id="fSave">Guardar palabra</button>
-    </div>
-  </form>
-</dialog>
 
 <script>
 document.documentElement.classList.remove("nojs");
@@ -354,6 +327,7 @@ const EPISODES = [{"id":"c1","cl":1,"t":"La oferta y el piano","es":"Peter le cu
 const K_CUSTOM='pron_v2_custom', K_HIDDEN='pron_v2_hidden', K_MIG='pron_v2_migrated';
 function load(k,def){try{const v=localStorage.getItem(k);return v?JSON.parse(v):def}catch(e){return def}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+// custom: palabras que el usuario agregó antes de la v37. Ya no se pueden agregar, pero las que tenga se conservan.
 let custom=load(K_CUSTOM,[]), hidden=new Set(load(K_HIDDEN,[]));
 const K_LEARN='pron_v2_learned';
 let learned=new Set(load(K_LEARN,[]));
@@ -710,12 +684,12 @@ function render(){
       ${difSelect('dif',state.dif)}
       ${state.tab==='jur'?classSelect('cl',state.cl):''}${statusSelect('st',state.st)}
     </div>
-    <div class="filters"><span class="count" style="flex:1">${items.length} ${state.tab==='jur'&&state.jview==='p'?(items.length===1?'frase':'frases'):(items.length===1?'palabra':'palabras')}${nl?` · ${nl} de ${pool.length} aprendidas`:''}</span><button class="btn primary" id="addBtn">Agregar</button></div>
-    ${items.length?`<ul class="list">${shown.map(entryHTML).join('')}</ul>`:`<div class="empty">No hay palabras que coincidan. Prueba otra búsqueda o agrega la palabra.</div>`}
+    <div class="filters"><span class="count" style="flex:1">${items.length} ${state.tab==='jur'&&state.jview==='p'?(items.length===1?'frase':'frases'):(items.length===1?'palabra':'palabras')}${nl?` · ${nl} de ${pool.length} aprendidas`:''}</span></div>
+    ${items.length?`<ul class="list">${shown.map(entryHTML).join('')}</ul>`:`<div class="empty">No hay palabras que coincidan. Prueba otra búsqueda o cambia los filtros.</div>`}
     ${items.length>state.limit?`<button class="btn more" id="more">Mostrar más (${items.length-state.limit} restantes)</button>`:''}`;
   $('#cat').onchange=e=>{state.cat=e.target.value;state.limit=60;render()};
   $('#dif').onchange=e=>{state.dif=e.target.value;state.limit=60;render()};
-  $('#addBtn').onclick=openAdd;bindJur();
+  bindJur();
   const m=$('#more');if(m)m.onclick=()=>{state.limit+=60;render()};
 }
 $('#main').addEventListener('click',e=>{
@@ -1386,23 +1360,6 @@ document.addEventListener('click',ev=>{
   render();
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.tab==='hoy')render()});
-
-/* ---------- agregar ---------- */
-const dlg=$('#dlg');
-const closeDlg=()=>{dlg.close?dlg.close():dlg.removeAttribute('open')};
-function openAdd(){
-  ['fEn','fPh','fEs','fCat','fEx','fNote'].forEach(id=>$('#'+id).value='');
-  $('#fErr').textContent='';
-  if(['work','daily','legal','jur','trap'].includes(state.tab))$('#fType').value=state.tab;
-  dlg.showModal?dlg.showModal():dlg.setAttribute('open','');
-}
-$('#fCancel').onclick=closeDlg;
-$('#fSave').onclick=()=>{
-  const en=$('#fEn').value.trim(),f=$('#fPh').value.trim(),es=$('#fEs').value.trim();
-  if(!en||!f||!es){$('#fErr').textContent='Completa la palabra, su pronunciación y su significado.';return}
-  custom.push({t:$('#fType').value,c:$('#fCat').value.trim()||'Mis palabras',en,f,es,d:$('#fDif').value,ex:$('#fEx').value.trim(),n:$('#fNote').value.trim(),id:'c:'+Date.now()});
-  save(K_CUSTOM,custom);closeDlg();render();
-};
 
 /* ---------- podcast ---------- */
 // El avance se guarda en el teléfono: episodio, segundo y velocidad.
@@ -2841,7 +2798,7 @@ function vozPinta(){
       :'<p>Escucha la app con la voz de mujer del podcast y de Habla real. Son tres descargas; cada una se hace una vez y después funciona sin internet.</p>')
     +fila('p','Vocabulario, conceptos, verbos y sonidos.')+fila('f','Ejemplos, casos prácticos y las frases que oyes en Hablar.')
     +fila('n','Montos, fechas, horas, plazos y porcentajes, nombres propios y “Probar audio”.')
-    +'<p class="cat">Conviene usar wifi. No cierres la app mientras descarga. Lo que no descargues y lo que agregas tú suenan con la voz del teléfono.</p>';
+    +'<p class="cat">Conviene usar wifi. No cierres la app mientras descarga. Lo que no descargues'+(custom.length?' y las palabras que habías agregado tú suenan':' suena')+' con la voz del teléfono.</p>';
   const a=$('#vozAviso');if(a)a.innerHTML=vozBtn(a.dataset.q)+vozLuego(a.dataset.q);
 }
 // En Hoy se ofrece una descarga a la vez: palabras, frases y números.
