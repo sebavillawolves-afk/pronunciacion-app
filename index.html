@@ -289,6 +289,74 @@ body.enbucle #podbar .pb-row:not(.bu-row){display:none}
 .rol-sig p{margin:0 0 6px}
 body.conpod main.wrap{padding-bottom:calc(190px + var(--nav))}
 body.conpod #toast{bottom:calc(150px + var(--nav))}
+/* práctica: portada, pantalla completa y ánimo */
+.pr-sig{display:flex;align-items:flex-end;justify-content:space-between;width:100%;border:0;border-radius:24px;background:var(--c);color:#17152B;text-align:left;padding:0 14px 0 20px;min-height:124px;overflow:hidden}
+.pr-sig-t{align-self:center;min-width:0;padding:14px 0}
+.pr-sig small,.pr-sig b,.pr-sig-t span{display:block}
+.pr-sig small{font-weight:700;font-size:.95rem}
+.pr-sig b{font-family:var(--head);font-size:1.5rem;font-weight:800;line-height:1.15;margin:3px 0 4px}
+.pr-sig svg{flex:0 0 112px;width:112px;margin-bottom:-6px;display:block}
+.pr-g h2{font-family:var(--head);font-weight:800;font-size:1.25rem;color:var(--c);margin:24px 0 10px 4px}
+.pr-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pr-e{display:flex;flex-direction:column;border:0;border-radius:20px;background:var(--c);color:#17152B;text-align:left;padding:14px 14px 12px;min-height:128px}
+.pr-e:last-child:nth-child(odd){grid-column:1/-1;min-height:104px}
+.pr-e b{font-family:var(--head);font-weight:800;font-size:1.1rem;line-height:1.2}
+.pr-e small{font-size:.88rem;line-height:1.3;margin:4px 0 10px}
+.pr-p{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
+.pr-p em{font-style:normal;font-weight:700;font-size:.82rem;white-space:nowrap}
+.est{display:inline-flex;gap:2px;background:#17152B;border-radius:99px;padding:3px 9px;font-size:1rem;line-height:1.2}
+.est i{font-style:normal;color:#5B5785}.est i.si{color:var(--oro)}
+.pr-e:active,.pr-sig:active{filter:brightness(.9)}
+body.ejer .top,body.ejer .tabs,body.ejer #podbar{display:none}
+body.ejer main.wrap{padding-top:0;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
+body.ejer.conhoja main.wrap{padding-bottom:calc(262px + env(safe-area-inset-bottom,0px))}
+body.ejer #toast{bottom:auto;top:calc(66px + env(safe-area-inset-top,0px))}
+.ejb{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;display:flex;align-items:center;gap:10px;height:58px;margin:0 -8px;background:var(--paper)}
+.ejb::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--paper)}
+.ejb-b{flex:0 0 44px;height:44px;border:0;border-radius:14px;background:none;color:var(--muted);padding:0;display:inline-flex;align-items:center;justify-content:center}
+.ejb-b svg{width:26px;height:26px}
+.ejb-b.conf,.ejb-b[aria-expanded="true"]{color:var(--accent);background:var(--accent-soft)}
+.ejb-p{flex:1;min-width:0;height:14px;border-radius:99px;background:var(--alto);overflow:hidden}
+.ejb-p i{display:block;height:100%;border-radius:99px;background:var(--accent);transition:width .35s}
+.ejb-n{font-size:.88rem;font-weight:700;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.ejb-n:last-child{margin-right:12px}
+.ej-t{font-family:var(--head);font-weight:800;color:var(--accent);text-align:center;margin:6px 0 8px}
+.ej-t span{color:var(--muted);font-weight:600}
+.ej-f{background:var(--surface);border-radius:18px;padding:14px;margin-bottom:12px}
+.ej-f .filters,.ej-f .seg{margin-bottom:0}.ej-f .filters+.filters,.ej-f .seg+.filters{margin-top:10px}
+.ej-f .filters select{background:var(--paper)}
+.ej-f p{margin:0 0 12px;color:var(--muted);font-size:.93rem}
+body.ejer .quiz-card{background:none;border:0;padding:8px 0;margin-top:0}
+body.ejer .opt{background:var(--surface);border-radius:16px;padding:14px;min-height:54px}
+body.ejer .opt.right{background:#1D4034}body.ejer .opt.wrong{background:#472A3D}
+body.ejer .options{gap:10px}
+body.ejer .quiz-card>.reveal{background:var(--surface);border-radius:18px;padding:14px 16px;margin-top:16px}
+body.ejer .quiz-card>.reveal>.edtag{margin-top:0;font-size:.98rem;color:var(--ink)}
+.hoja{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#3FBF7F;color:#0D2418;border-radius:26px 26px 0 0;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px))}
+.hoja.no{background:#E08A3C;color:#2B1500}
+.hoja.sola{background:var(--surface)}
+.hoja .btn{width:100%;min-height:54px;border:0;border-radius:16px;background:#17152B;color:#fff}
+.hoja.sola .btn{background:var(--accent);color:var(--paper)}
+.anima{display:flex;align-items:flex-end;gap:12px}
+.anima+.btn{position:relative;margin-top:-4px}
+.msc{flex:0 0 auto;display:flex;align-items:flex-end}
+.msc svg{width:104px;display:block;overflow:visible}
+.msc.dos svg{width:104px}.msc.dos .chica{width:87px;margin-left:-20px}
+.anima-t{flex:1;min-width:0;align-self:center;padding-bottom:8px}
+.anima-t small,.anima-t b,.anima-t span{display:block}
+.anima-t small{font-weight:700;font-size:.85rem}
+.anima-t b{font-family:var(--head);font-weight:800;font-size:1.3rem;line-height:1.2}
+.anima-t span{font-size:.95rem;font-weight:600;margin-top:2px}
+#fugaz{pointer-events:none}
+.entra{animation:hsube .28s cubic-bezier(.2,.9,.3,1.2)}
+.entra .msc svg{animation:hsalta .5s .08s cubic-bezier(.3,.7,.4,1) both;transform-origin:50% 100%}
+.entra.no .msc svg{animation:none}
+@keyframes hsube{from{transform:translateY(60%)}}
+@keyframes hsalta{0%{transform:none}35%{transform:translateY(-16px) scale(1.02,1.04)}70%{transform:scale(1.04,.95)}100%{transform:none}}
+.carita{width:64px;height:64px;border-radius:50%;background:#E08A3C;margin:12px auto 0;overflow:hidden}
+.carita svg{width:100%;display:block}
+@media (max-width:380px){.msc svg,.msc.dos svg{width:84px}.msc.dos .chica{width:70px}.anima-t b{font-size:1.12rem}.pr-sig svg{flex-basis:92px;width:92px}.pr-e{padding:12px}}
+@media (prefers-reduced-motion:reduce){.entra,.entra .msc svg{animation:none}}
 </style>
 </head>
 <body>
@@ -326,7 +394,7 @@ body.conpod #toast{bottom:calc(150px + var(--nav))}
   <div class="dlg">
     <h3 id="cTit">Mi avance</h3>
     <p id="cRes" style="margin:0"></p>
-    <p style="margin:0">Guarda una copia para recuperar tu avance si cambias de teléfono. Incluye lo aprendido, el repaso de Hoy, tus palabras, tus aciertos en pares mínimos y palabras engañosas, y el avance del podcast, del dictado, de las preguntas y de Hablar.</p>
+    <p style="margin:0">Guarda una copia para recuperar tu avance si cambias de teléfono. Incluye lo aprendido, el repaso de Hoy, tus palabras, tus aciertos y estrellas de Práctica, y el avance del podcast, del dictado, de las preguntas y de Hablar.</p>
     <button type="button" class="btn primary" id="cGuardar">Guardar una copia</button>
     <button type="button" class="btn" id="cAbrir">Recuperar una copia</button>
     <input type="file" id="cFile" hidden>
@@ -586,7 +654,7 @@ function renderTabs(){
 }
 function irA(t){
   const antes=state.tab;if(t==='pal')t=palTab;
-  state.tab=t;hoyV.ses=hoyV.de=hoyV.ej=false;if(antes==='hab'&&t!=='hab')habSalir();state.cat='';state.limit=60;renderTabs();render();podBar();window.scrollTo(0,0);
+  state.tab=t;prV.in=false;prV.fb=null;prV.fil=false;hoyV.ses=hoyV.de=hoyV.ej=false;if(antes==='hab'&&t!=='hab')habSalir();state.cat='';state.limit=60;renderTabs();render();podBar();window.scrollTo(0,0);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)irA(b.dataset.tab)});
 $('#atras').onclick=()=>irA(SUB[state.tab][1]);
@@ -702,6 +770,7 @@ function renderCases(){
   bindJur();
 }
 function render(){
+  document.body.classList.toggle('ejer',prEn());if(!prEn()){document.body.classList.remove('conhoja');const M=$('#main');M.style.removeProperty('--accent');M.style.removeProperty('--accent-soft')}
   if(buc&&!(state.tab==='pod'&&podView.ep===buc.ep&&podView.sec==='t'))buc=null;
   if(!ejEn()&&!buc)ejSoltar();
   if(!hrEn())hrSale();
@@ -712,7 +781,7 @@ function render(){
   if(state.tab==='mas')return renderMas();
   if(state.tab==='tenses')return renderGuide();
   if(state.tab==='sounds')return renderSounds();
-  if(state.tab==='quiz')return renderQuiz();
+  if(state.tab==='quiz')return prV.in?renderQuiz():renderPortada();
   if(state.tab==='pod')return renderPod();
   if(state.tab==='hab')return renderHab();
   if(state.tab==='jur'&&state.jview==='c')return renderConcepts();
@@ -757,16 +826,17 @@ $('#main').addEventListener('click',e=>{
 /* ---------- más: consulta, audio y avance ---------- */
 const COPIA=true; // el enlace de Claude no puede guardar ni recuperar copias
 function renderMas(){
-  const f=(at,t,s,e)=>`<li><button type="button" class="fila" ${at}><span>${t}${s?`<small>${s}</small>`:''}</span>${e?`<em>${e}</em>`:''}${at.includes('vel')?'':'<i aria-hidden="true">›</i>'}</button></li>`;
+  const f=(at,t,s,e)=>`<li><button type="button" class="fila" ${at}><span>${t}${s?`<small>${s}</small>`:''}</span>${e?`<em>${e}</em>`:''}${/vel|son"/.test(at)?'':'<i aria-hidden="true">›</i>'}</button></li>`;
   const v=['p','f','n'].filter(k=>DES[k].B).length;
   $('#main').innerHTML=`<h2 class="lista-t">Consultar</h2><ul class="lista">${f('data-tab="sounds"','Sonidos','Cada símbolo y cómo se pronuncia')}${f('data-tab="tenses"','Tiempos verbales','Auxiliares y terminación -ed')}</ul>
-    <h2 class="lista-t">Audio</h2><ul class="lista">${f('data-mas="vel"','Velocidad de la voz','Toca para cambiarla','<b id="speed"></b>')}${f('data-mas="voz"','Voz grabada','Descargas de palabras, frases y números',!vozOp.si&&v?'Del teléfono':v===3?'Lista':v+' de 3')}</ul>
+    <h2 class="lista-t">Audio</h2><ul class="lista">${f('data-mas="vel"','Velocidad de la voz','Toca para cambiarla','<b id="speed"></b>')}${f('data-mas="son"','Sonido al acertar','Suena cuando respondes bien',pr.s===false?'No':'Sí')}${f('data-mas="voz"','Voz grabada','Descargas de palabras, frases y números',!vozOp.si&&v?'Del teléfono':v===3?'Lista':v+' de 3')}</ul>
     ${COPIA?`<h2 class="lista-t">Tu avance</h2><ul class="lista">${f('data-mas="copia"','Mi avance','Guardar o recuperar una copia',learned.size?learned.size+(learned.size===1?' aprendida':' aprendidas'):'')}</ul>`:''}`;
   renderSpeed();
 }
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-mas]');if(!b)return;const k=b.dataset.mas;
   if(k==='vel'){TTS.vel=(TTS.vel+1)%VELS.length;save('pron_v2_vel',TTS.vel);renderSpeed();speak('This is the speed.')}
+  else if(k==='son'){pr.s=pr.s===false;prSave();renderMas();sonido('')}
   else if(k==='voz')vozVentana();
   else copiaVentana();
 });
@@ -912,8 +982,7 @@ function engHTML(c){
     ${r?`<div class="reveal" style="text-align:left"><div class="edtag" role="status"><b>${quiz.picked===x.si?'Correcto.':'Aquí es "'+esc(x.si)+'".'}</b> ${esc(x.tr)}</div>
       <div style="margin-top:12px"><b lang="en">${esc(qEn(c))}</b>${vb?pron(c.bf,c.bi,c.bs||c.b):pron(c.f,c.i,spokenOf(c))}<div class="es">${esc(c.es)}</div></div>
       <div style="margin-top:12px"><div class="cat">Error típico: creer que es "${esc(x.no)}". Eso se dice:</div><b lang="en">${esc(x.dice)}</b>${pron(d.f,d.i,x.dice)}</div>
-      ${x.nota?`<div class="note">${esc(x.nota)}</div>`:''}
-      <div class="options"><button type="button" class="opt" data-q="next">Siguiente</button></div></div>`
+      ${x.nota?`<div class="note">${esc(x.nota)}</div>`:''}</div>`
     :`<div class="quiz-sub" style="margin-top:12px">Has visto ${n} de ${ENG.size}.</div>`}
   </div>`;
 }
@@ -1003,7 +1072,7 @@ function phrSigue(pool){
 // Cada verbo se cuenta una vez: acertado si estuvieron bien las dos partes, fallado en la primera que falle. Cada respuesta suma al ejercicio del día.
 function phrAnota(ok){
   const id=quiz.cur.id;
-  if((quiz.paso===1&&ok)||phR.mal.has(id))return ejCuenta('phr');
+  if((quiz.paso===1&&ok)||phR.mal.has(id)){ejCuenta('phr');return anima(ok,'phr')}
   if(!ok)phR.mal.add(id);
   mark(ok);
 }
@@ -1018,13 +1087,11 @@ function phrHTML(c){
     <div class="options"${p1?'':' lang="en"'}>${quiz.opts.map(o=>`<button type="button" class="opt ${r?(o===quiz.ans?'right':o===quiz.picked?'wrong':''):''}" data-pick="${esc(o)}" ${r?'disabled':''}>${esc(o)}</button>`).join('')}</div>
     ${!r?(p1?`<div class="quiz-sub" style="margin-top:12px">Has practicado ${n} de ${PHR.size}.</div>`:''):p1?`<div class="reveal" style="text-align:left"><div class="edtag" role="status"><b>${ok?'Correcto.':'Aquí es "'+esc(x.si)+'".'}</b> ${esc(x.t1)}</div>
       <div style="margin-top:12px"><b lang="en">${esc(x.v)}</b>${pron(c.f,c.i,c.en)}<div class="es">${esc(c.es)}</div><div class="cat" style="margin-top:4px">La fuerza va en <b lang="en">${esc(x.fz)}</b>.</div></div>
-      ${nota}
-      <div class="options"><button type="button" class="opt" data-q="next">${k===t?'Ahora, a completar frases':'Siguiente'}</button></div></div>`
+      ${nota}</div>`
     :`<div class="reveal" style="text-align:left"><div class="edtag" role="status"><b>${ok?'Correcto.':'Era "'+esc(x.ans)+'".'}</b>${otro?` "${esc(quiz.picked)}" es otra cosa: ${esc(otro.si)}.`:''}${ok&&phR.mal.has(c.id)?' Queda por repasar, porque fallaste el significado.':''}</div>
       <div style="display:flex;gap:10px;align-items:center;margin-top:14px">${sayBtn(x.en)}<b lang="en">${esc(x.en)}</b></div>${errSon(x)}
       <div class="cat" style="margin-top:8px">Repítela en voz alta. La fuerza va en <b lang="en">${esc(x.fz)}</b>.</div>
-      ${nota}
-      <div class="options"><button type="button" class="opt" data-q="next">${k===t?'Otros verbos':'Siguiente'}</button></div></div>`}
+      ${nota}</div>`}
   </div>`;
 }
 
@@ -1129,8 +1196,7 @@ function errHTML(x){
     ${r?`<div class="reveal" style="text-align:left"><div class="edtag" role="status"><b>${ok?'Correcto.':'La correcta es la verde.'}</b> ${esc(ERR_G[x.g])}.</div>
       <div class="note">${esc(x.nota)}</div>
       <div style="display:flex;gap:10px;align-items:center;margin-top:14px">${sayBtn(x.en)}<b lang="en">${esc(x.en)}</b></div>${errSon(x)}
-      <div class="cat" style="margin-top:8px">Escúchala y repítela en voz alta.</div>
-      <div class="options"><button type="button" class="opt" data-q="next">Siguiente</button></div></div>`
+      <div class="cat" style="margin-top:8px">Escúchala y repítela en voz alta.</div></div>`
     :`<div class="quiz-sub" style="margin-top:12px">Has visto ${n} de ${ERR.size}.</div>`}
   </div>`;
 }
@@ -1302,13 +1368,12 @@ function hueHTML(x){
     ${r?`<div class="reveal" style="text-align:left"><div class="edtag" role="status"><b>${v?(s?'Ahora sí.':'Correcto.'):'Era "'+esc(x.w)+'".'}</b>${v===1?` Escribiste "${esc(quiz.txt.trim())}": vale, pero aquí se escribe "${esc(x.w)}".`:!v&&quiz.txt.trim()?` Escribiste "${esc(quiz.txt.trim())}".`:''}${s?' Cuenta como fallada, porque vale el primer intento.':''}</div>
       <div style="margin-top:12px"><b lang="en">${esc(x.w)}</b>${pron(d.f,d.i,x.w)}</div>
       <div class="es" style="margin-top:8px">${esc(x.tr)}</div>
-      ${nota?`<div class="note"><b>${HUE_G[x.g]}.</b> ${esc(nota)}</div>`:''}
-      <div class="options"><button type="button" class="opt" data-q="next">Siguiente</button></div></div>`
+      ${nota?`<div class="note"><b>${HUE_G[x.g]}.</b> ${esc(nota)}</div>`:''}</div>`
     :`<input id="hueTxt" class="hab-txt" style="font-size:1.2rem;text-align:center" type="text" lang="en" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Escribe la palabra que falta" placeholder="Escribe la palabra" value="${esc(quiz.txt)}" ${quiz.oyo?'':'disabled'}>
-      <div class="hab-est" id="hueMsg" role="status">${esc(quiz.msg)}</div>
+      ${s?carita():''}<div class="hab-est" id="hueMsg" role="status">${esc(quiz.msg)}</div>
       <div class="options" style="margin-top:4px"><button type="button" class="btn primary hab-go" data-q="rev" ${quiz.oyo?'':'disabled'}>Revisar</button><button type="button" class="linkbtn" data-q="nose" ${quiz.oyo?'':'disabled'}>${s?'Ver la respuesta':'No la entiendo'}</button></div>
       <div class="quiz-sub" style="margin-top:12px">${quiz.oyo?'':'Toca Escuchar para empezar. '}Has visto ${n} de ${HUE.size}.</div>
-      ${vozOp.si&&!vozPide(x.en)?'<div class="cat" style="margin-top:8px">Suena la voz del teléfono. Para oír la voz de mujer, toca "Voz", arriba, y descarga "Frases".</div>':''}`}
+      ${vozOp.si&&!vozPide(x.en)?'<div class="cat" style="margin-top:8px">Suena la voz del teléfono. Para oír la voz de mujer, abre Más, toca "Voz grabada" y descarga "Frases".</div>':''}`}
   </div>`;
 }
 // Vale el primer intento: ahí se cuenta. El segundo, con pista, es para volver a escuchar.
@@ -1317,7 +1382,7 @@ function hueResponde(nose){
   if(!nose&&!hueLimpia(quiz.txt)){if(!quiz.vez)quiz.msg='Escribe primero la palabra que oíste.';$('#hueMsg').textContent=quiz.msg;return}
   const v=nose?0:hueRevisa(x,quiz.txt),primero=!quiz.vez;
   if(primero)mark(!!v);
-  if(v||!primero){quiz.answered=true;quiz.val=v;if(nose)quiz.txt=''}
+  if(v||!primero){quiz.answered=true;quiz.val=v;if(nose)quiz.txt='';if(v&&!primero)animaTarde()}
   else{quiz.vez=1;quiz.msg=(nose?'':'No es esa. ')+huePista(x)+' Escúchala de nuevo.';quiz.txt=''}
 }
 
@@ -1435,7 +1500,7 @@ function armMejor(){
   return m;
 }
 const armCuenta=ok=>{if(!am.ya){am.ya=true;mark(ok)}};
-function armFin(como){quiz.answered=true;am.fin=como;quiz.msg='';renderQuiz();speak(quiz.cur.en)} // la frase completa suena sola, dentro del mismo toque
+function armFin(como){quiz.answered=true;if(como==='tarde')animaTarde();am.fin=como;quiz.msg='';renderQuiz();speak(quiz.cur.en)} // la frase completa suena sola, dentro del mismo toque
 function armRevisa(){
   if(am.l.includes(null))return;
   const [,n]=armMejor();
@@ -1462,17 +1527,16 @@ function armHTML(x){
     ${r?`<div class="reveal" style="text-align:left"><div class="edtag" role="status"><b>${{bien:'Correcto.',tarde:'Ahora sí.',mal:'No era ese orden.'}[am.fin]}</b>${am.fin==='tarde'?' Cuenta como fallada, porque vale el primer intento sin ayuda.':''}${otra?' Tu orden también vale. La frase grabada va así:':''}</div>
       <div style="display:flex;gap:10px;align-items:center;margin-top:14px">${sayBtn(x.en)}<b lang="en">${esc(x.en)}</b></div>${errSon(x)}
       <div class="note"><b>${esc(ARM_G[x.g])}.</b> ${esc(x.nota)}</div>
-      <div class="cat" style="margin-top:8px">Repítela en voz alta.</div>
-      <div class="options"><button type="button" class="opt" data-q="next">Siguiente</button></div></div>`
+      <div class="cat" style="margin-top:8px">Repítela en voz alta.</div></div>`
     :`<div class="arm-b" lang="en" role="group" aria-label="Palabras que faltan">${am.b.map((y,k)=>{const ido=am.l.includes(k);return `<button type="button" class="arm-w${ido?' ido':''}" data-arm="pone" data-k="${k}" ${ido?'disabled':''}>${esc(y)}</button>`}).join('')}</div>
-      <div class="hab-est" role="status">${esc(quiz.msg)}</div>
+      ${quiz.vez?carita():''}<div class="hab-est" role="status">${esc(quiz.msg)}</div>
       <div class="options" style="margin-top:4px"><button type="button" class="btn primary hab-go" data-arm="rev" ${lleno?'':'disabled'}>Revisar</button></div>
       <div style="display:flex;justify-content:space-around;margin-top:12px"><button type="button" class="linkbtn" data-arm="ayuda">Ayuda</button><button type="button" class="linkbtn" data-arm="vacia" ${ult<0?'disabled':''}>Empezar de nuevo</button></div>
       <div class="quiz-sub" style="margin-top:12px">Has visto ${n} de ${ARM.size}.</div>`}
   </div>`;
 }
 document.addEventListener('click',ev=>{
-  const b=ev.target.closest('[data-arm]');if(!b||b.disabled||state.tab!=='quiz'||quiz.mode!=='arm'||!quiz.cur||quiz.answered)return;
+  const b=ev.target.closest('[data-arm]');if(!b||b.disabled||state.tab!=='quiz'||!prV.in||quiz.mode!=='arm'||!quiz.cur||quiz.answered)return;
   const a=b.dataset.arm,k=+b.dataset.k;
   if(a==='pone'){const i=am.l.indexOf(null);if(i<0||am.l.includes(k))return;am.l[i]=k;am.rev=-1;quiz.msg=''}
   else if(a==='quita'){am.l[k]=null;am.rev=-1;quiz.msg='Toca la palabra que va en el hueco.';if(am.l.slice(k+1).every(y=>y===null))quiz.msg=''}
@@ -1482,7 +1546,294 @@ document.addEventListener('click',ev=>{
   renderQuiz();
 });
 
-/* ---------- práctica ---------- */
+/* ---------- Bubu y Lucky ---------- */
+// Dibujos aprobados por el usuario el 31-12-2026 (claude/mascota-bubu.md y mascota-lucky.md): no cambiarlos sin su aprobación.
+// m: saluda, celebra (acierto), piensa (error; nunca triste) o duerme (día libre). Siempre sobre un fondo de color: en el violeta oscuro se pierden.
+const MK='#2A2B38',ML='#3C3E50',MD='#191A24',MG='#8E91A6',MC='#C9CBD6',MW='#F4F3F1',MP='#FF7F96',MPD='#E0607A';
+function bFlor(x,y,e){return `<g transform="translate(${x} ${y}) scale(${e})">`+[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-8.500" rx="4.300" ry="7" fill="#fff" transform="rotate(${a})"/>`).join('')+'<circle r="5.500" fill="#FFC93C"/></g>'}
+function bOreja(s,m){
+  const r={celebra:-5*s,duerme:3*s}[m]||0;
+  return `<g transform="translate(100 0) scale(${s} 1) rotate(${r*s} 44 50)"><path d="M32 42C50 28 72 36 80 60C88 82 92 104 88 128Q84 124 80 122Q80 134 73 142Q70 134 66 131Q62 142 53 144Q54 132 49 124C42 108 44 88 38 74Z" fill="${MD}" stroke="${ML}" stroke-width="2.500" stroke-linejoin="round"/><path d="M70 66Q79 92 76 116M61 70Q69 98 66 124M53 82Q58 104 56 128" fill="none" stroke="${MG}" stroke-width="2.800" stroke-linecap="round" opacity=".75"/></g>`;
+}
+function bOjos(m){
+  const y=88;let o='';
+  for(const s of [-1,1]){
+    const x=100+s*24;
+    if(m==='celebra')o+=`<path d="M${x-12} ${y+4}q12 -17 24 0" fill="none" stroke="${MW}" stroke-width="5.500" stroke-linecap="round"/>`;
+    else if(m==='duerme')o+=`<path d="M${x-11} ${y}q11 11 22 0" fill="none" stroke="${MW}" stroke-width="4.500" stroke-linecap="round"/>`;
+    else{
+      const p=m==='piensa',mx=p?(s>0?1.5:3):0,my=p?-2.5:0,c=x-s*1.5+mx;
+      o+=`<ellipse cx="${x}" cy="${y}" rx="14" ry="15.500" fill="#fff"/><ellipse cx="${c}" cy="${y+1+my}" rx="11.500" ry="13" fill="#A8622C"/><ellipse cx="${c}" cy="${y+2+my}" rx="8" ry="9.500" fill="#1a0f0a"/><circle cx="${x+3+mx}" cy="${y-5+my}" r="4.300" fill="#fff"/><circle cx="${x-6+mx}" cy="${y+7+my}" r="2" fill="#fff"/>`;
+      o+=[0,1].map(k=>`<path d="M${+(x+s*(10+k*2.2)).toFixed(3)} ${y-10+k*4}l${s*6} ${-5+k*2}" stroke="${MD}" stroke-width="3" stroke-linecap="round"/>`).join('');
+    }
+    const dy=m==='piensa'?(s>0?-5:0):m==='celebra'?-4:0;
+    o+=`<path d="M${x-9} ${y-22+dy+(s<0?2:-1)}q9 -7 18 ${s<0?-3:3}" fill="none" stroke="${MG}" stroke-width="4" stroke-linecap="round"/>`;
+  }
+  return o;
+}
+function bHocico(m){
+  let h=`<path d="M100 98C118 98 131 108 131 122Q131 129 127 133Q124 133 122 137Q118 137 115 141Q109 140 106 144Q100 141 94 144Q91 140 85 141Q82 137 78 137Q76 133 73 133Q69 129 69 122C69 108 82 98 100 98Z" fill="${MC}"/>`;
+  h+=`<path d="M100 98C111 98 121 102 126 110Q113 107 107 114H93Q87 107 74 110C79 102 89 98 100 98Z" fill="${MG}"/>`;
+  h+=`<path d="M81 134Q100 146 119 134Q116 139 113 140Q109 140 106 144Q100 141 94 144Q91 140 87 140Q83 139 81 134Z" fill="${MW}"/>`;
+  if(m==='duerme')h+=`<path d="M90 124q5 5 10 0q5 5 10 0" fill="none" stroke="${MD}" stroke-width="3.200" stroke-linecap="round"/>`;
+  else if(m==='celebra')h+=`<path d="M80 121q20 9 40 0q-2 22 -20 22t-20 -22z" fill="${MD}"/><path d="M90 131q10 -6 20 0v10a10 9 0 0 1 -20 0z" fill="${MP}"/><path d="M100 131v10" stroke="${MPD}" stroke-width="2.200" stroke-linecap="round"/>`;
+  else if(m==='piensa')h+=`<path d="M91 127q9 -5 18 1" fill="none" stroke="${MD}" stroke-width="3.200" stroke-linecap="round"/>`;
+  else h+=`<path d="M80 122q10 9 20 2q10 7 20 -2" fill="none" stroke="${MD}" stroke-width="3.400" stroke-linecap="round"/><path d="M101 126q9 3 15 -1q3 14 -6 16q-9 1 -9 -15z" fill="${MP}"/><path d="M107 128q2 5 1 9" stroke="${MPD}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  return h+`<path d="M86 107q14 -9 28 0q1 12 -14 15q-15 -3 -14 -15z" fill="#0c0c12"/><ellipse cx="95" cy="107.500" rx="4.500" ry="2.200" fill="#8a8ea8"/>`;
+}
+function bCuerpo(m){
+  const c={saluda:'M56 188C30 190 18 172 24 150Q28 158 34 158Q32 166 40 168Q46 172 60 170Z',celebra:'M142 196C166 200 184 190 184 172Q178 178 173 176Q174 184 166 184Q156 184 142 180Z'}[m]||'M144 188C170 190 182 172 176 150Q172 158 166 158Q168 166 160 168Q154 172 140 170Z';
+  let b=`<path d="${c}" fill="${MK}" stroke="${ML}" stroke-width="2" stroke-linejoin="round"/>`;
+  b+=`<path d="M58 210Q50 204 53 194Q48 188 53 178Q50 170 57 162C64 144 80 136 100 136S136 144 143 162Q150 170 147 178Q152 188 147 194Q150 204 142 210Z" fill="${MK}"/>`;
+  b+=`<path d="M57 180q5 5 10 1M133 181q5 4 10 -1M62 195q5 4 9 0M129 195q4 4 9 0" fill="none" stroke="${ML}" stroke-width="3" stroke-linecap="round"/>`;
+  b+=`<path d="M76 146Q100 158 124 146Q126 164 117 172Q115 168 112 169Q111 180 104 186Q102 180 100 180Q98 180 96 186Q89 180 88 169Q85 168 83 172Q74 164 76 146Z" fill="${MG}"/><path d="M88 156Q100 162 112 156Q111 168 100 176Q89 168 88 156Z" fill="${MC}"/>`;
+  const pata=x=>`<path d="M${x-20} 212Q${x-22} 198 ${x-10} 196H${x+10}Q${x+22} 198 ${x+20} 212Z" fill="${MG}"/><path d="M${x-6} 204v7M${x+6} 204v7" stroke="${ML}" stroke-width="2.500" stroke-linecap="round"/>`;
+  b+=pata(77)+pata(123);
+  const br=s=>`<path d="M${100+s*36} 170q${s*24} -6 ${s*32} -32" fill="none" stroke="${MK}" stroke-width="20" stroke-linecap="round"/><circle cx="${100+s*69}" cy="135" r="12" fill="${MG}"/><path d="M${100+s*69-4} 126v5M${100+s*69+4} 126v5" stroke="${ML}" stroke-width="2.300" stroke-linecap="round"/>`;
+  return [b,m==='saluda'?br(1):m==='celebra'?br(-1)+br(1):''];
+}
+function bCabeza(m){
+  let p=`<path d="M100 28C104 20 112 18 116 22Q112 24 112 30C140 34 158 58 160 86Q165 92 160 98Q163 106 156 112C148 134 126 144 100 144S52 134 44 112Q37 106 40 98Q35 92 40 86C42 58 62 34 88 30Q84 24 80 25Q90 18 100 28Z" fill="${MK}"/>`;
+  p+=`<path d="M84 44q6 8 4 16M100 38q2 10 0 20M116 44q-6 8 -4 16" fill="none" stroke="${ML}" stroke-width="3.200" stroke-linecap="round"/>`;
+  return p+bOreja(-1,m)+bOreja(1,m)+bHocico(m)+bOjos(m)+bFlor(141,48,1.05);
+}
+function bubu(m){
+  const [b,f]=bCuerpo(m);
+  return b+bCabeza(m)+f+(m==='duerme'?'<path d="M168 30h11l-11 13h11M186 12h8l-8 10h8" fill="none" stroke="#F3F1FF" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>':'')+(m==='piensa'?'<circle cx="170" cy="36" r="4" fill="#fff"/><circle cx="180" cy="22" r="6" fill="#fff"/>':'');
+}
+const LN='#23222B',LL='#3B3741',LD='#15141B',LCA='#64636E',LCL='#9C9AA5',LAZ='#4FB3FF';
+function lOjos(m){
+  const y=92;let o='';
+  for(const s of [-1,1]){
+    const x=100+s*25;
+    if(m==='celebra')o+=`<path d="M${x-12} ${y+4}q12 -17 24 0" fill="none" stroke="${MW}" stroke-width="5.500" stroke-linecap="round"/>`;
+    else if(m==='duerme')o+=`<path d="M${x-11} ${y+1}q11 11 22 0" fill="none" stroke="${MW}" stroke-width="4.500" stroke-linecap="round"/>`;
+    else{
+      const p=m==='piensa',mx=p?(s>0?1.5:3):0,my=p?-2.5:0,c=x-s*1.5+mx;
+      o+=`<ellipse cx="${x}" cy="${y}" rx="14" ry="15" fill="#fff"/><ellipse cx="${c}" cy="${y+1+my}" rx="11.500" ry="12.500" fill="#5B3A26"/><ellipse cx="${c}" cy="${y+2+my}" rx="8.500" ry="9.500" fill="#140c09"/><circle cx="${x+3+mx}" cy="${y-4+my}" r="4.300" fill="#fff"/><circle cx="${x-6+mx}" cy="${y+7+my}" r="2" fill="#fff"/>`;
+    }
+  }
+  return o;
+}
+function lOreja(s,m){
+  const r={celebra:-6,duerme:2}[m]||0;
+  return `<g transform="translate(100 0) scale(${s} 1) rotate(${r} 46 54)"><path d="M36 46C54 34 74 44 80 64Q90 70 85 78Q95 86 88 95Q97 104 89 111Q95 121 86 125Q87 135 78 134Q74 143 67 136Q59 142 56 132Q48 128 51 118C45 104 46 84 38 74Z" fill="${LD}" stroke="${LL}" stroke-width="2.500" stroke-linejoin="round"/><path d="M68 66q8 8 5 18M61 84q9 8 6 20M72 98q6 8 2 18M59 110q6 6 4 14" fill="none" stroke="${LL}" stroke-width="3" stroke-linecap="round"/></g>`;
+}
+function lHocico(m){
+  let h=`<path d="M100 98C116 97 128 103 134 112Q142 114 139 121Q145 128 137 132Q138 140 129 140Q127 148 118 145Q113 153 106 147Q100 154 94 147Q87 153 82 145Q73 148 71 140Q62 140 63 132Q55 128 61 121Q58 114 66 112C72 103 84 97 100 98Z" fill="${LCA}"/>`;
+  h+=`<path d="M100 98C113 97 123 102 128 109Q116 106 109 114H91Q84 106 72 109C77 102 87 97 100 98Z" fill="${LL}"/>`;
+  h+=`<path d="M80 136Q100 148 120 136Q121 143 117 145Q112 152 106 147Q100 154 94 147Q88 152 83 145Q79 143 80 136Z" fill="${LCL}"/><path d="M70 122q-4 5 -1 11M130 122q4 5 1 11" fill="none" stroke="${LCL}" stroke-width="2.800" stroke-linecap="round"/>`;
+  if(m==='duerme')h+=`<path d="M90 125q5 5 10 0q5 5 10 0" fill="none" stroke="${LD}" stroke-width="3.200" stroke-linecap="round"/>`;
+  else if(m==='celebra')h+=`<path d="M80 122q20 9 40 0q-2 21 -20 21t-20 -21z" fill="${LD}"/><path d="M90 131q10 -6 20 0v9a10 9 0 0 1 -20 0z" fill="${MP}"/><path d="M100 131v9" stroke="${MPD}" stroke-width="2.200" stroke-linecap="round"/>`;
+  else if(m==='piensa')h+=`<path d="M91 128q9 -5 18 1" fill="none" stroke="${LD}" stroke-width="3.200" stroke-linecap="round"/>`;
+  else h+=`<path d="M82 124q9 7 18 1q9 6 18 -1" fill="none" stroke="${LD}" stroke-width="3.400" stroke-linecap="round"/><path d="M94 127.500q6 2 12 0q1 8 -6 8t-6 -8z" fill="${MP}"/>`;
+  return h+`<path d="M85 107q15 -10 30 0q1 13 -15 16q-16 -3 -15 -16z" fill="#0b0b10"/><ellipse cx="95" cy="107.500" rx="4.800" ry="2.300" fill="#8a8ea8"/>`;
+}
+function lCuerpo(m){
+  const c={saluda:'M58 190C40 196 18 186 14 166Q20 168 24 163Q26 170 34 167Q42 172 60 168Z',celebra:'M140 196C160 204 186 196 190 176Q184 178 180 173Q178 180 170 177Q160 182 140 176Z'}[m]||'M142 190C160 196 182 186 186 166Q180 168 176 163Q174 170 166 167Q158 172 140 168Z';
+  let b=`<path d="${c}" fill="${LN}" stroke="${LL}" stroke-width="2" stroke-linejoin="round"/>`;
+  b+=`<path d="M54 211Q45 206 49 197Q41 191 47 182Q41 173 50 166C56 146 78 136 100 136S144 146 150 166Q159 173 153 182Q159 191 151 197Q155 206 146 211Z" fill="${LN}"/>`;
+  b+=`<path d="M58 178q4 6 10 2M132 180q6 4 10 -2M64 192q5 5 9 0M127 192q4 5 9 0M94 184q6 5 12 0M84 174q5 5 10 1M106 175q5 4 10 -1" fill="none" stroke="${LL}" stroke-width="3" stroke-linecap="round"/>`;
+  const pata=x=>`<path d="M${x-21} 213Q${x-25} 207 ${x-20} 203Q${x-20} 196 ${x-10} 196H${x+10}Q${x+20} 196 ${x+20} 203Q${x+25} 207 ${x+21} 213Z" fill="${LL}"/><path d="M${x-6} 205v6M${x+6} 205v6" stroke="${LD}" stroke-width="2.500" stroke-linecap="round"/>`;
+  b+=pata(76)+pata(124);
+  b+=`<path d="M66 150q34 22 68 0" fill="none" stroke="${LAZ}" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="167" r="8.500" fill="#FFD94F" stroke="${LD}" stroke-width="2"/>`;
+  const br=s=>`<path d="M${100+s*38} 172q${s*24} -6 ${s*32} -32" fill="none" stroke="${LN}" stroke-width="22" stroke-linecap="round"/><circle cx="${100+s*71}" cy="136" r="13" fill="${LL}"/><path d="M${100+s*71-4} 126v5M${100+s*71+4} 126v5" stroke="${LD}" stroke-width="2.300" stroke-linecap="round"/>`;
+  return [b,m==='saluda'?br(1):m==='celebra'?br(-1)+br(1):''];
+}
+function lCabeza(m){
+  const p=`<path d="M86 30Q80 22 70 22Q80 17 90 23Q90 12 84 7Q97 9 101 21Q106 9 117 6Q111 15 113 24Q123 17 133 22Q123 24 119 32C144 36 160 56 162 82Q170 88 163 95Q169 104 160 110Q161 120 152 122C142 140 122 146 100 146S58 140 48 122Q39 120 40 110Q31 104 37 95Q30 88 38 82C40 56 58 34 86 30Z" fill="${LN}"/>`;
+  const ch=`<path d="M62 60Q76 40 100 40T138 60Q143 70 144 80Q136 78 131 70Q130 78 124 82Q118 78 116 70Q111 80 101 84Q93 80 90 71Q85 80 76 82Q71 78 70 70Q64 78 56 80Q57 69 62 60Z" fill="${LD}"/><path d="M84 46q-6 8 -7 18M100 44q1 10 -1 20M116 46q6 8 7 18" fill="none" stroke="${LL}" stroke-width="3.200" stroke-linecap="round"/>`;
+  return p+lOreja(-1,m)+lOreja(1,m)+lHocico(m)+lOjos(m)+ch;
+}
+function lucky(m){
+  const [b,f]=lCuerpo(m);
+  return b+lCabeza(m)+f+(m==='duerme'?'<path d="M172 34h11l-11 13h11M188 16h8l-8 10h8" fill="none" stroke="#F3F1FF" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>':'')+(m==='piensa'?'<circle cx="172" cy="38" r="4" fill="#fff"/><circle cx="182" cy="24" r="6" fill="#fff"/>':'');
+}
+
+/* ---------- práctica: grupos, estrellas, ánimo y sonido ---------- */
+// Portada con cinco grupos de color y ejercicio a pantalla completa (parte 2 del nuevo diseño, v53).
+// Grupo: [nombre, color, color suave, ejercicios]. Al agregar un ejercicio, sumarlo aquí y en PR_EJ.
+const PR_G=[
+  ['Hablar','#FF8FA3','#46293F',['hab','sit','trad']],
+  ['Entrenar el oído','#6FB4FF','#22355A',['pares','hue','num','real']],
+  ['Armar bien las frases','#FFC457','#453A2B',['err','arm']],
+  ['Pronunciar','#35D0C8','#1B3F49',['phon','acento']],
+  ['Palabras y verbos','#B9A3FF','#373058',['cards','eng','phr','verbs','concept']]];
+// Ejercicio: [nombre, de qué se trata].
+const PR_EJ={hab:['Hablar','Lee una frase y mira qué se te entiende'],sit:['Situaciones','Frases para clientes y conversar'],trad:['Traducir hablando','Del español al inglés, con tu voz'],
+  pares:['Pares mínimos','¿Cuál de las dos oyes?'],hue:['Completar la palabra','Escribe la que falta'],num:['Números y montos','Montos, fechas y plazos'],real:['Habla real','Gonna, wanna y frases rápidas'],
+  err:['Errores típicos','Elige la frase bien dicha'],arm:['Armar la frase','Ordena las palabras'],
+  phon:['Elige la pronunciación','¿Cómo suena esta palabra?'],acento:['Acento','Toca la sílaba más fuerte'],
+  cards:['Tarjetas','¿La sabes o la repasas?'],eng:['Palabras engañosas','Se parecen, pero no son'],phr:['Verbos con partícula','Put off, find out…'],verbs:['Pasado de verbos','Regulares e irregulares'],concept:['Conceptos jurídicos','¿Qué concepto es?']};
+const prHay=m=>m!=='trad'||ROL_MIC, prGrupo=m=>PR_G.find(g=>g[3].includes(m));
+// n: ejercicio → aciertos sumados (solo los que no guardan cada respuesta aparte). e: ejercicio → estrellas ganadas; nunca bajan. u: último ejercicio abierto. s: false si apagó los sonidos.
+const K_PR='pron_v2_practica', PR_META=100, PR_SUMA=['hab','pares','num','phon','acento','cards','verbs','concept'], RONDA=10;
+let pr=load(K_PR,null);
+const prSave=()=>save(K_PR,pr);
+// in: hay un ejercicio abierto. fil: filtros a la vista. n, ok: ronda de diez. rac: aciertos seguidos. tur: a quién le toca salir. fb: ánimo de la última respuesta. it: última frase contada.
+let prV={in:false,fil:false,n:0,ok:0,rac:0,racA:0,tur:0,fb:null,it:'',dichas:[]};
+function prInicia(){
+  const nueva=!esObj(pr);if(nueva)pr={};
+  for(const k of ['n','e'])if(!esObj(pr[k]))pr[k]={};
+  if(!PR_EJ[pr.u])pr.u='';
+  // La primera vez se parte con lo ya avanzado.
+  if(nueva){pr.n.pares=Object.values(oido).join('').replace(/0/g,'').length;pr.n.hab=Object.values(rep.reg).reduce((a,r)=>a+(+r.h||0),0)}
+  Object.keys(PR_EJ).forEach(prEstrella);prSave();
+}
+// Avance: [aciertos, meta]. En los ejercicios con lista fija cuentan las frases o palabras distintas que van bien; en los demás, la suma de aciertos.
+function prAvance(m){
+  const bien=(v,M)=>[Object.keys(v).filter(k=>M.has(k)&&v[k]===1).length,M.size];
+  if(PR_SUMA.includes(m))return [Math.min(pr.n[m]||0,PR_META),PR_META];
+  return m==='eng'?bien(eng,ENG):m==='phr'?bien(phV,PHR):m==='err'?bien(errV,ERR):m==='trad'?bien(tradV,TRAD):m==='hue'?bien(hueV,HUE):m==='arm'?bien(armV,ARM)
+    :m==='sit'?[[...SIT.keys()].filter(k=>sitF(k).m===1).length,SIT.size]:[HR_L.filter(x=>hr.rec[x.id]===1||hr.fue[x.id]===1).length,HR_L.length];
+}
+// Una estrella con un cuarto de la meta, dos con seis décimos y tres con nueve décimos. Devuelve true si ganó una.
+function prEstrella(m){
+  const [a,b]=prAvance(m),e=a>=b*.9?3:a>=b*.6?2:a>=b*.25?1:0;
+  if(e<=(pr.e[m]||0))return false;pr.e[m]=e;return true;
+}
+const estrellas=m=>{const e=pr.e[m]||0;return `<span class="est" role="img" aria-label="${e} de 3 estrellas">${[1,2,3].map(k=>`<i class="${k<=e?'si':''}">★</i>`).join('')}</span>`};
+const dibujo=(q,m,c)=>`<svg class="${c||''}" viewBox="0 0 200 214" aria-hidden="true">${(q==='l'?lucky:bubu)(m)}</svg>`;
+
+/* sonido: notas cortas con Web Audio, el mismo camino del tono de Hablar. Nunca con el micrófono abierto ni cambiando audioSession. */
+let sonN=[];
+function sonCalla(){sonN.forEach(o=>{try{o.stop()}catch(e){}});sonN=[]}
+const conMicro=()=>!!recViva||!!habV.fase||!!tr.fase||!!sv.fase||!!hrV.fase;
+function sonido(cual){
+  if(pr.s===false||conMicro()||document.hidden)return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    if(!actx||actx.state==='closed')actx=new AC();
+    const t0=Date.now(),toca=()=>{
+      if(actx.state!=='running'||conMicro()||Date.now()-t0>500)return;
+      sonCalla();const t=actx.currentTime+.01;
+      (cual==='juntos'?[[523,0],[659,.09],[784,.18],[1047,.27]]:cual==='suave'?[[659,0]]:[[784,0],[1175,.09]]).forEach(([f,d],k,L)=>{
+        const o=actx.createOscillator(),g=actx.createGain(),fin=k===L.length-1?.26:.14;
+        o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.13,t+d+.012);g.gain.exponentialRampToValueAtTime(.001,t+d+fin);
+        o.connect(g);g.connect(actx.destination);o.start(t+d);o.stop(t+d+fin+.02);sonN.push(o);
+      });
+    };
+    if(actx.state==='running')toca();else{const p=actx.resume();if(p&&p.then)p.then(toca,()=>{})}
+  }catch(e){}
+}
+
+/* ánimo: Bubu y Lucky se turnan; salen juntos cada cinco aciertos seguidos. Al fallar animan, nunca retan. */
+const ANIMO={
+  si:['¡Muy bien!','¡Eso es!','¡Excelente!','¡Así se hace!','¡Perfecto!','¡La tenías clara!','¡Impecable!','¡Qué bien vas!','¡Bien ahí!','¡Guau, qué bien!','¡Otra más!','¡Vas volando!','¡Esa salió redonda!','¡Buenísimo!','¡Te salió natural!','¡Sigue así!'],
+  no:['Casi. Vamos con la que sigue.','Tranquilo, así se aprende.','Esa era difícil.','No pasa nada, sigue.','Vas bien, no aflojes.','Ya te va a salir.','De esta también se aprende.','Estamos contigo.','La próxima es tuya.','Un tropezón y seguimos.','Mírala con calma y seguimos.','Cada intento suma.'],
+  tarde:['¡Ahora sí!','¡La sacaste!','¡Insististe y salió!','¡Llegaste igual!'],
+  juntos:['¡Qué racha!','¡Estás imparable!','¡Los dos te aplaudimos!','¡Tremendo!','¡Qué orgullo!']};
+function dicho(k){
+  const l=ANIMO[k].filter(x=>!prV.dichas.includes(x)),x=(l.length?l:ANIMO[k])[Math.floor(Math.random()*(l.length||ANIMO[k].length))];
+  prV.dichas=[...prV.dichas,x].slice(-6);return x;
+}
+const turno=()=>(prV.tur=1-prV.tur)?'b':'l';
+// Cada respuesta pasa por aquí una vez. "clave": en los ejercicios donde se repite la misma frase, solo el primer intento cuenta para la ronda y la racha.
+function anima(ok,m,clave){
+  const otra=!!clave&&prV.it===clave;if(clave)prV.it=clave;
+  let sub='',juntos=false;
+  if(!otra){
+    if(prV.n>=RONDA)prV.n=prV.ok=0;
+    prV.n++;if(ok)prV.ok++;
+    prV.racA=prV.rac;prV.rac=ok?prV.rac+1:0;juntos=ok&&prV.rac%5===0;
+    if(ok&&PR_SUMA.includes(m))pr.n[m]=(pr.n[m]||0)+1;
+    if(ok&&prEstrella(m))sub='¡Ganaste una estrella!';
+    else if(prV.n===RONDA&&prRonda())sub='Ronda completa: '+prV.ok+' de '+RONDA+'.';
+    else if(ok&&!juntos&&prV.rac>1)sub=prV.rac+' seguidas';
+    prSave();
+  }
+  prV.fb={ok,q:juntos?'2':turno(),t:dicho(juntos?'juntos':ok?'si':'no'),sub:juntos?prV.rac+' seguidas. '+sub:sub,nueva:true};
+  if(ok)sonido(juntos?'juntos':'');
+}
+// Lo logró en el segundo intento: ya se contó como fallada, pero se celebra igual.
+function animaTarde(){prV.fb={ok:true,q:turno(),t:dicho('tarde'),sub:'Queda para repasarla.',nueva:true};sonido('suave')}
+// "La dije bien": corrige la cuenta de la respuesta anterior.
+function animaCorrige(m){
+  prV.ok=Math.min(prV.n,prV.ok+1);prV.rac=prV.racA+1;prEstrella(m);prSave();
+  prV.fb={ok:true,q:turno(),t:'¡Muy bien!',sub:'Anotada como correcta.',nueva:true};sonido('');
+}
+const personas=(q,m)=>q==='2'?`<span class="msc dos">${dibujo('l',m)}${dibujo('b',m,'chica')}</span>`:`<span class="msc">${dibujo(q,m)}</span>`;
+const globo=f=>`<div class="anima">${personas(f.q,f.ok?'celebra':'piensa')}<div class="anima-t"><small>${f.q==='2'?'Bubu y Lucky':f.q==='b'?'Bubu':'Lucky'}</small><b>${esc(f.t)}</b>${f.sub?`<span>${esc(f.sub)}</span>`:''}</div></div>`;
+// Tarjeta fija abajo, con el ánimo y el botón para seguir.
+function hoja(btn){
+  const f=prV.fb;if(!f)return `<div class="hoja sola"><div class="wrap">${btn}</div></div>`;
+  const n=f.nueva;f.nueva=false;
+  return `<div class="hoja ${f.ok?'':'no'} ${n?'entra':''}"><div class="wrap">${globo(f)}${btn}</div></div>`;
+}
+const hojaBtn=(at,t)=>`<button type="button" class="btn hab-go" ${at}>${t}</button>`;
+// En los ejercicios que pasan solos a la siguiente (Tarjetas), el ánimo aparece un momento y se va.
+let fugazT=null;
+const fugazQuita=()=>{clearTimeout(fugazT);const e=$('#fugaz');if(e)e.innerHTML=''};
+function fugaz(){
+  const f=prV.fb;prV.fb=null;if(!f)return;
+  let e=$('#fugaz');if(!e){e=document.createElement('div');e.id='fugaz';e.setAttribute('role','status');document.body.appendChild(e)}
+  e.className='';e.innerHTML=`<div class="hoja ${f.ok?'':'no'} entra"><div class="wrap">${globo(f)}</div></div>`;
+  clearTimeout(fugazT);fugazT=setTimeout(()=>{e.innerHTML=''},1700);
+}
+// Tras un primer error con otra oportunidad: carita junto a la pista.
+const carita=()=>prV.fb&&!prV.fb.ok?`<div class="carita" aria-hidden="true"><svg viewBox="4 -14 192 192">${prV.fb.q==='l'?lCabeza('piensa'):bCabeza('piensa')}</svg></div>`:'';
+
+/* pantalla completa */
+const prEn=()=>state.tab==='hab'||(state.tab==='quiz'&&prV.in), prModo=()=>state.tab==='hab'?'hab':quiz.mode;
+// Según el ejercicio, la barra muestra la ronda de diez, la posición en la lista o lo que lleva el ejercicio de Hoy.
+function prRonda(){const m=prModo();return !hoyV.ej&&!hoyV.de&&m!=='sit'&&!(m==='real'&&!['rec','fue'].includes(hr.e))}
+function prBarra(){
+  const m=prModo();
+  if(hoyV.de)return [Math.min(regHoy().h,HOY_FRASES),HOY_FRASES];
+  if(hoyV.ej)return [regHoy().e?HOY_EJ:ejVa(),HOY_EJ];
+  if(m==='sit')return sv.g?[Math.min(sv.n+(sv.ver?1:0),sv.L.length),sv.L.length]:null;
+  if(!prRonda())return hrV.L&&hrV.L.length?[hrV.n+1,hrV.L.length]:null;
+  return [prV.n>=RONDA&&!prV.fb?0:prV.n,RONDA];
+}
+// Arriba: salir, avance y filtros. "fil": contenido del panel de filtros.
+function prCab(fil){
+  const m=prModo(),b=prBarra(),hoy=hoyV.ej||hoyV.de,listo=hoyV.ej?regHoy().e:hoyV.de&&regHoy().h>=HOY_FRASES;
+  return `<div class="ejb"><button type="button" class="ejb-b" data-pr="sal" aria-label="${hoy?'Volver a Hoy':'Salir del ejercicio'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      ${b?`<div class="ejb-p" role="progressbar" aria-valuemin="0" aria-valuemax="${b[1]}" aria-valuenow="${b[0]}" aria-label="Avance"><i style="width:${b[0]/b[1]*100}%"></i></div><span class="ejb-n">${b[0]} de ${b[1]}</span>`:'<div style="flex:1"></div>'}
+      ${fil?`<button type="button" class="ejb-b" data-pr="fil" id="ejFil" aria-expanded="${prV.fil}" aria-label="Filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg></button>`:''}</div>
+    <div class="ej-t">${PR_EJ[m][0]}${hoy?`<span> · ${listo?'listo por hoy ✓':'para hoy'}</span>`:''}</div>
+    ${fil?`<div class="ej-f" ${prV.fil?'':'hidden'}>${fil}</div>`:''}`;
+}
+// Después de dibujar: color del grupo, aviso de filtros puestos, y que la explicación quede a la vista sobre la tarjeta.
+function prTras(){
+  const g=prEn()&&prGrupo(prModo()),M=$('#main');
+  M.style.setProperty('--accent',g?g[1]:'');M.style.setProperty('--accent-soft',g?g[2]:'');
+  document.body.classList.toggle('ejer',prEn());
+  const h=document.querySelector('#main .hoja');if(h||!prEn())fugazQuita();document.body.classList.toggle('conhoja',!!h);
+  const b=$('#ejFil');if(b){const n=[...document.querySelectorAll('.ej-f select')].filter(s=>s.value&&!['all','pod'].includes(s.value)&&s.id!=='habEp').length;b.classList.toggle('conf',n>0);b.setAttribute('aria-label','Filtros'+(n?' ('+cuenta(n,'puesto','puestos')+')':''))}
+  if(h&&h.classList.contains('entra')){const r=document.querySelector('#main .reveal');if(r){const d=r.getBoundingClientRect().top-(innerHeight-h.offsetHeight-150);if(d>0)window.scrollTo({top:scrollY+d,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+}
+const topAlto=()=>($('.ejb')||$('.top')).offsetHeight;
+function prAbre(m){
+  if(recViva)return toast('Espera a que termine la escucha.');
+  if(!au.paused)podPause();
+  Object.assign(prV,{in:m!=='hab',fil:false,n:0,ok:0,fb:null,it:''});pr.u=m;prSave();
+  if(m==='hab'){if(!habV.fase)habNueva();return irA('hab')}
+  if(m==='sit'){sv.g='';sitNueva()}
+  if(m==='real')hrV.L=null;
+  // Si vuelve al mismo ejercicio, sigue con la pregunta que dejó sin responder.
+  if(m!==quiz.mode){quiz.mode=m;quiz.cur=null;quiz.reviewOnly=false}else if(quiz.cur&&(quiz.answered||m==='cards'))nextQ();
+  renderTabs();render();podBar();window.scrollTo(0,0);
+}
+function prSale(){
+  prV.fb=null;fugazQuita();sonCalla();vozPara();try{speechSynthesis.cancel()}catch(e){}
+  irA(hoyV.ej||hoyV.de?'hoy':'quiz');
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-pr]');if(!b)return;const k=b.dataset.pr;
+  if(k==='abre')prAbre(b.dataset.m);
+  else if(k==='sal')prSale();
+  else if(k==='fil'){prV.fil=!prV.fil;const p=$('.ej-f');if(p)p.hidden=!prV.fil;b.setAttribute('aria-expanded',prV.fil);if(prV.fil)window.scrollTo(0,0)}
+});
+function renderPortada(){
+  const u=pr.u&&prHay(pr.u)?pr.u:'',m=u||ejDia().m,g=prGrupo(m),[a,b]=prAvance(m);
+  $('#main').innerHTML=`<button type="button" class="pr-sig" data-pr="abre" data-m="${m}" style="--c:${g[1]}"><span class="pr-sig-t"><small>${u?'Sigue donde quedaste':'Para empezar'}</small><b>${PR_EJ[m][0]}</b><span>${a} de ${b}</span></span>${dibujo('b','saluda')}</button>
+    ${PR_G.map(([t,c,s,l])=>`<section class="pr-g" style="--c:${c}"><h2>${t}</h2><div class="pr-l">${l.filter(prHay).map(m=>{const [a,b]=prAvance(m);return `<button type="button" class="pr-e" data-pr="abre" data-m="${m}"><b>${PR_EJ[m][0]}</b><small>${PR_EJ[m][1]}</small><span class="pr-p">${estrellas(m)}<em>${a} de ${b}</em></span></button>`}).join('')}</div></section>`).join('')}
+    <p class="cat" style="margin:18px 4px 0">El número cuenta tus aciertos. Las estrellas suben con ellos y nunca bajan: la primera llega con un cuarto de la meta.</p>`;
+  prTras();
+}
+
+/* ---------- práctica: preguntas ---------- */
 let quiz={mode:'cards',src:'all',dif:'',cur:null,ok:0,bad:0,missed:[],revealed:false,answered:false,opts:[],reviewOnly:false,cl:'',st:'',par:'',ac:'',num:'',nr:'',eng:'',err:'',txt:'',msg:'',oyo:false,antes:'',hue:'',vez:0,val:0,phr:'',paso:0,arm:''};
 function quizPool(){
   if(quiz.mode==='num')return quiz.reviewOnly?numFallados().map(numDe):[numDe(numNuevo())];
@@ -1506,6 +1857,7 @@ function quizPool(){
 }
 const qEn=i=>i.t==='verbs'?i.b:i.en, qPh=i=>i.t==='verbs'?i.bf:i.f;
 function nextQ(){
+  prV.fb=null;
   const pool=quizPool();
   if(!pool.length){quiz.cur=null;return}
   if(quiz.mode==='phr'){quiz.answered=false;quiz.revealed=false;return phrSigue(pool)}
@@ -1541,20 +1893,24 @@ function mark(ok){
   ejCuenta(quiz.mode);
   if(!ok){if(!quiz.missed.includes(quiz.cur.id))quiz.missed.push(quiz.cur.id);repFalla(quiz.cur.id)}
   if(ok&&quiz.reviewOnly)quiz.missed=quiz.missed.filter(x=>x!==quiz.cur.id);
+  anima(ok,quiz.mode);
 }
 const quizMissed=()=>{if(quiz.mode==='num')return numFallados().length;const ids=new Set(quiz.missed),r=quiz.reviewOnly;quiz.reviewOnly=false;const n=quizPool().filter(i=>ids.has(i.id)).length;quiz.reviewOnly=r;return n};
+// En Verbos con partícula, el botón avisa que cambia la parte.
+function sigTxt(){
+  if(quiz.mode!=='phr')return 'Siguiente';const t=phR.l.length/2;
+  return phR.k===t-1?'Ahora, a completar frases':phR.k===2*t-1?'Otros verbos':'Siguiente';
+}
 function renderQuiz(){
   if(!hrEn())hrSale();
   if(!tradEn())tradSale();
   if(!sitEn())sitSale();
   if(!quiz.cur&&!hrEn()&&!sitEn())nextQ();
   const c=quiz.cur;
-  const modes=[['hab','Hablar'],['cards','Tarjetas'],['sit','Situaciones'],['phon','Elige la pronunciación'],['eng','Palabras engañosas'],['phr','Verbos con partícula'],['err','Errores típicos'],...(ROL_MIC?[['trad','Traducir hablando']]:[]),['arm','Armar la frase'],['hue','Completar la palabra'],['pares','Pares mínimos'],['acento','Acento'],['real','Habla real'],['num','Números y montos'],['verbs','Pasado de verbos'],['concept','Conceptos jurídicos']];
   const srcs=[['all','Todas'],['work','Trabajo'],['daily','Día a día'],['legal','Legal'],['jur','Inglés jurídico'],['verbs','Verbos'],['trap','Trampas']];
   let body='';
   if(hrEn()||sitEn()){
-    $('#main').innerHTML=`${ejBarra()}<div class="seg" role="group" aria-label="Modo" ${sitEn()&&sv.g?'hidden':''}>${modes.map(([k,l])=>`<button type="button" aria-pressed="${quiz.mode===k}" data-mode="${k}">${l}</button>`).join('')}</div>${hrEn()?hrHTML():sitHTML()}`;
-    document.querySelectorAll('#main [data-mode]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();quizAction('mode',b.dataset.mode)}));
+    $('#main').innerHTML=hrEn()?hrHTML():sitHTML();prTras();
     return hrEn()?hrBind():undefined;
   }
   if(!c){body=`<div class="empty">${quiz.reviewOnly?(quiz.mode==='num'?'No quedan números fallados.':quiz.mode==='pares'?'No quedan pares fallados.':['err','trad','hue','arm'].includes(quiz.mode)?'No quedan frases falladas.':quiz.mode==='phr'?'No quedan verbos fallados.':'No quedan palabras falladas.')+' Buen trabajo.':'No hay palabras en esta selección.'}</div>`}
@@ -1577,8 +1933,7 @@ function renderQuiz(){
     body=`<div class="quiz-card"><div class="quiz-sub">¿Qué concepto es?</div>
       <div class="quiz-prompt quiz-def">${esc(c.df)}</div>
       <div class="options">${quiz.opts.map(o=>{let cls='';if(quiz.answered){if(o===c.en)cls='right';else if(o===quiz.picked)cls='wrong'}return `<button type="button" class="opt ${cls}" data-pick="${esc(o)}" ${quiz.answered?'disabled':''}>${esc(o)}</button>`}).join('')}</div>
-      ${quiz.answered?`<div class="reveal"><div style="display:flex;justify-content:center">${pron(c.f,c.i,c.en)}</div><div class="es"><b>${esc(c.es)}</b></div><div style="text-align:left">${c.body.map(p=>`<p class="cbody">${esc(p)}</p>`).join('')}</div>
-        <div class="options"><button type="button" class="opt" data-q="next">Siguiente</button></div></div>`:''}
+      ${quiz.answered?`<div class="reveal"><div style="display:flex;justify-content:center">${pron(c.f,c.i,c.en)}</div><div class="es"><b>${esc(c.es)}</b></div><div style="text-align:left">${c.body.map(p=>`<p class="cbody">${esc(p)}</p>`).join('')}</div></div>`:''}
     </div>`;
   }else{
     const isV=quiz.mode==='verbs';
@@ -1586,17 +1941,16 @@ function renderQuiz(){
     body=`<div class="quiz-card"><div class="quiz-sub">${!isV?'¿Cómo se pronuncia?':suena?'¿Cómo suena el pasado?':'¿Cuál es el pasado de…?'}</div>
       <div class="quiz-prompt">${esc(isV&&suena?c.p:qEn(c))}</div>${isV?`<div class="quiz-sub">${suena?'Pasado de "'+esc(c.b)+'": '+esc(c.es):esc(c.es)}</div>`:''}
       <div class="options">${quiz.opts.map(o=>{let cls='';if(quiz.answered){if(o===correct)cls='right';else if(o===quiz.picked)cls='wrong'}return `<button type="button" class="opt ${cls}" data-pick="${esc(o)}" ${quiz.answered?'disabled':''}>${suena?`<span class="son">${o}</span>`:esc(o)}</button>`}).join('')}</div>
-      ${quiz.answered?`<div class="reveal">${isV?`<div style="display:flex;justify-content:center"><div class="pron">${sayBtn(c.ps||c.p.split(' / ').join(', '))}<span class="phon">${esc(c.p)}: ${senas(c.pf,c.pi)}</span>${ipaSpan(c.pi)}</div></div><div class="es">Participio: ${esc(c.pt)} (<span class="son">${senas(c.ptf,c.pti)}</span>)</div><div class="edtag">${ED[c.tag]||''}</div>`:`<div style="display:flex;justify-content:center">${pron(qPh(c),c.t==='verbs'?c.bi:c.i,c.t==='verbs'?(c.bs||c.b):spokenOf(c))}</div><div class="es">${esc(c.es)}</div>${c.ex&&c.ex!==c.en?exLine(c.ex):''}`}
-        <div class="options"><button type="button" class="opt" data-q="next">Siguiente</button></div></div>`:''}
+      ${quiz.answered?`<div class="reveal">${isV?`<div style="display:flex;justify-content:center"><div class="pron">${sayBtn(c.ps||c.p.split(' / ').join(', '))}<span class="phon">${esc(c.p)}: ${senas(c.pf,c.pi)}</span>${ipaSpan(c.pi)}</div></div><div class="es">Participio: ${esc(c.pt)} (<span class="son">${senas(c.ptf,c.pti)}</span>)</div><div class="edtag">${ED[c.tag]||''}</div>`:`<div style="display:flex;justify-content:center">${pron(qPh(c),c.t==='verbs'?c.bi:c.i,c.t==='verbs'?(c.bs||c.b):spokenOf(c))}</div><div class="es">${esc(c.es)}</div>${c.ex&&c.ex!==c.en?exLine(c.ex):''}`}</div>`:''}
     </div>`;
   }
-  $('#main').innerHTML=`${ejBarra()}
-    <div class="seg" role="group" aria-label="Modo">${modes.map(([k,l])=>`<button type="button" aria-pressed="${quiz.mode===k}" data-mode="${k}">${l}</button>`).join('')}</div>
-    <div class="filters">${quiz.mode==='eng'?`<select id="qeng" aria-label="Tema de las frases"><option value="">Todos los temas</option>${Object.entries(ENG_T).map(([k,t])=>`<option value="${k}" ${quiz.eng===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='phr'?`<select id="qphr" aria-label="Tema de los verbos"><option value="">Todos los temas</option>${Object.entries(PHR_G).map(([k,t])=>`<option value="${k}" ${quiz.phr===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${['err','trad'].includes(quiz.mode)?`<select id="qerr" aria-label="${quiz.mode==='err'?'Tipo de error':'Tema de las frases'}" ${quiz.mode==='trad'&&(tr.fase||recViva)?'disabled':''}><option value="">${quiz.mode==='err'?'Todos los errores, mezclados':'Todas las frases, mezcladas'}</option>${Object.entries(ERR_G).map(([k,t])=>`<option value="${k}" ${quiz.err===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='arm'?`<select id="qarm" style="flex-basis:100%" aria-label="Tipo de orden"><option value="">Todas las frases, mezcladas</option>${Object.entries(ARM_G).map(([k,t])=>`<option value="${k}" ${quiz.arm===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='hue'?`<select id="qhue" style="flex-basis:100%" aria-label="Tipo de palabra que falta"><option value="">Todas las palabras, mezcladas</option>${Object.entries(HUE_G).map(([k,t])=>`<option value="${k}" ${quiz.hue===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='num'?`<select id="qnum" aria-label="Qué practicar">${NUM_T.map(([k,t])=>`<option value="${k}" ${quiz.num===k?'selected':''}>${t}</option>`).join('')}</select><select id="qnr" aria-label="Cómo responder"><option value="">Elegir la respuesta</option><option value="w" ${quiz.nr==='w'?'selected':''}>Escribirla</option></select>`:''}${quiz.mode==='pares'?`<select id="qpar" aria-label="Sonidos a comparar"><option value="">Todos los sonidos, mezclados</option>${Object.entries(PARES).map(([k,[t]])=>`<option value="${k}" ${quiz.par===k?'selected':''}>${esc(t)}${oidoPct(k)===null?'':' · '+oidoPct(k)+'%'}</option>`).join('')}</select>`:''}${quiz.mode==='acento'?`<select id="qac" style="flex-basis:100%" aria-label="Qué practicar">${AC_TIPOS.map(([k,t])=>`<option value="${k}" ${quiz.ac===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${['cards','phon'].includes(quiz.mode)||(quiz.mode==='acento'&&!['nv','fam'].includes(quiz.ac))?`<select id="qsrc" aria-label="Palabras a practicar">${srcs.map(([k,l])=>`<option value="${k}" ${quiz.src===k?'selected':''}>${l}</option>`).join('')}</select>`:''}${quiz.mode==='concept'||(quiz.src==='jur'&&['cards','phon'].includes(quiz.mode))?classSelect('qcl',quiz.cl):''}${!['concept','pares','num','eng','phr','err','trad','hue','arm'].includes(quiz.mode)?difSelect('qdif',quiz.dif):''}${['pares','num','err','trad','hue','arm'].includes(quiz.mode)?'':statusSelect('qst',quiz.st)}</div>
+  const filtros=`<div class="filters">${quiz.mode==='eng'?`<select id="qeng" aria-label="Tema de las frases"><option value="">Todos los temas</option>${Object.entries(ENG_T).map(([k,t])=>`<option value="${k}" ${quiz.eng===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='phr'?`<select id="qphr" aria-label="Tema de los verbos"><option value="">Todos los temas</option>${Object.entries(PHR_G).map(([k,t])=>`<option value="${k}" ${quiz.phr===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${['err','trad'].includes(quiz.mode)?`<select id="qerr" aria-label="${quiz.mode==='err'?'Tipo de error':'Tema de las frases'}" ${quiz.mode==='trad'&&(tr.fase||recViva)?'disabled':''}><option value="">${quiz.mode==='err'?'Todos los errores, mezclados':'Todas las frases, mezcladas'}</option>${Object.entries(ERR_G).map(([k,t])=>`<option value="${k}" ${quiz.err===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='arm'?`<select id="qarm" style="flex-basis:100%" aria-label="Tipo de orden"><option value="">Todas las frases, mezcladas</option>${Object.entries(ARM_G).map(([k,t])=>`<option value="${k}" ${quiz.arm===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='hue'?`<select id="qhue" style="flex-basis:100%" aria-label="Tipo de palabra que falta"><option value="">Todas las palabras, mezcladas</option>${Object.entries(HUE_G).map(([k,t])=>`<option value="${k}" ${quiz.hue===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='num'?`<select id="qnum" aria-label="Qué practicar">${NUM_T.map(([k,t])=>`<option value="${k}" ${quiz.num===k?'selected':''}>${t}</option>`).join('')}</select><select id="qnr" aria-label="Cómo responder"><option value="">Elegir la respuesta</option><option value="w" ${quiz.nr==='w'?'selected':''}>Escribirla</option></select>`:''}${quiz.mode==='pares'?`<select id="qpar" aria-label="Sonidos a comparar"><option value="">Todos los sonidos, mezclados</option>${Object.entries(PARES).map(([k,[t]])=>`<option value="${k}" ${quiz.par===k?'selected':''}>${esc(t)}${oidoPct(k)===null?'':' · '+oidoPct(k)+'%'}</option>`).join('')}</select>`:''}${quiz.mode==='acento'?`<select id="qac" style="flex-basis:100%" aria-label="Qué practicar">${AC_TIPOS.map(([k,t])=>`<option value="${k}" ${quiz.ac===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${['cards','phon'].includes(quiz.mode)||(quiz.mode==='acento'&&!['nv','fam'].includes(quiz.ac))?`<select id="qsrc" aria-label="Palabras a practicar">${srcs.map(([k,l])=>`<option value="${k}" ${quiz.src===k?'selected':''}>${l}</option>`).join('')}</select>`:''}${quiz.mode==='concept'||(quiz.src==='jur'&&['cards','phon'].includes(quiz.mode))?classSelect('qcl',quiz.cl):''}${!['concept','pares','num','eng','phr','err','trad','hue','arm'].includes(quiz.mode)?difSelect('qdif',quiz.dif):''}${['pares','num','err','trad','hue','arm'].includes(quiz.mode)?'':statusSelect('qst',quiz.st)}</div>`;
+  $('#main').innerHTML=`${prCab(filtros)}
     ${body}
     ${c&&!['pares','num','err','trad','hue','arm'].includes(quiz.mode)&&(quiz.revealed||quiz.answered)?`<div class="row-actions" style="justify-content:center">${learnBtn(c.id)}</div>`:''}
     <div class="score"><span>Correctas: ${quiz.ok} · ${['pares','num','err','trad','hue','arm'].includes(quiz.mode)?'Falladas':'Por repasar'}: ${quiz.bad}</span>
-      ${quizMissed()||quiz.reviewOnly?`<button type="button" class="linkbtn" data-q="review">${quiz.reviewOnly?'Practicar todas':(['pares','num','phr'].includes(quiz.mode)?'Repetir fallados (':['err','trad','hue','arm'].includes(quiz.mode)?'Repetir falladas (':'Repasar falladas (')+quizMissed()+')'}</button>`:''}</div>`;
+      ${quizMissed()||quiz.reviewOnly?`<button type="button" class="linkbtn" data-q="review">${quiz.reviewOnly?'Practicar todas':(['pares','num','phr'].includes(quiz.mode)?'Repetir fallados (':['err','trad','hue','arm'].includes(quiz.mode)?'Repetir falladas (':'Repasar falladas (')+quizMissed()+')'}</button>`:''}</div>
+    ${c&&quiz.answered&&quiz.mode!=='trad'?hoja(hojaBtn('data-q="next"',sigTxt())):c&&quiz.mode==='trad'&&quiz.answered&&!tr.fase&&!recViva?hoja(hojaBtn('data-trad="sig"','Siguiente')):''}`;
   const s=$('#qsrc');if(s)s.onchange=e=>{quiz.src=e.target.value;quiz.cur=null;renderQuiz()};
   [['qdif','dif'],['qcl','cl'],['qst','st'],['qpar','par'],['qac','ac'],['qnum','num'],['qnr','nr'],['qeng','eng'],['qphr','phr'],['qerr','err'],['qhue','hue'],['qarm','arm']].forEach(([id,k])=>{const el=$('#'+id);if(el)el.onchange=e=>{quiz[k]=e.target.value;quiz.cur=null;renderQuiz()}});
   const nt=$('#numTxt');if(nt){nt.oninput=()=>{quiz.txt=nt.value;$('#numMsg').textContent=quiz.msg=''};nt.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();quizAction('q','rev')}}}
@@ -1604,19 +1958,17 @@ function renderQuiz(){
     // Volver a escuchar sin que se cierre el teclado.
     document.querySelectorAll('#main [data-q=oir],#main [data-q=lento]').forEach(b=>b.addEventListener('mousedown',ev=>{if(document.activeElement===ht)ev.preventDefault()}))}
   const td=$('#tradDet');if(td)td.ontoggle=()=>{tr.dict=td.open};
-  document.querySelectorAll('#main [data-mode]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();quizAction('mode',b.dataset.mode)}));
   document.querySelectorAll('#main [data-pick]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();quizAction('pick',b.dataset.pick)}));
   document.querySelectorAll('#main [data-q]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();quizAction('q',b.dataset.q)}));
+  prTras();
 }
 function quizAction(kind,val){
-  if(kind==='mode'&&val==='hab'){if(recViva||hrV.fase||sv.fase||tr.fase)return toast('Espera a que termine la escucha.');return irA('hab')}
-  if(kind==='mode'){if(val===quiz.mode&&val==='real')return;if(val==='sit'){if(sv.fase||(recViva&&quiz.mode==='sit'))return;sv.g='';sitNueva()}if(val==='real')hrV.L=null;quiz.mode=val;quiz.cur=null;quiz.reviewOnly=false}
-  else if(kind==='pick'){if(quiz.answered||!quiz.cur)return;const correct=quiz.mode==='concept'?quiz.cur.en:quiz.ans;quiz.picked=val;quiz.answered=true;
+  if(kind==='pick'){if(quiz.answered||!quiz.cur)return;prV.fil=false;const correct=quiz.mode==='concept'?quiz.cur.en:quiz.ans;quiz.picked=val;quiz.answered=true;
     if(quiz.mode==='phr'){phrAnota(val===correct);renderQuiz();if(quiz.paso===2)speak(PHR.get(quiz.cur.id).en);return} // la frase completa suena sola, dentro del mismo toque
     mark(val===correct)}
   else if(val==='show'){quiz.revealed=true}
-  else if(val==='yes'||val==='no'){mark(val==='yes');nextQ()}
-  else if(val==='next'){nextQ();if(['pares','num','hue'].includes(quiz.mode)&&quiz.cur)return quizAction('q','oir')}
+  else if(val==='yes'||val==='no'){mark(val==='yes');fugaz();nextQ();window.scrollTo(0,0)}
+  else if(val==='next'){prV.fil=false;nextQ();window.scrollTo(0,0);if(['pares','num','hue'].includes(quiz.mode)&&quiz.cur)return quizAction('q','oir')}
   else if(quiz.mode==='hue'&&(val==='oir'||val==='lento')){
     if(!quiz.cur)return;
     if(!quiz.oyo){quiz.oyo=true;renderQuiz()} // si ya la oyó no se vuelve a dibujar: así no se cierra el teclado
@@ -1768,8 +2120,7 @@ function parHTML(c){
     <div class="options" style="grid-template-columns:1fr 1fr">${c.l.map(x=>`<button type="button" class="opt ${r?(x.w===quiz.ans?'right':x.w===quiz.picked?'wrong':''):''}" data-pick="${esc(x.w)}" ${r||!quiz.oyo?'disabled':''}><span lang="en">${esc(x.w)}</span><small class="cuando son">${senas(x.f,x.i)}</small></button>`).join('')}</div>
     ${r?`<div class="reveal" style="text-align:left"><div class="edtag" role="status"><b>${quiz.picked===quiz.ans?'Correcto.':'Sonó "'+esc(quiz.ans)+'".'}</b> Ahora compáralas y repítelas en voz alta.</div>
       ${c.l.map(x=>`<div style="margin-top:12px"><b lang="en">${esc(x.w)}</b>${pron(x.f,x.i,x.w)}<div class="es">${esc(x.es)}</div></div>`).join('')}
-      <div class="note">${esc(consejo)}</div>
-      <div class="options"><button type="button" class="opt" data-q="next">Siguiente</button></div></div>`:quiz.oyo?'':'<div class="quiz-sub" style="margin-top:12px">Toca Escuchar para empezar.</div>'}
+      <div class="note">${esc(consejo)}</div></div>`:quiz.oyo?'':'<div class="quiz-sub" style="margin-top:12px">Toca Escuchar para empezar.</div>'}
   </div>`;
 }
 
@@ -1835,8 +2186,7 @@ function acentoHTML(c){
     ${r?`<div class="reveal"><div style="display:flex;justify-content:center">${c.t==='verbs'?pron(c.bf,c.bi,di):pron(c.f,c.i,di)}</div>
       ${otra?`<div class="note" style="text-align:left">Con el acento en la otra sílaba significa: ${esc(otra.es)}.${pron(otra.f,otra.i,spokenOf(otra))}</div>`:regla?`<div class="note" style="text-align:left">${esc(regla)}</div>`:''}
       ${famHTML(c)}
-      <div class="edtag">Repítela en voz alta: esa sílaba es más fuerte, más larga y más aguda; las demás se achican.</div>
-      <div class="options"><button type="button" class="opt" data-q="next">Siguiente</button></div></div>`
+      <div class="edtag">Repítela en voz alta: esa sílaba es más fuerte, más larga y más aguda; las demás se achican.</div></div>`
     :`<div class="row-actions" style="justify-content:center;margin-top:16px"><button type="button" class="btn" data-say="${esc(di)}">Escuchar primero</button></div>`}
   </div>`;
 }
@@ -1951,8 +2301,7 @@ function numHTML(c){
     :`<div class="options" style="grid-template-columns:1fr 1fr">${quiz.opts.map(x=>`<button type="button" class="opt ${r?(x===quiz.ans?'right':x===quiz.picked?'wrong':''):''}" data-pick="${esc(x)}" ${r||!quiz.oyo?'disabled':''}>${esc(x)}</button>`).join('')}</div>`}
     ${r?`<div class="reveal" style="text-align:left"><div class="edtag" role="status"><b>${bien?'Correcto.':'Era '+esc(c.fig)+'.'}</b>${w&&!bien?' Escribiste: '+esc(quiz.txt)+'.':''} Repítelo en voz alta.</div>
       ${[c,par].filter(Boolean).map((x,k)=>`<div style="margin-top:12px">${k?'<div class="cat">No lo confundas con</div>':''}<b>${esc(x.fig)}</b> · <span lang="en">${esc(x.txt)}</span>${numPron(x.txt)}${x.es?`<div class="es">En Chile se escribe ${esc(x.es)}</div>`:''}</div>`).join('')}
-      ${c.nota?`<div class="note">${esc(c.nota)}</div>`:''}
-      <div class="options"><button type="button" class="opt" data-q="next">Siguiente</button></div></div>`:quiz.oyo?'':'<div class="quiz-sub" style="margin-top:12px">Toca Escuchar para empezar.</div>'}
+      ${c.nota?`<div class="note">${esc(c.nota)}</div>`:''}</div>`:quiz.oyo?'':'<div class="quiz-sub" style="margin-top:12px">Toca Escuchar para empezar.</div>'}
   </div>`;
 }
 
@@ -2078,13 +2427,13 @@ function ejCuenta(m){
   if(!r.e&&e.n[m]>=HOY_EJ){r.e=1;e.m=m;toast('Listo el ejercicio de hoy: '+EJ_DIA[m][0]+'.')}
   repSave();
 }
-const ejBarra=()=>hoyV.ej?`<button type="button" class="linkbtn" data-hoy="volver">‹ Volver a Hoy · ${regHoy().e?'ejercicio listo ✓':ejVa()+' de '+HOY_EJ+' respuestas'}</button>`:'';
 function ejAbre(){
   const m=ejDia().m;
   Object.assign(quiz,{mode:m,cur:null,reviewOnly:false,src:'all',dif:'',st:'',par:'',ac:'',num:'',eng:'',err:'',hue:'',phr:'',arm:''});
   if(m==='real'){hr.e='rec';hrV.fal=false;hrLista();if(!hrV.L.length){hr.g=hr.t='';hrLista()}hrSave()}
   if(m==='sit'){if(sitOidas().length)sitAbre('mez','mem');else{sv.g='';sitNueva()}}
   hoyV.ses=hoyV.de=false;hoyV.ej=true;state.tab='quiz';
+  if(!au.paused)podPause();Object.assign(prV,{in:true,fil:false,n:0,ok:0,fb:null,it:''});pr.u=m;prSave();
 }
 function renderHoy(){
   const m=hoyDia(),d=rep.dia,r=regHoy();
@@ -2135,7 +2484,7 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-hoy]');if(!b)return;
   const k=b.dataset.hoy,arriba=()=>window.scrollTo(0,0);
   if(k==='hab'||(k==='volver'&&state.tab==='hab')){
-    if(k!=='hab')habSalir();
+    if(k!=='hab')habSalir();else{if(!au.paused)podPause();Object.assign(prV,{in:false,fil:false,n:0,ok:0,fb:null,it:''});if(!habV.fase&&!recViva)habNueva()}
     hoyV.de=k==='hab';hoyV.ses=false;state.tab=k==='hab'?'hab':'hoy';renderTabs();render();podBar();return arriba();
   }
   if(k==='volver'&&state.tab==='quiz'){
@@ -2479,7 +2828,7 @@ function habLista(){
   }
   habNueva();
 }
-function habNueva(){habV.res=null;habV.msg='';habV.oido='';habV.dict=false}
+function habNueva(){prV.fb=null;habV.res=null;habV.msg='';habV.oido='';habV.dict=false}
 function habMover(d){
   const n=habV.lista.length;if(!n)return;
   habV.i=(habV.i+d+n)%n;if(hab.src==='pod')hab.pos[hab.ep]=habV.i;
@@ -2490,6 +2839,7 @@ function sesionMicro(){try{if(navigator.audioSession&&navigator.audioSession.typ
 function habSalir(){habV.turno++;vozCalla();if(!recViva)habV.fase='';if(!recViva)sesionAudio()}
 // Un episodio abierto deja sordo al micrófono: se suelta el audio conservando el avance.
 function podSoltar(){
+  sonCalla();
   ejSoltar();hrSuelta();vozSuelta();
   if(!au.getAttribute('src'))return;
   podPause();podSave();au.removeAttribute('src');delete au.dataset.ep;au.load();podPend=null;podBar();
@@ -2551,7 +2901,7 @@ function habEscuchar(f,turno){
 }
 function habEvaluar(f,texto){hoyFrase(f.en);habV.oido=texto;habV.msg='';habV.res=comparar(f.en,texto).filter(x=>!x.vacia).map(x=>{const c=fichaDe(x.w);
   // Sin ficha y con mayúscula es un nombre propio: el teléfono suele escribirlo distinto, así que no cuenta como error.
-  return {...x,c,nombre:!x.ok&&!c&&/^[^a-z]*[A-Z]/.test(x.w)}})}
+  return {...x,c,nombre:!x.ok&&!c&&/^[^a-z]*[A-Z]/.test(x.w)}});anima(habV.res.every(x=>x.ok||x.nombre),'hab',f.en)}
 function renderHab(){
   if(!habV.lista)habLista();
   const L=habV.lista,f=L[habV.i],R=habV.res,ocup=!!habV.fase||!!recViva;
@@ -2559,21 +2909,23 @@ function renderHab(){
   const cuentan=R?R.filter(x=>!x.nombre):[],bien=cuentan.filter(x=>x.ok).length,malas=[];
   if(R){const v=new Set();R.forEach(x=>{const k=x.c?x.c.w:x.w.toLowerCase();if(!x.ok&&!x.nombre&&!v.has(k)){v.add(k);malas.push(x)}})}
   const dis=ocup?'disabled':'';
-  $('#main').innerHTML=`${hoyV.de?`<button type="button" class="linkbtn" data-hoy="volver">‹ Volver a Hoy · ${Math.min(regHoy().h,HOY_FRASES)} de ${HOY_FRASES} frases</button>`:''}<section class="guide"><p class="lead">Lee la frase en voz alta, o escúchala primero y repítela. La app escribe lo que entendió y marca las palabras que no reconoció. Indica si se te entiende, no la calidad de cada sonido.</p></section>
+  const filtros=`<p>La app escribe lo que entendió y marca las palabras que no reconoció. Indica si se te entiende, no la calidad de cada sonido.</p>
     <div class="seg" role="group" aria-label="Qué practicar">${srcs.map(([k,l])=>`<button type="button" data-hab="src" data-v="${k}" aria-pressed="${hab.src===k}" ${dis}>${l}</button>`).join('')}</div>
     <div class="filters">${hab.src==='pod'?`<select id="habEp" aria-label="Episodio" ${dis}>${EPISODES.map(e=>`<option value="${e.id}" ${e.id===hab.ep?'selected':''}>${esc((e.cl?'Clase '+e.cl:'Reuniones')+': '+e.t)}</option>`).join('')}</select>`
-      :`<select id="habT" aria-label="Tipo de palabra" ${dis}><option value="">Todas</option>${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${hab.t===k?'selected':''}>${l}</option>`).join('')}</select>${difSelect('habD',hab.d)}`}</div>
+      :`<select id="habT" aria-label="Tipo de palabra" ${dis}><option value="">Todas</option>${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${hab.t===k?'selected':''}>${l}</option>`).join('')}</select>${difSelect('habD',hab.d)}`}</div>`;
+  $('#main').innerHTML=`${prCab(filtros)}
     ${!f?'<div class="empty">No hay frases en esta selección.</div>':`<div class="quiz-card">
-      <div class="quiz-sub">Frase ${habV.i+1} de ${L.length}</div>
+      <div class="quiz-sub">Lee la frase en voz alta · ${habV.i+1} de ${L.length}</div>
       <div class="hab-fr" lang="en">${R?R.map(x=>`<span class="${x.nombre?'':x.ok?'hab-ok':'hab-no'}">${esc(x.w)}</span>`).join(' '):esc(f.en)}</div>
       <div class="quiz-sub">${esc(f.es||f.pal||'')}</div>
       <div class="hab-est ${habV.fase==='oye'?'on':''}" role="status">${{tono:'Habla después del tono…',lee:'Escucha…',abre:'Abriendo el micrófono…',oye:'Te escucho: di la frase. Termina solo cuando te quedas en silencio.'}[habV.fase]||(R?(bien===cuentan.length?'¡Muy bien! Se entendió toda la frase.':`Se entendieron ${bien} de ${cuentan.length} palabras.`):esc(habV.msg))}</div>
       ${R||habV.fase==='oye'?`<div class="quiz-sub">Entendí: <span id="habOido" lang="en">${esc(habV.oido)}</span></div>`:''}
-      <div class="options"><button type="button" class="btn primary hab-go" data-hab="dir" ${dis}>${ocup?(habV.fase==='oye'?'Te escucho…':'Espera…'):'Hablar'}</button><button type="button" class="btn hab-go" data-hab="go" ${dis}>Escuchar y repetir</button></div>
-      <div class="options" style="grid-template-columns:1fr 1fr;margin-top:8px"><button type="button" class="btn" data-hab="ant" ${dis}>Anterior</button><button type="button" class="btn" data-hab="sig" ${dis}>Siguiente</button></div>
+      <div class="options"><button type="button" class="btn primary hab-go" data-hab="dir" ${dis}>${ocup?(habV.fase==='oye'?'Te escucho…':'Espera…'):R?'Decirla otra vez':'Hablar'}</button>${R?'':`<button type="button" class="btn hab-go" data-hab="go" ${dis}>Escuchar y repetir</button>`}</div>
+      <div class="options" style="grid-template-columns:1fr 1fr;margin-top:8px"><button type="button" class="btn" data-hab="ant" ${dis}>Anterior</button>${R?`<button type="button" class="btn" data-hab="go" ${dis}>Escuchar y repetir</button>`:`<button type="button" class="btn" data-hab="sig" ${dis}>Siguiente</button>`}</div>
     </div>
     ${malas.length?`<h3 class="st-h3">Palabras por mejorar</h3><ul class="list">${malas.map(x=>`<li class="entry"><div class="word" lang="en">${esc(x.c?x.c.w:x.w.replace(/[.,;:!?]+$/,''))}</div>${x.c?pron(x.c.f,x.c.i,x.c.w):`<div class="pron">${sayBtn(x.w)}</div>`}</li>`).join('')}</ul>`:''}
-    ${ocup?'':`<details class="tense" id="habDet" ${habV.dict?'open':''}><summary>¿El micrófono no te oye? Usa el dictado del teclado</summary><p class="cat">Toca el cuadro, cambia el teclado a inglés, toca el micrófono del teclado y di la frase.</p><textarea id="habTxt" class="hab-txt" rows="2" lang="en" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Frase dictada"></textarea><button type="button" class="btn" data-hab="rev">Revisar</button></details>`}`}`;
+    ${ocup?'':`<details class="tense" id="habDet" ${habV.dict?'open':''}><summary>¿El micrófono no te oye? Usa el dictado del teclado</summary><p class="cat">Toca el cuadro, cambia el teclado a inglés, toca el micrófono del teclado y di la frase.</p><textarea id="habTxt" class="hab-txt" rows="2" lang="en" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Frase dictada"></textarea><button type="button" class="btn" data-hab="rev">Revisar</button></details>`}`}${f&&R&&!ocup?hoja(hojaBtn('data-hab="sig"','Siguiente')):''}`;
+  prTras();
   const cambia=(id,k)=>{const s=$('#'+id);if(s){s.disabled=ocup;s.onchange=e=>{hab[k]=e.target.value;save(K_HAB,hab);habLista();renderHab()}}};
   cambia('habEp','ep');cambia('habT','t');cambia('habD','d');
   const d=$('#habDet');if(d)d.ontoggle=()=>{habV.dict=d.open};
@@ -3151,7 +3503,7 @@ function rolBind(e){
 function ejAccion(k,v){
   const e=epOf(podView.ep);if(!e||!ejEn())return;
   if(recViva||(rol&&rol.fase))return toast('Espera a que termine la escucha.');
-  const arriba=()=>window.scrollTo(0,Math.max(0,$('.quiz-card').getBoundingClientRect().top+scrollY-$('.top').offsetHeight-12));
+  const arriba=()=>window.scrollTo(0,Math.max(0,$('.quiz-card').getBoundingClientRect().top+scrollY-topAlto()-12));
   if(podView.sec==='q')return comAccion(e,k,v,arriba);
   if(k==='oir')return dicOir(1);
   if(k==='lento')return dicOir(0.7);
@@ -3237,9 +3589,9 @@ const HR_E=[['oir','Comparar'],['rec','Reconocer'],['fue','Fuerza'],['rep','Repe
 let hr=Object.assign({e:'oir',g:'',t:'',i:{},rec:{},fue:{}},load(K_HR,{}));
 ['i','rec','fue'].forEach(k=>{if(!esObj(hr[k]))hr[k]={}});if(!HR_E.some(x=>x[0]===hr.e))hr.e='oir';
 if(hr.g&&!HABLA[+hr.g]&&!HR_L.some(x=>x.k===hr.g))hr.g='';if(!HR_TEMA[hr.t])hr.t='';
-const hau=$('#hraudio'), hrSave=()=>save(K_HR,hr), hrEn=()=>state.tab==='quiz'&&quiz.mode==='real';
+const hau=$('#hraudio'), hrSave=()=>save(K_HR,hr), hrEn=()=>state.tab==='quiz'&&prV.in&&quiz.mode==='real';
 let hrV={L:null,n:0,fal:false,turno:0,fase:''}, hrS=null, hrPend=null, hrReloj=null, hrBajando=false;
-function hrNueva(){hrV.turno++;Object.assign(hrV,{oyo:false,opts:null,res:null,sel:new Set(),picked:'',msg:'',oido:'',paso:-1,hecho:false,fase:''})}
+function hrNueva(){prV.fb=null;hrV.turno++;Object.assign(hrV,{oyo:false,opts:null,res:null,sel:new Set(),picked:'',msg:'',oido:'',paso:-1,hecho:false,fase:''})}
 hrNueva();
 function hrLista(){
   const pr=['rec','fue'].includes(hr.e),r=hr[hr.e];
@@ -3319,7 +3671,7 @@ function hrOye(){
       if(hecho)return;hecho=true;clearTimeout(t);recViva=null;
       if(state.tab!=='hab')sesionAudio();else habPinta();
       if(v!==hrV.turno){if(hrEn())renderQuiz();return}
-      if(texto){hrV.fase='';hrV.oido=texto;hrV.res=ejCompara(x.en,texto);if(hrEn())renderQuiz();return}
+      if(texto){hrV.fase='';hrV.oido=texto;hrV.res=ejCompara(x.en,texto);anima(hrV.res.every(y=>y.ok||y.nombre),'real',x.id);if(hrEn())renderQuiz();return}
       falla(/not-allowed/.test(error)?'No hay permiso para usar el micrófono. Revisa que Dictado o Siri estén activados en Ajustes, y que la app pueda usar el micrófono.'
         :error==='network'?'El reconocimiento de voz necesita internet en este momento.'
         :error==='audio-capture'?'No se pudo abrir el micrófono. Revisa que otra app no lo esté usando.'
@@ -3356,8 +3708,7 @@ function hrCuerpo(x){
     return `<div class="quiz-card"><div class="quiz-sub">Frase ${hrV.n+1} de ${hrV.L.length}</div><div class="quiz-prompt" style="font-size:1.4rem">¿Qué frase oyes?</div>
       <div class="options" style="grid-template-columns:1fr 1fr"><button type="button" class="btn primary" data-hr="nat" data-son="nat">${hrV.oyo?'Otra vez':'Escuchar'}</button><button type="button" class="btn" data-hr="mas" data-son="mas" ${hrV.oyo?'':'disabled'}>Más lento</button></div>
       <div class="options">${hrV.opts.map(o=>`<button type="button" class="opt ${r?(o===x.en?'right':o===r?'wrong':''):''}" data-hr="pick" data-v="${esc(o)}" lang="en" ${r||!hrV.oyo?'disabled':''}>${esc(o)}</button>`).join('')}</div>
-      ${r?`<div class="reveal"><div class="edtag" role="status"><b>${r===x.en?'Correcto.':'Era “'+esc(x.en)+'”.'}</b> Compara cómo cambia:</div>${hrForma(x)}${hrNota(x)}${hrCajas(x)}<div class="es">${esc(x.es)}</div>
-        <div class="options"><button type="button" class="btn primary hab-go" data-hr="sigo">Siguiente</button></div></div>`:hrV.oyo?'':'<div class="quiz-sub" style="margin-top:12px">Toca Escuchar para empezar.</div>'}</div>`;
+      ${r?`<div class="reveal"><div class="edtag" role="status"><b>${r===x.en?'Correcto.':'Era “'+esc(x.en)+'”.'}</b> Compara cómo cambia:</div>${hrForma(x)}${hrNota(x)}${hrCajas(x)}<div class="es">${esc(x.es)}</div></div>`:hrV.oyo?'':'<div class="quiz-sub" style="margin-top:12px">Toca Escuchar para empezar.</div>'}</div>`;
   }
   if(hr.e==='fue'){
     const R=hrV.res,mal=R?x.pal.filter((p,k)=>p.f!==hrV.sel.has(k)).length:0;
@@ -3367,8 +3718,7 @@ function hrCuerpo(x){
       <div class="options"><button type="button" class="btn" data-hr="nat" data-son="nat">Escuchar la frase</button>${R?'':`<button type="button" class="btn primary hab-go" data-hr="rev" ${hrV.sel.size?'':'disabled'}>Revisar</button>`}</div>
       ${R?`<div class="reveal"><div class="edtag" role="status"><b>${mal?'Casi: '+cuenta(mal,'palabra por corregir.','palabras por corregir.'):'¡Muy bien! Marcaste todas.'}</b>${mal?' Verde: acertaste. Borde punteado: faltó. Rojo: es débil.':''}</div>
         <div class="hr-caja nat">${hrRitmo(x)}${hrSon(x.f,x.i)}</div>
-        <div class="note" style="text-align:left">Suelen ser fuertes las palabras con contenido: sustantivos, verbos principales, adjetivos, preguntas (“what”, “when”) y negaciones (“can’t”). Son débiles las de enlace: artículos, pronombres, “to”, “of”, “and”, “have”. Si quieres destacar otra palabra, la fuerza se mueve a ella.</div>
-        <div class="options"><button type="button" class="btn primary hab-go" data-hr="sigo">Siguiente</button></div></div>`:''}</div>`;
+        <div class="note" style="text-align:left">Suelen ser fuertes las palabras con contenido: sustantivos, verbos principales, adjetivos, preguntas (“what”, “when”) y negaciones (“can’t”). Son débiles las de enlace: artículos, pronombres, “to”, “of”, “and”, “have”. Si quieres destacar otra palabra, la fuerza se mueve a ella.</div></div>`:''}</div>`;
   }
   if(hr.e==='rep')return `<div class="quiz-card"><div class="quiz-sub">Frase ${pos}</div><div class="hr-en" lang="en">${esc(x.nat)}</div>${hrRitmo(x)}
     ${hrSon(x.f,x.i)}<div class="es">${esc(x.es)}</div>
@@ -3382,17 +3732,18 @@ function hrCuerpo(x){
     <div class="hab-est ${hrV.fase==='oye'?'on':''}" role="status">${{tono:'Habla después del tono…',abre:'Abriendo el micrófono…',oye:'Te escucho. Termina solo cuando te quedas en silencio.'}[hrV.fase]||(R?(bien===cu.length?'¡Muy bien! Se entendió toda la frase.':`Se entendieron ${bien} de ${cu.length} palabras.`):esc(hrV.msg))}</div>
     ${R||hrV.fase==='oye'?`<div class="quiz-sub">Entendí: <span id="hrOido" lang="en">${esc(hrV.oido)}</span></div>`:''}
     <div class="options"><button type="button" class="btn" data-hr="nat" data-son="nat" ${dis}>Escuchar natural</button><button type="button" class="btn primary hab-go" data-hr="mic" ${dis}>${oc?(hrV.fase==='oye'?'Te escucho…':'Espera…'):R?'Decirla otra vez':'Hablar'}</button></div>
-    <div class="quiz-sub" style="margin-top:8px">Muestra si se te entiende al hablar unido. No mide el ritmo ni cada sonido.</div>${hrMueve(dis,R&&bien===cu.length)}</div>`;
+    <div class="quiz-sub" style="margin-top:8px">Muestra si se te entiende al hablar unido. No mide el ritmo ni cada sonido.</div>${R?`<div class="options" style="margin-top:8px"><button type="button" class="btn" data-hr="ant" ${dis}>Anterior</button></div>`:hrMueve(dis)}</div>`;
 }
+const hrFil=oc=>`<div class="filters"><select id="hrG" aria-label="Qué practicar" ${oc}><option value="">Todas las formas</option>${HABLA.map(([g,F],n)=>`<optgroup label="${esc(g)}"><option value="${n}" ${hr.g===String(n)?'selected':''}>Todo: ${esc(g)}</option>${F.map(f=>`<option value="${f[0]}" ${hr.g===f[0]?'selected':''}>${esc(f[1])}${f[4]?' → '+esc(f[4]):''}</option>`).join('')}</optgroup>`).join('')}</select>
+      <select id="hrT" aria-label="Tema" ${oc}><option value="">Todos los temas</option>${Object.entries(HR_TEMA).map(([k,l])=>`<option value="${k}" ${hr.t===k?'selected':''}>${l}</option>`).join('')}</select></div>`;
 function hrHTML(){
   if(!hrV.L)hrLista();
   const x=hrX(),oc=hrV.fase||recViva?'disabled':'',pr=['rec','fue'].includes(hr.e),r=hr[hr.e]||{};
   const hechas=pr?HR_L.filter(y=>r[y.id]!==undefined):[],ok=hechas.filter(y=>r[y.id]).length,mal=hechas.length-ok;
-  return `<div class="seg hr-seg" role="group" aria-label="Ejercicio">${HR_E.map(([k,l])=>`<button type="button" data-hr="ej" data-v="${k}" aria-pressed="${hr.e===k}" ${oc}>${l}</button>`).join('')}</div>
-    <div class="filters"><select id="hrG" aria-label="Qué practicar" ${oc}><option value="">Todas las formas</option>${HABLA.map(([g,F],n)=>`<optgroup label="${esc(g)}"><option value="${n}" ${hr.g===String(n)?'selected':''}>Todo: ${esc(g)}</option>${F.map(f=>`<option value="${f[0]}" ${hr.g===f[0]?'selected':''}>${esc(f[1])}${f[4]?' → '+esc(f[4]):''}</option>`).join('')}</optgroup>`).join('')}</select>
-      <select id="hrT" aria-label="Tema" ${oc}><option value="">Todos los temas</option>${Object.entries(HR_TEMA).map(([k,l])=>`<option value="${k}" ${hr.t===k?'selected':''}>${l}</option>`).join('')}</select></div>
+  const listo=!oc&&x&&(hr.e==='rec'?hrV.picked:hr.e==='fue'?hrV.res:hr.e==='mic'&&hrV.res);
+  return `${prCab(hrFil(oc))}<div class="seg" role="group" aria-label="Ejercicio">${HR_E.map(([k,l])=>`<button type="button" data-hr="ej" data-v="${k}" aria-pressed="${hr.e===k}" ${oc}>${l}</button>`).join('')}</div>
     ${x?hrCuerpo(x):`<div class="empty">${hrV.fal?'No quedan frases falladas. Buen trabajo.':'No hay frases en esta selección. Cambia la forma o el tema.'}</div>`}
-    ${pr?`<div class="score"><span>${hechas.length?`Acertadas: ${ok} de ${hechas.length} · Total: ${HR_L.length}`:`${HR_L.length} frases`}</span>${mal||hrV.fal?`<button type="button" class="linkbtn" data-hr="fal">${hrV.fal?'Practicar todas':'Repetir falladas ('+mal+')'}</button>`:''}</div>`:''}`;
+    ${pr?`<div class="score"><span>${hechas.length?`Acertadas: ${ok} de ${hechas.length} · Total: ${HR_L.length}`:`${HR_L.length} frases`}</span>${mal||hrV.fal?`<button type="button" class="linkbtn" data-hr="fal">${hrV.fal?'Practicar todas':'Repetir falladas ('+mal+')'}</button>`:''}</div>`:''}${listo?hoja(hojaBtn(`data-hr="${hr.e==='mic'?'sig':'sigo'}"`,'Siguiente')):''}`;
 }
 // Mientras suena solo cambian los textos: rehacer los botones podría perder un toque.
 function hrPinta(){
@@ -3408,7 +3759,7 @@ document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-hr]');if(!b||!hrEn())return;
   if(hrV.fase||recViva)return toast('Espera a que termine la escucha.');
   const k=b.dataset.hr,v=b.dataset.v,x=hrX(),serie=(de,...P)=>{P.de=de;return P};
-  const arriba=()=>{const c=$('.quiz-card');if(c)window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-$('.top').offsetHeight-12))};
+  const arriba=()=>{const c=$('.quiz-card');if(c)window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-topAlto()-12))};
   if(k==='ej'){hrPara();hr.e=v;hrV.fal=false;hrSave();hrLista();return renderQuiz()}
   if(k==='fal'){hrPara();hrV.fal=!hrV.fal;hrLista();return renderQuiz()}
   if(!x)return;
@@ -3424,8 +3775,8 @@ document.addEventListener('click',ev=>{
   }
   if(k==='mic')return hrOye();
   if(k==='pal'){const n=+v;hrV.sel.has(n)?hrV.sel.delete(n):hrV.sel.add(n);b.setAttribute('aria-pressed',hrV.sel.has(n));const r=$('[data-hr="rev"]');if(r)r.disabled=!hrV.sel.size;return}
-  if(k==='pick'){if(hrV.picked)return;hrPara();hrV.picked=v;hr.rec[x.id]=v===x.en?1:0;hrSave();ejCuenta('real');return renderQuiz()}
-  if(k==='rev'){if(hrV.res||!hrV.sel.size)return;hrV.res=true;hr.fue[x.id]=x.pal.every((p,n)=>p.f===hrV.sel.has(n))?1:0;hrSave();ejCuenta('real');renderQuiz();return}
+  if(k==='pick'){if(hrV.picked)return;hrPara();hrV.picked=v;hr.rec[x.id]=v===x.en?1:0;hrSave();ejCuenta('real');anima(v===x.en,'real');return renderQuiz()}
+  if(k==='rev'){if(hrV.res||!hrV.sel.size)return;hrV.res=true;hr.fue[x.id]=x.pal.every((p,n)=>p.f===hrV.sel.has(n))?1:0;hrSave();ejCuenta('real');anima(!!hr.fue[x.id],'real');renderQuiz();return}
   if(['ant','sig','sigo'].includes(k)){
     hrPara();const n=hrV.L.length;
     if(k==='sigo'&&hrV.n===n-1)hrLista();else{hrV.n=(hrV.n+(k==='ant'?-1:1)+n)%n;hrNueva()}
@@ -3536,7 +3887,7 @@ ord10|This [room|bedroom] is not [big|large] enough`.split('\n').map(l=>{const [
   return ['trad:'+k,t.split(/\[(.*?)\]/).reduce((a,p,n)=>n%2?a.flatMap(x=>p.split('|').map(y=>x+y)):a.map(x=>x+p),['']).map(x=>x.replace(/\s+/g,' ').trim())]})
   .reduce((m,[k,l])=>m.set(k,[...(m.get(k)||[]),...l]),new Map())); // una frase puede ocupar varias líneas
 let tradV=load(K_TRAD,{});if(!esObj(tradV))tradV={}; // clave → 1 si la última vez acertó, 0 si no
-const tradEn=()=>state.tab==='quiz'&&quiz.mode==='trad';
+const tradEn=()=>state.tab==='quiz'&&prV.in&&quiz.mode==='trad';
 // fase: tono, abre, oye. res: lo que se marcó del último intento. vez: intentos de esta frase. pte: el primer intento salió mal y se puede corregir a mano.
 let tr={turno:0,fase:'',msg:'',res:null,vez:0,pte:false,dict:false};
 function tradNueva(){tr.turno++;Object.assign(tr,{fase:'',msg:'',res:null,vez:0,pte:false})}
@@ -3560,7 +3911,7 @@ function tradJuzga(x,dicho,sueltas){
 function tradEvalua(texto){
   const x=quiz.cur,r=tr.res=tradJuzga(x,texto);tr.msg='';tr.vez++;
   // Cuenta solo el primer intento; después de ver la respuesta ya se está repitiendo.
-  if(!quiz.answered){quiz.answered=true;tr.pte=!r.ok;mark(r.ok)}
+  prV.it=x.id;if(!quiz.answered){quiz.answered=true;tr.pte=!r.ok;mark(r.ok)}else anima(r.ok,'trad',x.id)
 }
 /* micrófono: las mismas reglas de Hablar (soltar el audio, tono, 0,4 s, reconocedor nuevo que termina solo) */
 function tradOye(){
@@ -3611,7 +3962,7 @@ function tradHTML(x){
       <div style="display:flex;gap:10px;align-items:center;justify-content:center;margin-top:6px">${oc?'':sayBtn(x.en)}<b lang="en">${esc(x.en)}</b></div>${errSon(x)}
       <div class="note" style="text-align:left">${esc(x.nota)}</div></div>`:''}
     <div class="options"><button type="button" class="btn ${visto?'':'primary'} hab-go" data-trad="oye" ${dis}>${oc?(tr.fase==='oye'?'Te escucho…':'Espera…'):visto?'Decirla otra vez':'Hablar'}</button>
-      ${visto?`<button type="button" class="btn primary hab-go" data-trad="sig" ${dis}>Siguiente</button>`:`<button type="button" class="btn" data-trad="ver" ${dis}>No sé cómo se dice</button>`}</div>
+      ${visto?'':`<button type="button" class="btn" data-trad="ver" ${dis}>No sé cómo se dice</button>`}</div>
     ${tr.pte&&R&&!R.ok&&!oc?`<div class="quiz-sub" style="margin-top:12px">¿El micrófono te entendió mal, o la dijiste de otra forma que también es correcta? <button type="button" class="linkbtn" data-trad="bien">La dije bien</button></div>`:''}
     ${visto?'':`<div class="quiz-sub" style="margin-top:12px">Has hecho ${n} de ${TRAD.size}.</div>`}
   </div>
@@ -3620,13 +3971,13 @@ function tradHTML(x){
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-trad]');if(!b||!tradEn()||!quiz.cur)return;
   if(tr.fase||recViva)return toast('Espera a que termine la escucha.');
-  const k=b.dataset.trad,arriba=()=>{const c=$('.quiz-card');if(c)window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-$('.top').offsetHeight-12))};
+  const k=b.dataset.trad,arriba=()=>{const c=$('.quiz-card');if(c)window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-topAlto()-12))};
   if(k==='oye'){tradOye();return arriba()}
   if(k==='rev'){const t=$('#tradTxt').value.trim();if(!t){$('#tradTxt').focus();return}tradEvalua(t)}
   else if(k==='ver'){if(quiz.answered)return;tr.msg='Escúchala y después dila tú.';quiz.answered=true;mark(false)}
   else if(k==='bien'){
     if(!tr.pte)return;const id=quiz.cur.id;tr.pte=false;tr.res=null;tr.msg='Anotada como correcta.';
-    quiz.bad--;quiz.ok++;quiz.missed=quiz.missed.filter(x=>x!==id);tradV[id]=1;save(K_TRAD,tradV);
+    quiz.bad--;quiz.ok++;quiz.missed=quiz.missed.filter(x=>x!==id);tradV[id]=1;save(K_TRAD,tradV);animaCorrige('trad');
   }
   else if(k==='sig')nextQ();
   renderQuiz();arriba();
@@ -4185,14 +4536,14 @@ des8|[Thanks|Thank you|Thank you so much|Thanks a lot|Thanks so much|Thank you v
 const SIT_SUELTAS=new Set([...TRAD_SUELTAS,'well','so','okay','ok','hey','yeah','just','really','actually']);
 // f: clave → {o: ya la escuchó, r: ya la repitió, m: 1 o 0 según la última vez de memoria, d: días distintos en que la dijo bien (hasta 2)}. mic: usar el micrófono.
 let sitV=load(K_SIT,{});if(!esObj(sitV))sitV={};if(!esObj(sitV.f))sitV.f={};
-const sitSave=()=>save(K_SIT,sitV), sitEn=()=>state.tab==='quiz'&&quiz.mode==='sit';
+const sitSave=()=>save(K_SIT,sitV), sitEn=()=>state.tab==='quiz'&&prV.in&&quiz.mode==='sit';
 const sitF=id=>esObj(sitV.f[id])?sitV.f[id]:{}, sitW=id=>sitV.f[id]=sitF(id), sitDe=g=>[...SIT.values()].filter(x=>x.g===g);
 const sitDias=x=>(sitF(x.id).d||[]).length, sitDom=g=>sitDe(g).every(x=>sitDias(x)>1);
 const sitOidas=()=>[...SIT.values()].filter(x=>sitF(x.id).o);
 const sitMic=()=>ROL_MIC&&sitV.mic!==false;
 // Pantalla: g: situación ('' es la lista, 'mez' mezcla lo ya escuchado). p: paso. L y n: frases y cuál va. fase: tono, abre, oye.
 let sv={g:'',p:'oir',L:[],n:0,ok:0,mal:[],ver:false,res:null,msg:'',pte:false,fase:'',turno:0,k:-1,todas:false,voz:0,reloj:0};
-function sitNueva(){sv.turno++;Object.assign(sv,{ver:false,res:null,msg:'',pte:false,fase:'',hecha:false})}
+function sitNueva(){prV.fb=null;sv.turno++;Object.assign(sv,{ver:false,res:null,msg:'',pte:false,fase:'',hecha:false})}
 function sitSale(){sitPara();if(sv.fase){sv.turno++;sv.fase=''}}
 // De memoria: primero las falladas, después las que no ha dicho y al final las demás.
 function sitCola(l){const v=x=>{const m=sitF(x.id).m;return m===0?0:m===undefined?1:2};return l.map((x,k)=>[x,k]).sort((a,b)=>v(a[0])-v(b[0])||a[1]-b[1]).map(x=>x[0])}
@@ -4221,7 +4572,7 @@ function sitSuena(k,todas,lento){
   }finally{TTS.vel=vel}
   if(todas)ejPantalla(true);
   sitPinta();
-  if(todas){const e=document.querySelector(`#main [data-frase="${k}"]`);if(e){const r=e.getBoundingClientRect();if(r.top<$('.top').offsetHeight||r.bottom>innerHeight-150)window.scrollTo({top:Math.max(0,r.top+scrollY-$('.top').offsetHeight-12),behavior:'smooth'})}}
+  if(todas){const e=document.querySelector(`#main [data-frase="${k}"]`);if(e){const r=e.getBoundingClientRect();if(r.top<topAlto()||r.bottom>innerHeight-150)window.scrollTo({top:Math.max(0,r.top+scrollY-topAlto()-12),behavior:'smooth'})}}
 }
 vau.addEventListener('ended',()=>{if(sv.fin&&sv.voz===voz.k){const f=sv.fin;sv.fin=null;f(true)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&sv.todas)sitPara()});
@@ -4239,9 +4590,9 @@ function sitAnota(ok){
 function sitEvalua(texto){
   const x=sitX(),mem=sv.p==='mem';
   sv.res=mem?tradJuzga({...x,otras:sitFormas(x.id)},texto,SIT_SUELTAS):{...tradMide(x.en,texto,SIT_SUELTAS)};
-  if(!mem){sv.res.ok=!sv.res.mal;Object.assign(sitW(x.id),{r:1,o:1});return sitSave()}
+  if(!mem){sv.res.ok=!sv.res.mal;Object.assign(sitW(x.id),{r:1,o:1});sitSave();return anima(sv.res.ok,'sit',x.id)}
   // Cuenta solo el primer intento; después de ver la frase ya se está repitiendo.
-  if(!sv.ver){sv.ver=true;sv.pte=!sv.res.ok;sitAnota(sv.res.ok);ejCuenta('sit')}
+  if(!sv.ver){sv.ver=true;sv.pte=!sv.res.ok;sitAnota(sv.res.ok);ejCuenta('sit');prV.it='';anima(sv.res.ok,'sit',x.id)}else anima(sv.res.ok,'sit',x.id)
 }
 /* micrófono: las mismas reglas de Hablar (soltar el audio, tono, 0,4 s, reconocedor nuevo que termina solo) */
 function sitOye(){
@@ -4284,7 +4635,7 @@ function sitEstado(g){
 }
 function sitLista(){
   const n=sitOidas().length,dom=Object.keys(SIT_G).filter(sitDom).length;
-  return `<section class="guide"><p class="lead">Frases listas para usar. Escúchalas, repítelas y después dilas de memoria. Una situación queda dominada cuando dices sus 8 frases de memoria en dos días distintos.${dom?' Llevas '+dom+' de 12.':''}</p></section>
+  return `${prCab()}<section class="guide"><p class="lead">Frases listas para usar. Escúchalas, repítelas y después dilas de memoria. Una situación queda dominada cuando dices sus 8 frases de memoria en dos días distintos.${dom?' Llevas '+dom+' de 12.':''}</p></section>
     ${hoyV.ej&&!n?'<div class="note" style="margin-bottom:12px">Para el ejercicio de hoy, abre una situación y escucha sus frases. Después dilas de memoria: esas respuestas cuentan.</div>':''}
     ${n?`<button type="button" class="btn primary" style="width:100%" data-sit="mez">De memoria, mezcladas</button><div class="quiz-sub" style="margin:6px 0 4px;font-size:.88rem">${n===1?'Solo la frase que ya escuchaste.':'Solo las '+n+' frases que ya escuchaste.'}</div>`:''}
     ${Object.entries(SIT_T).map(([t,nom])=>`<h3 class="sit-t">${nom}</h3><div class="options" style="margin-top:0">${Object.entries(SIT_G).filter(([,x])=>x[0]===t).map(([g,x])=>`<button type="button" class="opt sit-b ${sitDom(g)?'right':''}" data-sit="abre" data-g="${g}">${esc(x[1])}<small class="cuando">${sitEstado(g)}</small></button>`).join('')}</div>`).join('')}`;
@@ -4293,7 +4644,7 @@ const sitSon=(k,x)=>`<button type="button" class="spk" data-sit="son" data-k="${
 function sitHTML(){
   if(!sv.g)return sitLista();
   const mez=sv.g==='mez',x=sitX(),oc=!!sv.fase||!!recViva,dis=oc?'disabled':'',mic=sitMic(),mem=sv.p==='mem';
-  const cab=`<button type="button" class="linkbtn" data-sit="lista" ${dis}>‹ Todas las situaciones</button><h2 class="sit-h">${mez?'De memoria, mezcladas':esc(SIT_G[sv.g][1])}</h2>
+  const cab=`${prCab()}<button type="button" class="linkbtn" data-sit="lista" ${dis}>‹ Todas las situaciones</button><h2 class="sit-h">${mez?'De memoria, mezcladas':esc(SIT_G[sv.g][1])}</h2>
     ${mez?'':`<div class="seg" role="group" aria-label="Paso">${[['oir','1. Escuchar'],['rep','2. Repetir'],['mem','3. De memoria']].map(([k,l])=>`<button type="button" aria-pressed="${sv.p===k}" data-sit="paso" data-p="${k}" ${dis}>${l}</button>`).join('')}</div>`}`;
   if(sv.p==='oir')return `${cab}<button type="button" class="btn primary" style="width:100%;margin-bottom:10px" data-sit="todas">${sv.todas?'Detener':'Escuchar todas seguidas'}</button>
     <ul class="list">${sv.L.map((y,k)=>`<li class="entry sit-f ${sv.k===k?'sit-on':''}" data-frase="${k}"><div class="sit-l">${sitSon(k,y)}<b lang="en">${esc(y.en)}</b></div>${errSon(y)}<div class="es">${esc(y.tr)}</div><button type="button" class="linkbtn" data-sit="lento" data-k="${k}">Más lento</button></li>`).join('')}</ul>
@@ -4313,24 +4664,24 @@ function sitHTML(){
     ${R&&!R.ok&&R.a.some(y=>!y.ok)?`<div class="quiz-sub" style="margin-top:8px">${R.orden?'Va en otro lugar':'Te faltó o cambiaste'}: <span lang="en">${pal(R.a.filter(y=>!y.ok))}</span></div>`:''}`;
   const hablar=t=>`<button type="button" class="btn ${(mem?sv.ver:R)?'':'primary'} hab-go" data-sit="oye" ${dis}>${oc?(sv.fase==='oye'?'Te escucho…':'Espera…'):t}</button>`;
   const cambia=ROL_MIC?`<div style="text-align:center;margin-top:10px"><button type="button" class="linkbtn" data-sit="mic" ${dis}>${mic?'Practicar sin micrófono':'Usar el micrófono'}</button></div>`:'';
-  const cual=`${sv.n+1} de ${sv.L.length}`;
+  const cual=`${sv.n+1} de ${sv.L.length}`,hs=hoja(hojaBtn('data-sit="sig"','Siguiente'));
   if(!mem)return `${cab}<div class="quiz-card"><div class="quiz-sub">Escúchala y repítela · ${cual}</div>${frase}<div class="es" style="margin-top:6px">${esc(x.tr)}</div>
       <div><button type="button" class="linkbtn" data-sit="lento" data-k="${sv.n}" ${dis}>Más lento</button></div>
       ${mic?`<div class="hab-est ${sv.fase==='oye'?'on':''}" role="status">${est}</div>${oido}`:'<div class="quiz-sub" style="margin-top:12px">Dila en voz alta después de oírla.</div>'}
-      <div class="options">${mic?hablar(R?'Decirla otra vez':'Hablar'):''}<button type="button" class="btn ${mic&&!R?'':'primary'} hab-go" data-sit="sig" ${dis}>Siguiente</button>${sv.n?`<button type="button" class="btn" data-sit="ant" ${dis}>Anterior</button>`:''}</div></div>${cambia}`;
+      <div class="options">${mic?hablar(R?'Decirla otra vez':'Hablar'):''}${mic&&R?'':`<button type="button" class="btn ${mic?'':'primary'} hab-go" data-sit="sig" ${dis}>Siguiente</button>`}${sv.n?`<button type="button" class="btn" data-sit="ant" ${dis}>Anterior</button>`:''}</div></div>${cambia}${mic&&R&&!oc?hs:''}`;
   return `${cab}<div class="quiz-card"><div class="quiz-sub">${mez?esc(SIT_G[x.g][1])+' · ':'¿Qué dirías en inglés? · '}${cual}</div>
       <div class="quiz-prompt eng-fr">${esc(x.mo)}</div>
       ${mic||sv.msg?`<div class="hab-est ${sv.fase==='oye'?'on':''}" role="status">${est}</div>`:''}${oido}
       ${sv.ver?`<div class="hr-caja nat"><small>${R&&R.ok?'La frase de la situación':'Se dice así'}</small>${frase}<div class="es" style="margin-top:6px">${esc(x.tr)}</div></div>`:''}
-      <div class="options" ${sv.ver&&!mic?'style="grid-template-columns:1fr 1fr"':''}>${mic?hablar(sv.ver?'Decirla otra vez':'Hablar')+(sv.ver?`<button type="button" class="btn primary hab-go" data-sit="sig" ${dis}>Siguiente</button>`:`<button type="button" class="btn" data-sit="nose" ${dis}>No la recuerdo</button>`)
+      <div class="options" ${sv.ver&&!mic?'style="grid-template-columns:1fr 1fr"':''}>${mic?hablar(sv.ver?'Decirla otra vez':'Hablar')+(sv.ver?'':`<button type="button" class="btn" data-sit="nose" ${dis}>No la recuerdo</button>`)
         :sv.ver?(sv.hecha?'<button type="button" class="btn primary hab-go" style="grid-column:1/-1" data-sit="sig">Siguiente</button>':'<button type="button" class="opt" data-sit="no">No la sabía</button><button type="button" class="opt right" data-sit="si">La sabía</button>'):'<button type="button" class="btn primary hab-go" data-sit="ver">Ver la frase</button>'}</div>
       ${!mic&&!sv.ver?'<div class="quiz-sub" style="margin-top:12px">Dila en voz alta y después compárala.</div>':''}
-      ${sv.pte&&R&&!R.ok&&!oc?`<div class="quiz-sub" style="margin-top:12px">¿El micrófono te entendió mal, o la dijiste de otra forma que también es correcta? <button type="button" class="linkbtn" data-sit="bien">La dije bien</button></div>`:''}</div>${cambia}`;
+      ${sv.pte&&R&&!R.ok&&!oc?`<div class="quiz-sub" style="margin-top:12px">¿El micrófono te entendió mal, o la dijiste de otra forma que también es correcta? <button type="button" class="linkbtn" data-sit="bien">La dije bien</button></div>`:''}</div>${cambia}${mic&&sv.ver&&!oc?hs:''}`;
 }
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-sit]');if(!b||!sitEn())return;
   if(sv.fase||recViva)return toast('Espera a que termine la escucha.');
-  const k=b.dataset.sit,arriba=()=>{const c=$('.quiz-card');window.scrollTo(0,c?Math.max(0,c.getBoundingClientRect().top+scrollY-$('.top').offsetHeight-12):0)};
+  const k=b.dataset.sit,arriba=()=>{const c=$('.quiz-card');window.scrollTo(0,c?Math.max(0,c.getBoundingClientRect().top+scrollY-topAlto()-12):0)};
   if(k==='son')return sitSuena(+b.dataset.k);
   if(k==='lento')return sitSuena(+b.dataset.k,false,true);
   if(k==='todas')return sv.todas?sitPara():sitSuena(0,true);
@@ -4347,10 +4698,10 @@ document.addEventListener('click',ev=>{
     sv.n=Math.max(0,sv.n+(k==='sig'?1:-1));sitNueva();
   }
   else if(!sitX()||sv.p!=='mem')return;
-  else if(k==='nose'){if(sv.ver)return;sv.ver=sv.hecha=true;sv.msg='Escúchala y después dila tú.';sitAnota(false);ejCuenta('sit')}
+  else if(k==='nose'){if(sv.ver)return;sv.ver=sv.hecha=true;sv.msg='Escúchala y después dila tú.';sitAnota(false);ejCuenta('sit');prV.it='';anima(false,'sit',sitX().id)}
   else if(k==='ver'){sv.ver=true;sv.hecha=false}
-  else if(k==='si'||k==='no'){if(!sv.ver||sv.hecha)return;sitAnota(k==='si');ejCuenta('sit');sv.n++;sitNueva()}
-  else if(k==='bien'){if(!sv.pte)return;sv.pte=false;sv.res=null;sv.msg='Anotada como correcta.';sitAnota(true)}
+  else if(k==='si'||k==='no'){if(!sv.ver||sv.hecha)return;sitAnota(k==='si');ejCuenta('sit');anima(k==='si','sit');fugaz();sv.n++;sitNueva()}
+  else if(k==='bien'){if(!sv.pte)return;sv.pte=false;sv.res=null;sv.msg='Anotada como correcta.';sitAnota(true);animaCorrige('sit')}
   renderQuiz();arriba();
 });
 
@@ -4359,7 +4710,7 @@ document.addEventListener('click',ev=>{
 const cdlg=$('#cdlg');let copiaLeida=null;
 const cuenta=(n,s,p)=>n+' '+(n===1?s:p);
 const resumen=c=>[cuenta(c.aprendidas.length,'palabra aprendida','palabras aprendidas'),cuenta(c.propias.length,'palabra propia','palabras propias'),cuenta(Object.values(c.podcast.eps).filter(e=>e.done).length,'episodio escuchado','episodios escuchados'),cuenta(Object.keys(c.repaso.v).length,'palabra en repaso','palabras en repaso')].join(', ');
-function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod,hablar:{pos:hab.pos},repaso:{v:rep.v,reg:rep.reg,t:rep.t},pares:oido,enganosas:eng,particula:phV,errores:errV,traducir:tradV,completar:hueV,armar:armV,situaciones:sitV.f,ejercicios:{pos:ej.pos,fal:ej.fal,com:ej.com},habla:{rec:hr.rec,fue:hr.fue}}}
+function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod,hablar:{pos:hab.pos},repaso:{v:rep.v,reg:rep.reg,t:rep.t},pares:oido,enganosas:eng,particula:phV,errores:errV,traducir:tradV,completar:hueV,armar:armV,situaciones:sitV.f,ejercicios:{pos:ej.pos,fal:ej.fal,com:ej.com},habla:{rec:hr.rec,fue:hr.fue},practica:{n:pr.n,e:pr.e}}}
 function cMsg(t,aplicar){$('#cMsg').textContent=t;$('#cAplicar').hidden=!aplicar}
 function leerCopia(txt){
   const o=JSON.parse(txt);if(!o||o.app!=='pronunciacion-app'||o.formato!==1)throw 0;
@@ -4394,8 +4745,10 @@ function leerCopia(txt){
   EPISODES.forEach(e=>{const n=(esObj(oe.pos)?oe.pos:{})[e.id],l=(esObj(oe.fal)?oe.fal:{})[e.id];if(vale(e,n))ej2.pos[e.id]=n;const q=(esObj(oe.com)?oe.com:{})[e.id];if(Number.isInteger(q)&&q>=0&&q<=PREG[e.id].length)ej2.com[e.id]=q;if(Array.isArray(l))ej2.fal[e.id]=[...new Set(l.filter(n=>vale(e,n)))]});
   // Habla real: las copias antiguas no lo traen.
   const ha={rec:{},fue:{}},oh=esObj(o.habla)?o.habla:{};for(const k in ha)HR_L.forEach(x=>{const n=(esObj(oh[k])?oh[k]:{})[x.id];if(n===0||n===1)ha[k][x.id]=n});
+  // Estrellas y aciertos de Práctica: las copias antiguas no los traen.
+  const pt={n:{},e:{}},op=esObj(o.practica)?o.practica:{};Object.keys(PR_EJ).forEach(k=>{const n=Math.floor(+(esObj(op.n)?op.n:{})[k]),e=Math.floor(+(esObj(op.e)?op.e:{})[k]);if(n>0&&PR_SUMA.includes(k))pt.n[k]=Math.min(n,1e6);if(e>0)pt.e[k]=Math.min(e,3)});
   const f=new Date(o.fecha);
-  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,hablar:pos,pares:pa,enganosas:en,particula:ph2,errores:er,traducir:td,completar:hu,armar:ar,situaciones:st,ejercicios:ej2,habla:ha,repaso:{v:rv,reg:rg,t:TYPES[ro.t]?ro.t:''},podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
+  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,hablar:pos,pares:pa,enganosas:en,particula:ph2,errores:er,traducir:td,completar:hu,armar:ar,situaciones:st,ejercicios:ej2,habla:ha,practica:pt,repaso:{v:rv,reg:rg,t:TYPES[ro.t]?ro.t:''},podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
 }
 function aplicarCopia(c){
   // Repaso: manda lo de este teléfono; de cada día queda lo que más se hizo.
@@ -4426,6 +4779,9 @@ function aplicarCopia(c){
   // Habla real: manda lo de este teléfono.
   for(const k of ['rec','fue'])for(const id in c.habla[k])if(hr[k][id]===undefined)hr[k][id]=c.habla[k][id];
   hrSave();hrV.L=null;
+  // Práctica: de cada ejercicio queda lo más alto.
+  for(const k of ['n','e'])for(const m in c.practica[k])pr[k][m]=Math.max(pr[k][m]||0,c.practica[k][m]);
+  Object.keys(PR_EJ).forEach(prEstrella);prSave();
   c.aprendidas.forEach(x=>learned.add(x));c.ocultas.forEach(x=>hidden.add(x));
   const ids=new Set(custom.map(x=>x.id));c.propias.forEach(x=>{if(!ids.has(x.id))custom.push(x)});
   // Podcast: manda lo que ya se avanzó en este teléfono; lo demás viene de la copia.
@@ -4459,7 +4815,7 @@ $('#cFile').onchange=async ev=>{
 };
 $('#cAplicar').onclick=()=>{if(!copiaLeida)return;aplicarCopia(copiaLeida);copiaLeida=null;cResumen();cMsg('Listo, tu avance quedó en este teléfono.')};
 
-renderTabs();render();renderSpeed();podBar();podCheck();setTimeout(hrBaja,4000);Object.values(DES).forEach(vozAbre);extBaja();
+prInicia();renderTabs();render();renderSpeed();podBar();podCheck();setTimeout(hrBaja,4000);Object.values(DES).forEach(vozAbre);extBaja();
 </script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
