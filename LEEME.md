@@ -21,4 +21,5 @@
 - **Dictado y juego de roles:** abre un episodio del Podcast y elige **Dictado** (escuchas y escribes) o **Juego de roles** (el audio se calla cuando le toca a tu personaje; con **Con micrófono**, además ves qué se te entendió).
 - **Hablar:** toca **Hablar** y di la frase después del tono, o **Escuchar y repetir** para oírla antes. Verás escrito lo que entendió. La primera vez, acepta los permisos de micrófono y de reconocimiento de voz.
 - **Traducir hablando:** en Práctica, lee la frase en español, toca **Hablar** y dila en inglés después del tono. Verás qué entendió la app y la frase correcta.
+- **Armar la frase:** en Práctica, lee la frase en español y toca las palabras en inglés en orden. Al terminar suena la frase completa y ves por qué va así.
 - **Copia de tu avance:** toca **Mi avance** > **Guardar una copia** y elige dónde dejarla (por ejemplo, iCloud Drive). En el teléfono nuevo, instala la app y toca **Mi avance** > **Recuperar una copia**. Los episodios se descargan de nuevo.
