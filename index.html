@@ -1660,7 +1660,11 @@ function fichaDe(w){
   }
   const t=w.toLowerCase().replace(/[‘’]/g,"'").replace(/^[^a-zà-ÿ]+|[^a-zà-ÿ.]+$/g,'').replace(/\.+$/,'');
   const sin=t.replace(/'s?$/,'');
-  for(const x of [t,sin,sin.replace(/ies$/,'y'),sin.replace(/es$/,''),sin.replace(/s$/,'')])if(habIdx.has(x))return habIdx.get(x);
+  if(habIdx.has(t))return habIdx.get(t);
+  // Antes de quitar la "s": "is" no es "I" ni "news" es "new".
+  if(PAL_PROPIA[t])return {w:t,f:PAL_PROPIA[t][0],i:PAL_PROPIA[t][1]};
+  // Se quita "s" antes que "es": "ones" viene de "one", no de "on".
+  for(const x of [sin,sin.replace(/ies$/,'y'),sin.replace(/s$/,''),sin.replace(/es$/,'')])if(habIdx.has(x))return habIdx.get(x);
   if(P[t])return {w:t,f:P[t],i:''};
   // "one-sided": se arma con la ficha de cada parte.
   const partes=t.split('-').filter(Boolean).map(x=>x===t?null:fichaDe(x));
