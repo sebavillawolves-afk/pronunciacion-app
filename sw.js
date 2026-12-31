@@ -1,6 +1,6 @@
 // Guarda la app en el teléfono para usarla sin internet.
 // Al cambiar cualquier archivo, sube el número de versión.
-const VERSION = 'v34';
+const VERSION = 'v35';
 const CACHE = 'pronunciacion-' + VERSION;
 // Episodios descargados por el usuario. No lleva versión: se conservan al actualizar la app.
 const AUDIO = 'podcast-audio';
@@ -10,6 +10,8 @@ const HABLA = 'habla-audio';
 const VOZ = 'voz-audio';
 // Voz grabada de las frases: igual que la anterior, en una descarga aparte.
 const FRASES = 'frases-audio';
+// Voz grabada de números y nombres, y de las conjugaciones: dos descargas más, iguales a las anteriores.
+const NUMEROS = 'numeros-audio', CONJUGA = 'conjuga-audio';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
@@ -19,7 +21,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => ![CACHE, AUDIO, HABLA, VOZ, FRASES].includes(k)).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => ![CACHE, AUDIO, HABLA, VOZ, FRASES, NUMEROS, CONJUGA].includes(k)).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
