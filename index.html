@@ -557,7 +557,7 @@ function renderTabs(){
 $('#tabs').addEventListener('click',e=>{
   const b=e.target.closest('[data-tab]');if(!b)return;
   const antes=state.tab;
-  state.tab=b.dataset.tab;hoyV.ses=hoyV.de=false;if(antes==='hab'&&state.tab!=='hab')habSalir();state.cat='';state.limit=60;renderTabs();render();podBar();window.scrollTo(0,0);
+  state.tab=b.dataset.tab;hoyV.ses=hoyV.de=hoyV.ej=false;if(antes==='hab'&&state.tab!=='hab')habSalir();state.cat='';state.limit=60;renderTabs();render();podBar();window.scrollTo(0,0);
 });
 $('#search').addEventListener('input',e=>{state.q=e.target.value.trim().toLowerCase();state.limit=60;if(['hoy','tenses','quiz','sounds','pod','hab'].includes(state.tab)){if(state.tab==='hab')habSalir();state.tab='all';renderTabs()}render();podBar()});
 
@@ -804,6 +804,7 @@ function nextQ(){
 function mark(ok){
   ok?quiz.ok++:quiz.bad++;
   if(quiz.mode==='pares')oidoAnota(quiz.cur.k,ok);
+  ejCuenta(quiz.mode);
   if(!ok){if(!quiz.missed.includes(quiz.cur.id))quiz.missed.push(quiz.cur.id);repFalla(quiz.cur.id)}
   if(ok&&quiz.reviewOnly)quiz.missed=quiz.missed.filter(x=>x!==quiz.cur.id);
 }
@@ -816,7 +817,7 @@ function renderQuiz(){
   const srcs=[['all','Todas'],['work','Trabajo'],['daily','Día a día'],['legal','Legal'],['jur','Inglés jurídico'],['verbs','Verbos'],['trap','Trampas']];
   let body='';
   if(hrEn()){
-    $('#main').innerHTML=`<div class="seg" role="group" aria-label="Modo">${modes.map(([k,l])=>`<button type="button" aria-pressed="${quiz.mode===k}" data-mode="${k}">${l}</button>`).join('')}</div>${hrHTML()}`;
+    $('#main').innerHTML=`${ejBarra()}<div class="seg" role="group" aria-label="Modo">${modes.map(([k,l])=>`<button type="button" aria-pressed="${quiz.mode===k}" data-mode="${k}">${l}</button>`).join('')}</div>${hrHTML()}`;
     document.querySelectorAll('#main [data-mode]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();quizAction('mode',b.dataset.mode)}));
     return hrBind();
   }
@@ -847,7 +848,7 @@ function renderQuiz(){
         <div class="options"><button type="button" class="opt" data-q="next">Siguiente</button></div></div>`:''}
     </div>`;
   }
-  $('#main').innerHTML=`
+  $('#main').innerHTML=`${ejBarra()}
     <div class="seg" role="group" aria-label="Modo">${modes.map(([k,l])=>`<button type="button" aria-pressed="${quiz.mode===k}" data-mode="${k}">${l}</button>`).join('')}</div>
     <div class="filters">${quiz.mode==='num'?`<select id="qnum" aria-label="Qué practicar">${NUM_T.map(([k,t])=>`<option value="${k}" ${quiz.num===k?'selected':''}>${t}</option>`).join('')}</select><select id="qnr" aria-label="Cómo responder"><option value="">Elegir la respuesta</option><option value="w" ${quiz.nr==='w'?'selected':''}>Escribirla</option></select>`:''}${quiz.mode==='pares'?`<select id="qpar" aria-label="Sonidos a comparar"><option value="">Todos los sonidos, mezclados</option>${Object.entries(PARES).map(([k,[t]])=>`<option value="${k}" ${quiz.par===k?'selected':''}>${esc(t)}${oidoPct(k)===null?'':' · '+oidoPct(k)+'%'}</option>`).join('')}</select>`:''}${quiz.mode==='acento'?`<select id="qac" style="flex-basis:100%" aria-label="Qué practicar">${AC_TIPOS.map(([k,t])=>`<option value="${k}" ${quiz.ac===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${['cards','phon'].includes(quiz.mode)||(quiz.mode==='acento'&&!['nv','fam'].includes(quiz.ac))?`<select id="qsrc" aria-label="Palabras a practicar">${srcs.map(([k,l])=>`<option value="${k}" ${quiz.src===k?'selected':''}>${l}</option>`).join('')}</select>`:''}${quiz.mode==='concept'||(quiz.src==='jur'&&['cards','phon'].includes(quiz.mode))?classSelect('qcl',quiz.cl):''}${!['concept','pares','num'].includes(quiz.mode)?difSelect('qdif',quiz.dif):''}${['pares','num'].includes(quiz.mode)?'':statusSelect('qst',quiz.st)}</div>
     ${body}
@@ -1205,7 +1206,7 @@ const diaMas=n=>{const h=new Date();return isoDia(new Date(h.getFullYear(),h.get
 const esObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 let rep=Object.assign({v:{},dia:null,reg:{},t:''},load(K_REP,{}));
 if(!esObj(rep.v))rep.v={};if(!esObj(rep.reg))rep.reg={};
-let hoyV={ses:false,ver:false,de:false}, podT=null, podAcum=0;
+let hoyV={ses:false,ver:false,de:false,ej:false}, podT=null, podAcum=0;
 const repSave=()=>save(K_REP,rep);
 const regHoy=()=>{const k=diaMas(0);return rep.reg[k]||(rep.reg[k]={r:0,h:0,p:0,s:0,rf:0})};
 const porId=()=>new Map(allItems().map(i=>[i.id,i]));
@@ -1286,7 +1287,7 @@ function podMide(){
   if(antes<HOY_POD&&r.p>=HOY_POD)render();else{const el=$('#hoyPod');if(el)el.textContent=podHoyTxt(r.p)}
 }
 const podHoyTxt=p=>p>=HOY_POD?'✓ Listo':mmss(p)+' de '+mmss(HOY_POD);
-const hizo=r=>!!r&&(r.r>0||r.h>0||r.s>0||r.p>=30), completo=r=>hizo(r)&&!!r.rf&&r.s>0&&r.h>=HOY_FRASES&&r.p>=HOY_POD;
+const hizo=r=>!!r&&(r.r>0||r.h>0||r.s>0||r.e>0||r.p>=30), completo=r=>hizo(r)&&!!r.rf&&r.s>0&&r.h>=HOY_FRASES&&r.p>=HOY_POD;
 function hoySemana(){
   const ds=[6,5,4,3,2,1,0].map(n=>{const k=diaMas(-n),r=rep.reg[k];return {k,l:'DLMMJVS'[new Date(k+'T12:00').getDay()],c:completo(r)?2:hizo(r)?1:0,hoy:!n}});
   const n=ds.filter(d=>d.c).length;
@@ -1299,15 +1300,39 @@ function sonidoHoy(){
   const n=Math.round((Date.UTC(h.getFullYear(),h.getMonth(),h.getDate())-Date.UTC(2026,11,30))/864e5);
   return l[(n%l.length+l.length)%l.length];
 }
+// Ejercicio del día: uno distinto cada día. Es un extra: no se exige para el ✓. Sin los del podcast: el usuario los hace cuando quiere.
+// rep.dia.ej: m (el que toca) y n (respuestas de hoy en cada uno). reg.e: 1 si completó alguno.
+const HOY_EJ=10, EJ_DIA={pares:['Pares mínimos','Suena una palabra y eliges cuál de las dos fue.'],acento:['Acento','Tocas la sílaba que suena más fuerte.'],num:['Números y montos','Suena un monto, una fecha o un plazo y eliges cuál fue.'],real:['Habla real','Suena una frase dicha rápido y eliges cuál fue.']};
+function ejDia(){
+  hoyDia();const l=Object.keys(EJ_DIA),h=new Date(),d=rep.dia;
+  if(!d.ej||!EJ_DIA[d.ej.m]||!esObj(d.ej.n)){const n=Math.round((Date.UTC(h.getFullYear(),h.getMonth(),h.getDate())-Date.UTC(2026,11,31))/864e5);d.ej={m:l[(n%l.length+l.length)%l.length],n:{}}}
+  return d.ej;
+}
+const ejVa=()=>{const e=ejDia();return Math.min(e.n[e.m]||0,HOY_EJ)};
+// Cada respuesta suma, también si entró por Práctica. Si completa otro ejercicio, ese pasa a ser el del día.
+function ejCuenta(m){
+  if(!EJ_DIA[m])return;
+  const e=ejDia(),r=regHoy();e.n[m]=(e.n[m]||0)+1;
+  if(!r.e&&e.n[m]>=HOY_EJ){r.e=1;e.m=m;toast('Listo el ejercicio de hoy: '+EJ_DIA[m][0]+'.')}
+  repSave();
+}
+const ejBarra=()=>hoyV.ej?`<button type="button" class="linkbtn" data-hoy="volver">‹ Volver a Hoy · ${regHoy().e?'ejercicio listo ✓':ejVa()+' de '+HOY_EJ+' respuestas'}</button>`:'';
+function ejAbre(){
+  const m=ejDia().m;
+  Object.assign(quiz,{mode:m,cur:null,reviewOnly:false,src:'all',dif:'',st:'',par:'',ac:'',num:''});
+  if(m==='real'){hr.e='rec';hrV.fal=false;hrLista();if(!hrV.L.length){hr.g=hr.t='';hrLista()}hrSave()}
+  hoyV.ses=hoyV.de=false;hoyV.ej=true;state.tab='quiz';
+}
 function renderHoy(){
   const m=hoyDia(),d=rep.dia,r=regHoy();
   if(hoyV.ses)return renderSesion(m);
   const nue=d.cola.filter(id=>!rep.v[id]).length,re=d.cola.length-nue,s=sonidoHoy();
-  const listo=[!d.cola.length,r.s>0,r.h>=HOY_FRASES,r.p>=HOY_POD],sig=listo.indexOf(false);
+  const listo=[!d.cola.length,r.s>0,r.h>=HOY_FRASES,r.p>=HOY_POD],falta=listo.indexOf(false),ex=ejDia(),va=ejVa();
+  listo.push(!!r.e);const sig=falta<0?listo.indexOf(false):falta;
   const ep=(pod.cur&&(epSt(pod.cur).t>0||!epSt(pod.cur).done)&&epOf(pod.cur))||EPISODES.find(e=>!epSt(e.id).done)||EPISODES[0];
   const caja=(k,t,est,cuerpo)=>`<li class="entry"><div class="entry-head"><div class="word">${t}</div><span class="lvl ${listo[k]?'ok':''}"${k===3?' id="hoyPod"':''}>${listo[k]?'✓ Listo':est}</span></div>${cuerpo}</li>`;
   const cl=k=>k===sig?'btn primary':'btn',mas=[re?re+' para repasar':'',nue?cuenta(nue,'nueva','nuevas'):''].filter(Boolean).join(' y ');
-  $('#main').innerHTML=`<section class="guide"><h2>Hoy</h2><p class="lead">${sig<0?'Terminaste todo lo de hoy. ¡Muy bien!':'Unos 10 minutos. Puedes hacerlo por partes: lo que avances queda guardado.'}</p></section>
+  $('#main').innerHTML=`<section class="guide"><h2>Hoy</h2><p class="lead">${falta<0?'Terminaste todo lo de hoy. ¡Muy bien!'+(r.e?'':' Si tienes unos minutos más, abajo hay un ejercicio extra.'):'Unos 10 minutos. Puedes hacerlo por partes: lo que avances queda guardado.'}</p></section>
     ${vozAviso()}${hoySemana()}
     <ul class="list">
     ${caja(0,'Repaso',d.ok?'Quedan '+d.cola.length:cuenta(d.cola.length,'palabra','palabras'),`<div class="es">${d.cola.length?mas+'.':'No te quedan palabras para hoy.'}</div>
@@ -1319,6 +1344,7 @@ function renderHoy(){
       <div class="row-actions"><button type="button" class="btn" data-say="${esc(s.w.map(x=>x.w).join(', '))}">Escuchar todas</button>${r.s?'':`<button type="button" class="${cl(1)}" data-hoy="son">Ya lo practiqué</button>`}</div>`)}
     ${caja(2,'Cinco frases en Hablar',r.h+' de '+HOY_FRASES,`<div class="es">Di cinco frases en voz alta y mira qué se te entendió.</div><div class="row-actions"><button type="button" class="${cl(2)}" data-hoy="hab">Ir a Hablar</button></div>`)}
     ${caja(3,'2 minutos de podcast',podHoyTxt(r.p),`<div class="es">${esc(ep.t)}</div><div class="row-actions"><button type="button" class="${cl(3)}" data-pod="play" data-ep="${ep.id}">${epSt(ep.id).t>0?'Continuar en '+mmss(epSt(ep.id).t):'Escuchar'}</button></div>`)}
+    ${caja(4,'Ejercicio del día: '+EJ_DIA[ex.m][0],va?va+' de '+HOY_EJ:'Extra',`<div class="es">${EJ_DIA[ex.m][1]}${r.e?'':' Son '+HOY_EJ+' respuestas, unos 3 minutos. Es un extra: no hace falta para el ✓ del día.'}</div><div class="row-actions"><button type="button" class="${cl(4)}" data-hoy="ej">${r.e?'Hacer más':va?'Seguir':'Empezar'}</button>${r.e?'':'<button type="button" class="linkbtn" data-hoy="otro">Cambiar por otro</button>'}</div>`)}
     </ul>`;
   $('#hoyT').onchange=e=>{rep.t=e.target.value;hoyArma();render()};
 }
@@ -1349,6 +1375,12 @@ document.addEventListener('click',ev=>{
     if(k!=='hab')habSalir();
     hoyV.de=k==='hab';hoyV.ses=false;state.tab=k==='hab'?'hab':'hoy';renderTabs();render();podBar();return arriba();
   }
+  if(k==='volver'&&state.tab==='quiz'){
+    if(hrV.fase||recViva)return toast('Espera a que termine la escucha.');
+    vozPara();try{speechSynthesis.cancel()}catch(e){}hoyV.ej=hoyV.ses=false;state.tab='hoy';renderTabs();render();podBar();return arriba();
+  }
+  if(k==='ej'){ejAbre();renderTabs();render();podBar();return arriba()}
+  if(k==='otro'){const e=ejDia(),l=Object.keys(EJ_DIA);e.m=l[(l.indexOf(e.m)+1)%l.length];repSave();return render()}
   hoyDia();const id=rep.dia.cola[0];
   if(k==='ses'){hoyV.ses=true;hoyV.ver=false;arriba()}
   else if(k==='volver'){hoyV.ses=false;arriba()}
@@ -2629,8 +2661,8 @@ document.addEventListener('click',ev=>{
   }
   if(k==='mic')return hrOye();
   if(k==='pal'){const n=+v;hrV.sel.has(n)?hrV.sel.delete(n):hrV.sel.add(n);b.setAttribute('aria-pressed',hrV.sel.has(n));const r=$('[data-hr="rev"]');if(r)r.disabled=!hrV.sel.size;return}
-  if(k==='pick'){if(hrV.picked)return;hrPara();hrV.picked=v;hr.rec[x.id]=v===x.en?1:0;hrSave();return renderQuiz()}
-  if(k==='rev'){if(hrV.res||!hrV.sel.size)return;hrV.res=true;hr.fue[x.id]=x.pal.every((p,n)=>p.f===hrV.sel.has(n))?1:0;hrSave();renderQuiz();return}
+  if(k==='pick'){if(hrV.picked)return;hrPara();hrV.picked=v;hr.rec[x.id]=v===x.en?1:0;hrSave();ejCuenta('real');return renderQuiz()}
+  if(k==='rev'){if(hrV.res||!hrV.sel.size)return;hrV.res=true;hr.fue[x.id]=x.pal.every((p,n)=>p.f===hrV.sel.has(n))?1:0;hrSave();ejCuenta('real');renderQuiz();return}
   if(['ant','sig','sigo'].includes(k)){
     hrPara();const n=hrV.L.length;
     if(k==='sigo'&&hrV.n===n-1)hrLista();else{hrV.n=(hrV.n+(k==='ant'?-1:1)+n)%n;hrNueva()}
@@ -2864,7 +2896,7 @@ function leerCopia(txt){
   // Repaso: las copias antiguas no lo traen.
   const rv={},rg={},ro=esObj(o.repaso)?o.repaso:{},fe=/^\d{4}-\d\d-\d\d$/,tope=diaMas(PLAZOS[PLAZOS.length-1]);
   Object.entries(esObj(ro.v)?ro.v:{}).forEach(([id,x])=>{if(Array.isArray(x)&&PLAZOS[x[0]]&&fe.test(x[1]))rv[id]=[x[0],x[1]>tope?tope:x[1]]});
-  Object.entries(esObj(ro.reg)?ro.reg:{}).forEach(([k,x])=>{if(fe.test(k)&&esObj(x)){rg[k]={};['r','h','p','s','rf'].forEach(c=>rg[k][c]=Math.max(0,+x[c]||0))}});
+  Object.entries(esObj(ro.reg)?ro.reg:{}).forEach(([k,x])=>{if(fe.test(k)&&esObj(x)){rg[k]={};['r','h','p','s','rf','e'].forEach(c=>rg[k][c]=Math.max(0,+x[c]||0))}});
   // Pares mínimos: las copias antiguas no los traen.
   const pa={};Object.entries(esObj(o.pares)?o.pares:{}).forEach(([k,x])=>{if(PARES[k]&&/^[01]+$/.test(x))pa[k]=String(x).slice(-20)});
   // Dictado: las copias antiguas no lo traen.
