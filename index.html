@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pronunciación en inglés</title>
-<meta name="theme-color" content="#F7F8FA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#11161C" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#141327">
+<meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Pronunciación">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -16,61 +16,64 @@
 
 <style>
 :root{
-  --paper:#F7F8FA; --surface:#FFFFFF; --ink:#1D2733; --muted:#5B6675; --line:#DDE2E8;
-  --mark:#FFE27A; --mark-ink:#3A2E00; --accent:#1F5F8B; --accent-soft:#E3EEF6;
-  --ok:#2E7D4F; --bad:#B3261E;
-  --body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --head:"Literata", Georgia, "Times New Roman", serif;
+  color-scheme:dark;
+  --paper:#141327; --surface:#1F1E38; --alto:#34325A; --ink:#F3F1FF; --muted:#B3AED6; --line:#353359;
+  --mark:#FFE27A; --mark-ink:#3A2E00; --accent:#A08FFF; --accent-soft:#2D2A55;
+  --ok:#55DD8F; --bad:#FF8F9A; --oro:#FFD94F;
+  --body:system-ui, -apple-system, "Segoe UI", sans-serif;
+  --head:ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --nav:calc(60px + env(safe-area-inset-bottom,0px));
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --paper:#11161C; --surface:#18202A; --ink:#E4E8EE; --muted:#9AA5B3; --line:#2A333D;
-    --mark:#5C4B0E; --mark-ink:#FFE9A3; --accent:#7FB3D9; --accent-soft:#1D2D3C;
-    --ok:#6FCF97; --bad:#F2A19B;
-  }
-}
-:root[data-theme="dark"]{
-  --paper:#11161C; --surface:#18202A; --ink:#E4E8EE; --muted:#9AA5B3; --line:#2A333D;
-  --mark:#5C4B0E; --mark-ink:#FFE9A3; --accent:#7FB3D9; --accent-soft:#1D2D3C;
-  --ok:#6FCF97; --bad:#F2A19B;
 }
 *,*::before,*::after{box-sizing:inherit}
-html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+html{height:100%;background:var(--paper);scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 
-.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--paper);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--paper)}
+.top::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--paper)}
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
-.title-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding-top:14px}
-h1{white-space:nowrap}
-h1{font-family:var(--head);font-weight:700;font-size:1.55rem;margin:0;letter-spacing:-0.01em}
-h1 .say{background:var(--mark);color:var(--mark-ink);padding:0 .25em;border-radius:2px}
+.title-row{display:flex;align-items:center;gap:4px;min-height:56px}
+h1{font-family:var(--head);font-weight:800;font-size:1.75rem;margin:0;letter-spacing:-0.02em;line-height:1.15}
+.atras{border:0;background:none;color:var(--accent);width:44px;height:44px;margin-left:-12px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.atras svg{width:26px;height:26px}
 .count{color:var(--muted);font-size:.9rem;white-space:nowrap}
-.search{width:100%;margin:12px 0 10px;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
-.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px}
-.tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 auto;border:0;background:none;padding:10px 12px;color:var(--muted);border-bottom:3px solid transparent;font-weight:700}
-.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+.search{display:block;width:100%;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+#buscar{padding-bottom:10px}
+/* barra de abajo */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--surface);border-top:1px solid var(--line);padding:0 max(6px,calc((100vw - 640px)/2)) env(safe-area-inset-bottom,0px);height:var(--nav)}
+.tab{flex:1 1 0;min-width:0;border:0;background:none;padding:7px 0 0;color:var(--muted);font-weight:700;font-size:.75rem;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tab svg{width:27px;height:27px}
+.tab[aria-current]{color:var(--accent)}
+body.tecla .tabs{display:none}
+.lista{list-style:none;margin:0 0 20px;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.lista li+li{border-top:1px solid var(--line)}
+.fila{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 16px;border:0;background:none;text-align:left}
+.fila:active{background:var(--accent-soft)}
+.fila span{flex:1;min-width:0;font-weight:700;line-height:1.3}
+.fila small{display:block;font-weight:400;color:var(--muted);font-size:.88rem}
+.fila em{font-style:normal;color:var(--muted);white-space:nowrap}
+.fila i{color:var(--muted);font-style:normal;font-size:1.3rem}
+.lista-t{font-family:var(--head);font-weight:800;font-size:1rem;margin:4px 0 8px 4px}
+.btn[aria-expanded="true"],.btn.conf{border-color:var(--accent);color:var(--accent)}
 
-main.wrap{padding-top:14px;padding-bottom:40px}
+main.wrap{padding-top:6px;padding-bottom:calc(28px + var(--nav))}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
-.filters select{flex:1 1 40%;min-width:0;max-width:100%;text-overflow:ellipsis;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
-.btn{border:1px solid var(--line);background:var(--surface);padding:9px 14px;border-radius:8px;font-weight:700}
+.filters select{min-height:44px;flex:1 1 40%;min-width:0;max-width:100%;text-overflow:ellipsis;padding:9px 10px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.btn{border:1px solid var(--line);background:var(--surface);padding:10px 16px;border-radius:12px;font-weight:700}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--paper)}
 .btn.small{padding:6px 10px;font-size:.88rem}
 
 .list{list-style:none;margin:0;padding:0}
-.entry{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:10px}
+.entry{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin-bottom:10px}
 .entry-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .word{font-family:var(--head);font-weight:700;font-size:1.25rem;line-height:1.2}
 .cat{color:var(--muted);font-size:.82rem;margin-top:2px}
 .lvl{font-size:.78rem;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
-.lvl.d{border-color:#C9A227;color:#8A6D00}
+.lvl.d{border-color:#8A7428;color:var(--oro)}
 .lvl.m{border-color:var(--bad);color:var(--bad)}
 .phon{display:inline-block;margin-top:8px;font-weight:700;font-size:1.15rem;background:var(--mark);color:var(--mark-ink);padding:1px 8px;border-radius:3px}
 .es{margin-top:6px}
@@ -80,7 +83,7 @@ main.wrap{padding-top:14px;padding-bottom:40px}
 .form{background:var(--paper);border-radius:8px;padding:8px}
 .form small{display:block;color:var(--muted);font-size:.75rem}
 .form b{display:block;font-family:var(--head)}
-.form span{display:block;font-size:.9rem;background:var(--mark);color:var(--mark-ink);width:fit-content;padding:0 5px;border-radius:2px;margin-top:2px}
+.form span:not(.ipa){display:block;font-size:.9rem;background:var(--mark);color:var(--mark-ink);width:fit-content;padding:0 5px;border-radius:2px;margin-top:2px}
 .edtag{margin-top:8px;font-size:.88rem;color:var(--muted)}
 .row-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .linkbtn{border:0;background:none;padding:4px 0;color:var(--accent);font-weight:700;font-size:.9rem}
@@ -96,7 +99,7 @@ main.wrap{padding-top:14px;padding-bottom:40px}
 .tline{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;padding:2px 0}
 .tline em{font-style:normal;font-family:var(--head)}
 .tline .aux{font-weight:700;text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:2px;text-underline-offset:3px}
-.tline span{font-size:.88rem;color:var(--mark-ink);background:var(--mark);padding:0 5px;border-radius:2px}
+.tline span:not(.ipa){font-size:.88rem;color:var(--mark-ink);background:var(--mark);padding:0 5px;border-radius:2px}
 .more{display:block;margin:14px auto 0}
 .empty{text-align:center;color:var(--muted);padding:40px 10px}
 
@@ -106,7 +109,7 @@ main.wrap{padding-top:14px;padding-bottom:40px}
 .guide .use{color:var(--muted);font-size:.92rem;margin:0 0 8px}
 .guide .struct{font-weight:700;margin:6px 0}
 
-.quiz-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 18px;text-align:center;margin-top:6px}
+.quiz-card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:22px 18px;text-align:center;margin-top:6px}
 .quiz-prompt{font-family:var(--head);font-weight:700;font-size:1.9rem;line-height:1.2;margin:6px 0}
 .quiz-sub{color:var(--muted)}
 .options{display:grid;gap:8px;margin-top:16px}
@@ -120,7 +123,7 @@ main.wrap{padding-top:14px;padding-bottom:40px}
 .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
 
 dialog{border:0;border-radius:16px;padding:0;max-width:520px;width:calc(100% - 24px);background:var(--surface);color:var(--ink)}
-dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog::backdrop{background:rgba(5,4,16,.7)}
 .dlg{padding:18px;display:grid;gap:10px}
 .dlg h3{margin:0;font-family:var(--head)}
 .dlg input,.dlg select,.dlg textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
@@ -174,7 +177,6 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .ex .spk,.tline .spk{margin-right:6px}
 .form .ipa{display:block;font-size:.8rem;margin-top:2px}
 .form .spk{margin-top:4px}
-.speed{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:4px 10px;font-size:.82rem;font-weight:700;color:var(--muted)}
 .chart{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .snd{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
 .snd-head{display:flex;align-items:center;gap:10px}
@@ -204,13 +206,13 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .arm-b .arm-w.ido{visibility:hidden}
 .arm-h{min-width:58px;min-height:46px;border:2px dashed var(--accent);border-radius:10px}
 .eng-fr mark{background:var(--accent-soft);color:var(--ink);border-bottom:3px solid var(--accent);border-radius:4px 4px 0 0;padding:0 3px}
-#toast{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;background:var(--ink);color:var(--paper);padding:12px 14px;border-radius:10px;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:560px;margin:0 auto}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--nav));z-index:50;background:var(--ink);color:var(--paper);padding:12px 14px;border-radius:10px;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:560px;margin:0 auto}
 #toast.show{opacity:1}
 #toast.show .undo{pointer-events:auto;border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;padding:4px 8px}
 .diag{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-size:.9rem}
 @media (max-width:420px){.word{font-size:1.15rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-.nojs .search,.nojs .tabs,.nojs .speed{display:none}
+.nojs .top,.nojs .tabs{display:none}
 .st-nav{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px}
 .st-nav a{color:var(--accent);font-weight:700;text-decoration:none;display:inline-block;margin:3px 12px 3px 0}
 .st-h2{font-family:var(--head);font-size:1.4rem;margin:26px 0 4px}
@@ -233,7 +235,8 @@ body.enbucle .pline.on:not(.buc){border-left-color:transparent;background:none}
 .pline small{display:block;color:var(--muted);font-size:.78rem;font-weight:700}
 .pline .tr{display:block;color:var(--muted);font-size:.92rem;line-height:1.4;margin-top:2px}
 .pline.on{border-left-color:var(--accent);background:var(--accent-soft)}
-#podbar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+#podbar{position:fixed;left:0;right:0;bottom:var(--nav);z-index:20;background:var(--surface);border-top:1px solid var(--line);padding:8px 0}
+body.tecla #podbar{bottom:0}
 #podbar[hidden]{display:none}
 .pb-row{display:flex;align-items:center;gap:10px}
 .pb-t{flex:1;min-width:0;border:0;background:none;padding:4px 0;text-align:left;font-weight:700;font-size:.95rem;line-height:1.25}
@@ -284,22 +287,19 @@ body.enbucle #podbar .pb-row:not(.bu-row){display:none}
 .rol-fr{font-size:1.3rem}
 .rol-sig{min-height:3em;margin-top:12px;color:var(--muted);font-size:.95rem}
 .rol-sig p{margin:0 0 6px}
-body.conpod main.wrap{padding-bottom:calc(200px + env(safe-area-inset-bottom,0px))}
-body.conpod #toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+body.conpod main.wrap{padding-bottom:calc(190px + var(--nav))}
+body.conpod #toast{bottom:calc(150px + var(--nav))}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="title-row">
-      <h1>Pronunciación <span class="say">en inglés</span></h1>
-      <span class="count"><span id="count"></span> <button type="button" class="speed" id="speed"></button> <button type="button" class="speed" id="vozb">Voz</button> <button type="button" class="speed" id="copia">Mi avance</button></span>
-    </div>
-    <input class="search" id="search" type="search" placeholder="Buscar en inglés, fonética o español" aria-label="Buscar">
-    <nav class="tabs" role="tablist" id="tabs"></nav>
+    <div class="title-row"><button type="button" class="atras" id="atras" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="titulo">Hoy</h1></div>
+    <div id="buscar" hidden><input class="search" id="search" type="search" placeholder="Buscar en inglés, fonética o español" aria-label="Buscar"></div>
   </div>
 </header>
 <main class="wrap" id="main"></main>
+<nav class="tabs" id="tabs" aria-label="Secciones"></nav>
 
 <audio id="podaudio" preload="none"></audio>
 <audio id="ejaudio" preload="none"></audio>
@@ -489,9 +489,7 @@ const spokenOf=i=>i.s||String(i.en).replace(/\s*\(.*?\)/g,'').split(' / ').join(
 function renderSpeed(){
   const b=document.getElementById('speed');
   if(!b)return;
-  b.textContent='Audio: '+VELS[TTS.vel].n;
-  b.setAttribute('aria-label','Velocidad del audio: '+VELS[TTS.vel].n+'. Toca para cambiarla.');
-  b.setAttribute('title','Toca para cambiar la velocidad de la voz');
+  b.textContent=VELS[TTS.vel].n;
 }
 
 /* ---------- utilidades ---------- */
@@ -568,18 +566,35 @@ function sIpa(v){
 const ED={t:'La terminación -ed suena /t/ (ej: worked → "uorkt")',d:'La terminación -ed suena /d/ (ej: played → "pléid")',id:'La terminación -ed suena /id/: agrega una sílaba (ej: wanted → "uántid")',irr:'Verbo irregular: el pasado no termina en -ed, hay que memorizarlo'};
 
 /* ---------- estado de la vista ---------- */
-const TABS=[['hoy','Hoy'],['all','Todas'],['pod','Podcast'],['hab','Hablar'],['work','Trabajo'],['daily','Día a día'],['legal','Legal'],['jur','Inglés jurídico'],['verbs','Verbos'],['trap','Trampas'],['sounds','Sonidos'],['tenses','Tiempos verbales'],['quiz','Práctica']];
+// Barra de abajo (pedida por el usuario el 31-12-2026). Cada botón abre una sección; "state.tab" guarda la pantalla exacta.
+const NAV_I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const NAV=[['hoy','Hoy','<path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z"/>'],['quiz','Práctica','<path d="M5 8v8M8 6v12M16 6v12M19 8v8M8 12h8M2.500 10.500v3M21.500 10.500v3"/>'],['pal','Palabras','<path d="M5 4.500h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3zM5 16.500a3 3 0 0 1 3-3h11"/>'],['pod','Podcast','<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.500" height="6" rx="1.500"/><rect x="16.500" y="14" width="4.500" height="6" rx="1.500"/>'],['mas','Más','<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4.500"/>']];
+const PAL_TABS=[['all','Todas las palabras'],['work','Trabajo'],['daily','Día a día'],['legal','Legal'],['jur','Inglés jurídico'],['verbs','Verbos'],['trap','Trampas']];
+const esPal=t=>PAL_TABS.some(x=>x[0]===t), navDe=t=>esPal(t)?'pal':t==='hab'?'quiz':t==='sounds'||t==='tenses'?'mas':t;
+let palTab='all'; // última lista abierta en Palabras
+// Pantallas dentro de una sección: [título, a dónde vuelve].
+const SUB={hab:['Hablar','quiz'],sounds:['Sonidos','mas'],tenses:['Tiempos verbales','mas']};
 let state={tab:'hoy',cat:'',dif:'',q:'',limit:60,open:new Set(),jview:'v',cl:'',st:''};
 
 function renderTabs(){
-  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" aria-selected="${state.tab===k}" data-tab="${k}">${l}</button>`).join('');
+  const n=navDe(state.tab),x=SUB[state.tab],h=(x||NAV.find(y=>y[0]===n))[x?0:1];
+  if(n==='pal')palTab=state.tab;
+  $('#tabs').innerHTML=NAV.map(([k,l,i])=>`<button type="button" class="tab" ${k===n?'aria-current="page"':''} data-tab="${k}">${NAV_I(i)}${l}</button>`).join('');
+  $('#titulo').textContent=h;$('#buscar').hidden=n!=='pal';
+  // Si llegó desde Hoy, la pantalla ya trae su propio "Volver a Hoy".
+  const at=$('#atras');at.hidden=!x||(state.tab==='hab'&&hoyV.de);if(x)at.setAttribute('aria-label','Volver a '+NAV.find(y=>y[0]===x[1])[1]);
 }
-$('#tabs').addEventListener('click',e=>{
-  const b=e.target.closest('[data-tab]');if(!b)return;
-  const antes=state.tab;
-  state.tab=b.dataset.tab;hoyV.ses=hoyV.de=hoyV.ej=false;if(antes==='hab'&&state.tab!=='hab')habSalir();state.cat='';state.limit=60;renderTabs();render();podBar();window.scrollTo(0,0);
-});
-$('#search').addEventListener('input',e=>{state.q=e.target.value.trim().toLowerCase();state.limit=60;if(['hoy','tenses','quiz','sounds','pod','hab'].includes(state.tab)){if(state.tab==='hab')habSalir();state.tab='all';renderTabs()}render();podBar()});
+function irA(t){
+  const antes=state.tab;if(t==='pal')t=palTab;
+  state.tab=t;hoyV.ses=hoyV.de=hoyV.ej=false;if(antes==='hab'&&t!=='hab')habSalir();state.cat='';state.limit=60;renderTabs();render();podBar();window.scrollTo(0,0);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)irA(b.dataset.tab)});
+$('#atras').onclick=()=>irA(SUB[state.tab][1]);
+$('#search').addEventListener('input',e=>{state.q=e.target.value.trim().toLowerCase();state.limit=60;if(!esPal(state.tab)){state.tab='all';renderTabs()}render();podBar()});
+// Con el teclado abierto se esconde la barra, para que no tape lo que se escribe.
+const conTeclado=e=>!!e&&e.matches&&e.matches('textarea,input:not([type=range]):not([type=file])');
+document.addEventListener('focusin',e=>document.body.classList.toggle('tecla',conTeclado(e.target)));
+document.addEventListener('focusout',()=>setTimeout(()=>document.body.classList.toggle('tecla',conTeclado(document.activeElement)),120));
 
 function filtered(){
   let items=allItems();
@@ -634,6 +649,13 @@ function entryHTML(i){
   </li>`;
 }
 
+// Arriba de cada lista: el tipo de palabra y, detrás de un botón, los demás filtros (con aviso si hay alguno puesto).
+function palTop(filtros,puestos){
+  return `<div class="filters"><select id="tipo" aria-label="Tipo de palabra">${PAL_TABS.map(([k,l])=>`<option value="${k}" ${state.tab===k?'selected':''}>${l}</option>`).join('')}</select>
+    <button type="button" class="btn ${puestos?'conf':''}" id="filB" aria-expanded="${!!state.fil}">Filtros${puestos?' ('+puestos+')':''}</button></div>
+    ${state.tab==='jur'?jurSeg():''}<div class="filters" ${state.fil?'':'hidden'}>${filtros}${puestos?'<button type="button" class="btn" id="filQ">Quitar filtros</button>':''}</div>`;
+}
+const cuantos=(...v)=>v.filter(Boolean).length;
 function jurSeg(){
   const all=allItems().filter(i=>i.t==='jur');
   const n={v:all.filter(i=>(i.k||'v')==='v').length,p:all.filter(i=>i.k==='p').length,c:DATA.concepts.length,s:DATA.cases.length};
@@ -646,8 +668,7 @@ function renderConcepts(){
   cs=cs.filter(c=>inClass(c,state.cl)&&inStatus(c,state.st));
   if(q)cs=cs.filter(c=>[c.en,c.es,c.cat,...c.body,c.chile||''].some(x=>x.toLowerCase().includes(q)));
   const cats=[...new Set(DATA.concepts.map(c=>c.cat))];
-  $('#main').innerHTML=`${jurSeg()}
-    <div class="filters"><select id="cat" aria-label="Tema"><option value="">Todos los temas</option>${cats.map(c=>`<option ${c===state.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>${classSelect('cl',state.cl)}${statusSelect('st',state.st)}</div>
+  $('#main').innerHTML=`${palTop(`<select id="cat" aria-label="Tema"><option value="">Todos los temas</option>${cats.map(c=>`<option ${c===state.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>${classSelect('cl',state.cl)}${statusSelect('st',state.st)}`,cuantos(state.cat,state.cl,state.st))}
     <p class="cat" style="margin:0 0 12px">${cs.length} ${cs.length===1?'concepto':'conceptos'}. Explicaciones basadas en el curso de inglés jurídico, con notas comparativas con el derecho chileno.</p>
     ${cs.length?`<ul class="list">${cs.map(c=>`<li class="entry concept">
       <div class="word">${esc(c.en)}</div>${pron(c.f,c.i,c.en)}
@@ -660,6 +681,9 @@ function renderConcepts(){
   bindJur();
 }
 function bindJur(){
+  $('#tipo').onchange=e=>irA(e.target.value);
+  $('#filB').onclick=()=>{state.fil=!state.fil;render()};
+  const q=$('#filQ');if(q)q.onclick=()=>{state.cat=state.dif=state.cl=state.st='';state.limit=60;render()};
   const a=$('#cl');if(a)a.onchange=e=>{state.cl=e.target.value;state.cat='';state.limit=60;render()};
   const b=$('#st');if(b)b.onchange=e=>{state.st=e.target.value;state.limit=60;render()};
 }
@@ -667,8 +691,7 @@ function renderCases(){
   const q=state.q;
   let cs=DATA.cases.filter(c=>inClass(c,state.cl)&&inStatus(c,state.st));
   if(q)cs=cs.filter(c=>[c.t,c.en,c.es,c.a].some(x=>x.toLowerCase().includes(q)));
-  $('#main').innerHTML=`${jurSeg()}
-    <div class="filters">${classSelect('cl',state.cl)}${statusSelect('st',state.st)}</div>
+  $('#main').innerHTML=`${palTop(classSelect('cl',state.cl)+statusSelect('st',state.st),cuantos(state.cl,state.st))}
     <p class="cat" style="margin:0 0 12px">${cs.length} ${cs.length===1?'caso':'casos'}. Lee o escucha el caso en inglés, piensa tu respuesta y luego compárala.</p>
     ${cs.length?`<ul class="list">${cs.map(c=>{const o=state.open.has(c.id);return `<li class="entry case">
       <div class="word">${esc(c.t)}</div><div class="cat">Clase ${c.cl[0]}: ${CLASES[c.cl[0]]}</div>
@@ -685,8 +708,8 @@ function render(){
   if(!tradEn())tradSale();
   if(!sitEn())sitSale();
   const all=allItems();
-  $('#count').textContent=all.length+' palabras';
   if(state.tab==='hoy')return renderHoy();
+  if(state.tab==='mas')return renderMas();
   if(state.tab==='tenses')return renderGuide();
   if(state.tab==='sounds')return renderSounds();
   if(state.tab==='quiz')return renderQuiz();
@@ -701,12 +724,9 @@ function render(){
   const nl=pool.filter(i=>learned.has(i.id)).length;
   const items=filtered();
   const shown=items.slice(0,state.limit);
-  $('#main').innerHTML=`${state.tab==='jur'?jurSeg():''}
-    <div class="filters">
-      <select id="cat" aria-label="Categoría"><option value="">Todas las categorías</option>${cats.map(c=>`<option ${c===state.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
+  $('#main').innerHTML=`${palTop(`<select id="cat" aria-label="Categoría"><option value="">Todas las categorías</option>${cats.map(c=>`<option ${c===state.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
       ${difSelect('dif',state.dif)}
-      ${state.tab==='jur'?classSelect('cl',state.cl):''}${statusSelect('st',state.st)}
-    </div>
+      ${state.tab==='jur'?classSelect('cl',state.cl):''}${statusSelect('st',state.st)}`,cuantos(state.cat,state.dif,state.tab==='jur'&&state.cl,state.st))}
     <div class="filters"><span class="count" style="flex:1">${items.length} ${state.tab==='jur'&&state.jview==='p'?(items.length===1?'frase':'frases'):(items.length===1?'palabra':'palabras')}${nl?` · ${nl} de ${pool.length} aprendidas`:''}</span></div>
     ${items.length?`<ul class="list">${shown.map(entryHTML).join('')}</ul>`:`<div class="empty">No hay palabras que coincidan. Prueba otra búsqueda o cambia los filtros.</div>`}
     ${items.length>state.limit?`<button class="btn more" id="more">Mostrar más (${items.length-state.limit} restantes)</button>`:''}`;
@@ -732,6 +752,23 @@ $('#main').addEventListener('click',e=>{
     guardar();
     toastDeshacer('Palabra quitada de tu lista. ',()=>{if(propia)custom=antes;else hidden.delete(id);guardar()});
   }
+});
+
+/* ---------- más: consulta, audio y avance ---------- */
+const COPIA=true; // el enlace de Claude no puede guardar ni recuperar copias
+function renderMas(){
+  const f=(at,t,s,e)=>`<li><button type="button" class="fila" ${at}><span>${t}${s?`<small>${s}</small>`:''}</span>${e?`<em>${e}</em>`:''}${at.includes('vel')?'':'<i aria-hidden="true">›</i>'}</button></li>`;
+  const v=['p','f','n'].filter(k=>DES[k].B).length;
+  $('#main').innerHTML=`<h2 class="lista-t">Consultar</h2><ul class="lista">${f('data-tab="sounds"','Sonidos','Cada símbolo y cómo se pronuncia')}${f('data-tab="tenses"','Tiempos verbales','Auxiliares y terminación -ed')}</ul>
+    <h2 class="lista-t">Audio</h2><ul class="lista">${f('data-mas="vel"','Velocidad de la voz','Toca para cambiarla','<b id="speed"></b>')}${f('data-mas="voz"','Voz grabada','Descargas de palabras, frases y números',!vozOp.si&&v?'Del teléfono':v===3?'Lista':v+' de 3')}</ul>
+    ${COPIA?`<h2 class="lista-t">Tu avance</h2><ul class="lista">${f('data-mas="copia"','Mi avance','Guardar o recuperar una copia',learned.size?learned.size+(learned.size===1?' aprendida':' aprendidas'):'')}</ul>`:''}`;
+  renderSpeed();
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-mas]');if(!b)return;const k=b.dataset.mas;
+  if(k==='vel'){TTS.vel=(TTS.vel+1)%VELS.length;save('pron_v2_vel',TTS.vel);renderSpeed();speak('This is the speed.')}
+  else if(k==='voz')vozVentana();
+  else copiaVentana();
 });
 
 /* ---------- guía de tiempos verbales ---------- */
@@ -1512,7 +1549,7 @@ function renderQuiz(){
   if(!sitEn())sitSale();
   if(!quiz.cur&&!hrEn()&&!sitEn())nextQ();
   const c=quiz.cur;
-  const modes=[['cards','Tarjetas'],['sit','Situaciones'],['phon','Elige la pronunciación'],['eng','Palabras engañosas'],['phr','Verbos con partícula'],['err','Errores típicos'],...(ROL_MIC?[['trad','Traducir hablando']]:[]),['arm','Armar la frase'],['hue','Completar la palabra'],['pares','Pares mínimos'],['acento','Acento'],['real','Habla real'],['num','Números y montos'],['verbs','Pasado de verbos'],['concept','Conceptos jurídicos']];
+  const modes=[['hab','Hablar'],['cards','Tarjetas'],['sit','Situaciones'],['phon','Elige la pronunciación'],['eng','Palabras engañosas'],['phr','Verbos con partícula'],['err','Errores típicos'],...(ROL_MIC?[['trad','Traducir hablando']]:[]),['arm','Armar la frase'],['hue','Completar la palabra'],['pares','Pares mínimos'],['acento','Acento'],['real','Habla real'],['num','Números y montos'],['verbs','Pasado de verbos'],['concept','Conceptos jurídicos']];
   const srcs=[['all','Todas'],['work','Trabajo'],['daily','Día a día'],['legal','Legal'],['jur','Inglés jurídico'],['verbs','Verbos'],['trap','Trampas']];
   let body='';
   if(hrEn()||sitEn()){
@@ -1572,6 +1609,7 @@ function renderQuiz(){
   document.querySelectorAll('#main [data-q]').forEach(b=>b.addEventListener('click',ev=>{ev.stopPropagation();quizAction('q',b.dataset.q)}));
 }
 function quizAction(kind,val){
+  if(kind==='mode'&&val==='hab'){if(recViva||hrV.fase||sv.fase||tr.fase)return toast('Espera a que termine la escucha.');return irA('hab')}
   if(kind==='mode'){if(val===quiz.mode&&val==='real')return;if(val==='sit'){if(sv.fase||(recViva&&quiz.mode==='sit'))return;sv.g='';sitNueva()}if(val==='real')hrV.L=null;quiz.mode=val;quiz.cur=null;quiz.reviewOnly=false}
   else if(kind==='pick'){if(quiz.answered||!quiz.cur)return;const correct=quiz.mode==='concept'?quiz.cur.en:quiz.ans;quiz.picked=val;quiz.answered=true;
     if(quiz.mode==='phr'){phrAnota(val===correct);renderQuiz();if(quiz.paso===2)speak(PHR.get(quiz.cur.id).en);return} // la frase completa suena sola, dentro del mismo toque
@@ -2057,7 +2095,7 @@ function renderHoy(){
   const ep=(pod.cur&&(epSt(pod.cur).t>0||!epSt(pod.cur).done)&&epOf(pod.cur))||EPISODES.find(e=>!epSt(e.id).done)||EPISODES[0];
   const caja=(k,t,est,cuerpo)=>`<li class="entry"><div class="entry-head"><div class="word">${t}</div><span class="lvl ${listo[k]?'ok':''}"${k===4?' id="hoyPod"':''}>${listo[k]?'✓ Listo':est}</span></div>${cuerpo}</li>`;
   const cl=k=>k===sig?'btn primary':'btn',mas=[re?re+' para repasar':'',nue?cuenta(nue,'nueva','nuevas'):''].filter(Boolean).join(' y ');
-  $('#main').innerHTML=`<section class="guide"><h2>Hoy</h2><p class="lead">${falta<0?'Terminaste todo lo de hoy. ¡Muy bien!'+(r.e?'':' Si tienes unos minutos más, abajo hay un ejercicio extra.'):'Unos 8 minutos. Puedes hacerlo por partes: lo que avances queda guardado.'}</p></section>
+  $('#main').innerHTML=`<section class="guide"><p class="lead">${falta<0?'Terminaste todo lo de hoy. ¡Muy bien!'+(r.e?'':' Si tienes unos minutos más, abajo hay un ejercicio extra.'):'Unos 8 minutos. Puedes hacerlo por partes: lo que avances queda guardado.'}</p></section>
     ${vozAviso()}${hoySemana()}
     <ul class="list">
     ${caja(0,'Repaso',d.ok?'Quedan '+d.cola.length:cuenta(d.cola.length,'palabra','palabras'),`<div class="es">${d.cola.length?mas+'.':'No te quedan palabras para hoy.'}</div>
@@ -2281,7 +2319,7 @@ function renderPod(){
   podLine=-1;
   const e=epOf(podView.ep);
   if(!e){
-    $('#main').innerHTML=`<section class="guide"><h2>Podcast</h2><p class="lead">Conversaciones en inglés claro para repetir mientras suenan. Si vas a manejar, elige el episodio y descárgalo antes de partir.</p></section>
+    $('#main').innerHTML=`<section class="guide"><p class="lead">Conversaciones en inglés claro para repetir mientras suenan. Si vas a manejar, elige el episodio y descárgalo antes de partir.</p></section>
     ${EPISODES.length>1?`<div class="seg"><button type="button" data-pod="auto" aria-pressed="${pod.auto}">Reproducir episodios seguidos</button></div>`:''}
     <ul class="list">${EPISODES.map(x=>{const s=epSt(x.id);return `<li class="entry ep"><div class="entry-head"><div><div class="word">${esc(x.t)}</div><div class="cat">${esc(epTag(x))} · ${mmss(x.dur)} min · ${x.words.length} palabras de la app</div></div></div>
       <div class="es">${esc(x.es)}</div><div style="margin-top:6px">${podTags(x)}</div>${s.t>0?`<div class="ep-prog"><i style="width:${(s.t/x.dur*100).toFixed(1)}%"></i></div>`:''}${podActions(x)}</li>`}).join('')}</ul>`;
@@ -2521,7 +2559,7 @@ function renderHab(){
   const cuentan=R?R.filter(x=>!x.nombre):[],bien=cuentan.filter(x=>x.ok).length,malas=[];
   if(R){const v=new Set();R.forEach(x=>{const k=x.c?x.c.w:x.w.toLowerCase();if(!x.ok&&!x.nombre&&!v.has(k)){v.add(k);malas.push(x)}})}
   const dis=ocup?'disabled':'';
-  $('#main').innerHTML=`${hoyV.de?`<button type="button" class="linkbtn" data-hoy="volver">‹ Volver a Hoy · ${Math.min(regHoy().h,HOY_FRASES)} de ${HOY_FRASES} frases</button>`:''}<section class="guide"><h2>Hablar</h2><p class="lead">Lee la frase en voz alta, o escúchala primero y repítela. La app escribe lo que entendió y marca las palabras que no reconoció. Indica si se te entiende, no la calidad de cada sonido.</p></section>
+  $('#main').innerHTML=`${hoyV.de?`<button type="button" class="linkbtn" data-hoy="volver">‹ Volver a Hoy · ${Math.min(regHoy().h,HOY_FRASES)} de ${HOY_FRASES} frases</button>`:''}<section class="guide"><p class="lead">Lee la frase en voz alta, o escúchala primero y repítela. La app escribe lo que entendió y marca las palabras que no reconoció. Indica si se te entiende, no la calidad de cada sonido.</p></section>
     <div class="seg" role="group" aria-label="Qué practicar">${srcs.map(([k,l])=>`<button type="button" data-hab="src" data-v="${k}" aria-pressed="${hab.src===k}" ${dis}>${l}</button>`).join('')}</div>
     <div class="filters">${hab.src==='pod'?`<select id="habEp" aria-label="Episodio" ${dis}>${EPISODES.map(e=>`<option value="${e.id}" ${e.id===hab.ep?'selected':''}>${esc((e.cl?'Clase '+e.cl:'Reuniones')+': '+e.t)}</option>`).join('')}</select>`
       :`<select id="habT" aria-label="Tipo de palabra" ${dis}><option value="">Todas</option>${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${hab.t===k?'selected':''}>${l}</option>`).join('')}</select>${difSelect('habD',hab.d)}`}</div>
@@ -3769,7 +3807,7 @@ async function vozAbre(d){
     // Había una versión anterior: ya no calza con esta lista, así que se borra y se avisa en Hoy.
     for(const r of await c.keys())if(!ok.has(r.url)){await c.delete(r);if(vozOp.si&&!vozOp[d.otra]){vozOp[d.otra]=true;vozOp[d.av]=false;save(K_VOZ,vozOp);if(state.tab==='hoy')render()}}
     for(const x of d.P){const r=await c.match(vozUrl(x)),b=r&&await r.blob();if(!b||b.size!==x[1])return;B.push(b)}
-    d.B=B;corBaja(d);vozPinta();if(state.tab==='hoy')render();
+    d.B=B;corBaja(d);vozPinta();if(['hoy','mas'].includes(state.tab))render();
   }catch(x){}
 }
 const vozOcup=()=>Object.values(DES).some(d=>d.baja!==null);
@@ -3792,7 +3830,7 @@ async function vozDescarga(d){
     try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(x){}
     toast(d.t+(guardada?': voz lista. Ya suenan con ella, también sin internet.':': voz lista por esta vez. No se pudo guardar: habrá que cargarla de nuevo al volver.'));
   }catch(x){toast('No se pudo completar la descarga. Revisa tu internet y tócala de nuevo: sigue desde donde quedó.')}
-  d.baja=null;vozPinta();if(state.tab==='hoy')render();
+  d.baja=null;vozPinta();if(['hoy','mas'].includes(state.tab))render();
 }
 const vozBtn=k=>{const d=DES[k];return `<button type="button" class="btn primary" data-voz="baja" data-q="${k}" ${vozOcup()?'disabled':''}>${d.baja!==null?'Descargando '+d.baja+' %':'Descargar ('+desMB(d)+' MB)'}</button>`};
 const vozLuego=k=>DES[k].baja===null?`<button type="button" class="linkbtn" data-voz="luego" data-q="${k}">Ahora no</button>`:'';
@@ -3815,14 +3853,14 @@ function vozAviso(){
   return `<div class="note voz-av">${t}<div class="row-actions" id="vozAviso" data-q="${k}">${vozBtn(k)}${vozLuego(k)}</div></div>`;
 }
 const vdlg=$('#vdlg');
-$('#vozb').onclick=()=>{vozPinta();vdlg.showModal?vdlg.showModal():vdlg.setAttribute('open','')};
-$('#vCerrar').onclick=()=>{vdlg.close?vdlg.close():vdlg.removeAttribute('open')};
+const vozVentana=()=>{vozPinta();vdlg.showModal?vdlg.showModal():vdlg.setAttribute('open','')};
+$('#vCerrar').onclick=()=>{vdlg.close?vdlg.close():vdlg.removeAttribute('open');if(state.tab==='mas')renderMas()};
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-voz]');if(!b)return;const k=b.dataset.voz;
   const d=DES[b.dataset.q];
   if(k==='baja')return vozDescarga(d);
   if(k==='usa'){vozOp.si=b.dataset.v==='1';save(K_VOZ,vozOp);extBaja();vozPinta();return speak(DES.p.B?'contract':'This is the speed.')}
-  if(k==='luego'){vozOp[d.av]=true;save(K_VOZ,vozOp);toast('Puedes descargarla cuando quieras con el botón Voz, arriba.');return render()}
+  if(k==='luego'){vozOp[d.av]=true;save(K_VOZ,vozOp);toast('Puedes descargarla cuando quieras en Más, Voz grabada.');return render()}
   if(k==='quita'){vozSuelta();d.B=null;DES['c'+b.dataset.q].B=null;caches.delete(d.c).catch(()=>{});caches.open(COR_C).then(c=>c.delete(vozUrl(COR[b.dataset.q]))).catch(()=>{});vozOp[d.av]=true;save(K_VOZ,vozOp);vozPinta();if(state.tab==='hoy')render()}
 });
 
@@ -4183,7 +4221,7 @@ function sitSuena(k,todas,lento){
   }finally{TTS.vel=vel}
   if(todas)ejPantalla(true);
   sitPinta();
-  if(todas){const e=document.querySelector(`#main [data-frase="${k}"]`);if(e){const r=e.getBoundingClientRect();if(r.top<$('.top').offsetHeight||r.bottom>innerHeight-90)window.scrollTo({top:Math.max(0,r.top+scrollY-$('.top').offsetHeight-12),behavior:'smooth'})}}
+  if(todas){const e=document.querySelector(`#main [data-frase="${k}"]`);if(e){const r=e.getBoundingClientRect();if(r.top<$('.top').offsetHeight||r.bottom>innerHeight-150)window.scrollTo({top:Math.max(0,r.top+scrollY-$('.top').offsetHeight-12),behavior:'smooth'})}}
 }
 vau.addEventListener('ended',()=>{if(sv.fin&&sv.voz===voz.k){const f=sv.fin;sv.fin=null;f(true)}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&sv.todas)sitPara()});
@@ -4401,7 +4439,7 @@ function aplicarCopia(c){
   renderSpeed();render();podBar();
 }
 const cResumen=()=>{$('#cRes').textContent='En este teléfono: '+resumen(armarCopia())+'.'};
-$('#copia').onclick=()=>{copiaLeida=null;cMsg('');cResumen();cdlg.showModal?cdlg.showModal():cdlg.setAttribute('open','')};
+const copiaVentana=()=>{copiaLeida=null;cMsg('');cResumen();cdlg.showModal?cdlg.showModal():cdlg.setAttribute('open','')};
 $('#cCerrar').onclick=()=>{cdlg.close?cdlg.close():cdlg.removeAttribute('open')};
 $('#cGuardar').onclick=async()=>{
   const h=new Date(),dia=[h.getFullYear(),String(h.getMonth()+1).padStart(2,'0'),String(h.getDate()).padStart(2,'0')].join('-');
@@ -4422,7 +4460,6 @@ $('#cFile').onchange=async ev=>{
 $('#cAplicar').onclick=()=>{if(!copiaLeida)return;aplicarCopia(copiaLeida);copiaLeida=null;cResumen();cMsg('Listo, tu avance quedó en este teléfono.')};
 
 renderTabs();render();renderSpeed();podBar();podCheck();setTimeout(hrBaja,4000);Object.values(DES).forEach(vozAbre);extBaja();
-document.getElementById('speed').addEventListener('click',()=>{TTS.vel=(TTS.vel+1)%VELS.length;save('pron_v2_vel',TTS.vel);renderSpeed();speak('This is the speed.')});
 </script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
