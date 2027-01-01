@@ -350,13 +350,13 @@ body.conpod #toast{bottom:calc(150px + var(--nav))}
 .ep-v span.d{display:block;font-size:.93rem;line-height:1.35;margin-top:5px}
 .ep-v .lvl{display:inline-block;margin-top:7px}
 .ep-d{flex:0 0 44px;height:44px;border:0;background:none;color:var(--accent);padding:0;font-size:.8rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
-.ep-d svg{width:24px;height:24px}.ep-d.ya{color:var(--ok)}
+.ep-d svg{width:24px;height:24px}
 .ep-f .pb-play{width:50px;height:50px}
 .ep-f>.ep-prog{position:absolute;left:0;right:0;bottom:0;margin:0;border-radius:0}
 details.senal{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:0 16px;margin-bottom:12px}
 details.senal summary{cursor:pointer;padding:15px 0;font-family:var(--head);font-weight:800}
 details.senal[open]{padding-bottom:6px}
-@media (max-width:380px){.hh .msc svg{width:84px}.hh .msc .chica{width:70px}.hh-t b{font-size:1.25rem}}
+@media (max-width:380px){.hh .semana{gap:2px;justify-content:space-between}.hh .semana b{width:30px;height:30px}.hh .msc svg{width:84px}.hh .msc .chica{width:70px}.hh-t b{font-size:1.25rem}}
 body.ejer .top,body.ejer .tabs,body.ejer #podbar{display:none}
 body.ejer main.wrap{padding-top:0;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
 body.ejer.conhoja main.wrap{padding-bottom:calc(262px + env(safe-area-inset-bottom,0px))}
@@ -2393,7 +2393,7 @@ function hoyArma(){
   repSave();
 }
 function hoyDia(){
-  if(!rep.dia||rep.dia.f!==diaMas(0)||!Array.isArray(rep.dia.cola)){rep.dia=null;hoyArma()}
+  if(!rep.dia||rep.dia.f!==diaMas(0)||!Array.isArray(rep.dia.cola)){rep.dia=null;hoyV.paso=null;hoyArma()}
   const m=porId();
   rep.dia.cola=rep.dia.cola.filter(id=>m.has(id)&&(rep.v[id]||!learned.has(id)));
   if(!rep.dia.cola.length)regHoy().rf=1;
@@ -2499,7 +2499,7 @@ const SOMBRA={'#FF8FA3':'#C65F73','#6FB4FF':'#3F7FC4','#FFC457':'#BF8A2B','#35D0
 const TILDE='<path d="M5 12.500l5 5L19.500 7" stroke-width="3.400"/>';
 function hoyCabeza(falta,min,extra){
   const h=new Date().getHours(),n=falta.length;
-  return `<section class="hh" ${n?'':'style="--hc:#3FBF7F"'}><div class="hh-a"><div class="hh-t"><small>${h>=5&&h<12?'Buenos días':h>=12&&h<20?'Buenas tardes':'Buenas noches'}</small><b>${n===3?'Vamos por lo de hoy':n===2?'Ya partiste, sigue así':n?'Te queda un paso':'¡Listo por hoy!'}</b><span>${n?(n===1?'':'Quedan '+n+' pasos, ')+(n===1?'Unos ':'unos ')+min+(min===1?' minuto.':' minutos.'):extra?'Hiciste hasta el extra.':'Si quieres más, sigue con el extra.'}</span></div>${personas('2','saluda')}</div>${hoySemana()}</section>`;
+  return `<section class="hh" ${n?'':'style="--hc:#3FBF7F"'}><div class="hh-a"><div class="hh-t"><small>${h>=5&&h<12?'Buenos días':h>=12&&h<20?'Buenas tardes':'Buenas noches'}</small><b>${n===3?'Vamos por lo de hoy':n===2?'Ya partiste, sigue así':n?'Te queda un paso':'¡Listo por hoy!'}</b><span>${n?(n===1?'':'Quedan '+n+' pasos, ')+(n===1?'Unos ':'unos ')+min+(min===1?' minuto.':' minutos.'):extra?'Hiciste hasta el extra.':'Si quieres más, sigue con el extra.'}</span></div>${personas('2',n?'saluda':'celebra')}</div>${hoySemana()}</section>`;
 }
 function renderHoy(){
   const m=hoyDia(),d=rep.dia,r=regHoy();
@@ -2534,7 +2534,7 @@ function renderSesion(m){
   const d=rep.dia,id=d.cola[0],c=m.get(id);
   if(!c){
     const man=Object.values(rep.v).filter(x=>x[1]===diaMas(1)).length;
-    $('#main').innerHTML=`${prCab()}<section class="hh" style="--hc:#3FBF7F;margin-top:10px"><div class="hh-a" style="border:0;margin:0"><div class="hh-t"><b>¡Repaso terminado!</b><span>Hoy practicaste ${cuenta(d.ok,'palabra','palabras')}. Mañana ${man===1?'toca 1':'tocan '+man}.</span></div>${personas('2','celebra')}</div></section>
+    $('#main').innerHTML=`${prCab()}<section class="hh" style="--hc:#3FBF7F;margin-top:10px"><div class="hh-a" style="border:0;margin:0"><div class="hh-t"><b>¡Repaso terminado!</b><span>Hoy practicaste ${cuenta(d.ok,'palabra','palabras')}. ${man?'Mañana '+(man===1?'toca 1':'tocan '+man)+'.':''}</span></div>${personas('2','celebra')}</div></section>
       <div class="options"><button type="button" class="btn primary hab-go" data-hoy="volver">Volver a Hoy</button><button type="button" class="btn" data-hoy="mas">Agregar más palabras</button></div>`;
     return prTras();
   }
@@ -2560,7 +2560,7 @@ document.addEventListener('click',ev=>{
   }
   if(k==='volver'&&state.tab==='quiz'){
     if(hrV.fase||recViva)return toast('Espera a que termine la escucha.');
-    vozPara();try{speechSynthesis.cancel()}catch(e){}hoyV.ej=hoyV.ses=false;state.tab='hoy';renderTabs();render();podBar();return arriba();
+    vozPara();try{speechSynthesis.cancel()}catch(e){}hoyV.ej=hoyV.ses=false;hoyV.paso=null;state.tab='hoy';renderTabs();render();podBar();return arriba();
   }
   if(k==='paso'){const n=+b.dataset.k,ab=b.getAttribute('aria-expanded')==='true';hoyV.paso=ab?-1:n;render();const c=$('.paso-c');if(c){const t=c.getBoundingClientRect().bottom-(innerHeight-$('#tabs').offsetHeight-($('#podbar').hidden?0:$('#podbar').offsetHeight)-16);if(t>0)window.scrollTo(0,scrollY+t)}const f=document.querySelector(`[data-hoy=paso][data-k="${n}"]`);if(f)f.focus({preventScroll:true});return}
   if(k==='ej'){ejAbre();renderTabs();render();podBar();return arriba()}
@@ -2735,12 +2735,12 @@ function podActions(e){
     ${podCaches?(dl?`<button type="button" class="linkbtn del" data-pod="undl" data-ep="${e.id}">Quitar descarga</button>`:`<button type="button" class="btn small" data-pod="dl" data-dl="${e.id}" data-ep="${e.id}">${podDown[e.id]!==undefined?`Descargando ${podDown[e.id]} %`:`Descargar (${(e.size/1048576).toFixed(1).replace('.',',')} MB)`}</button>`):''}
     ${s.t>0?`<button type="button" class="linkbtn" data-pod="restart" data-ep="${e.id}">Empezar de nuevo</button>`:''}</div>`;
 }
-const podTags=e=>`${epSt(e.id).done?'<span class="lvl ok">✓ Escuchado</span> ':''}${podDl.has(e.id)?'<span class="lvl">Sin internet</span> ':''}${ej.com[e.id]===undefined?'':`<span class="lvl">Preguntas: ${ej.com[e.id]} de ${PREG[e.id].length}</span>`}`;
+const podTags=e=>`${epSt(e.id).done?'<span class="lvl ok">✓ Escuchado</span> ':''}${podDl.has(e.id)?'<span class="lvl">Descargado</span> ':''}${ej.com[e.id]===undefined?'':`<span class="lvl">Preguntas: ${ej.com[e.id]} de ${PREG[e.id].length}</span>`}`;
 // Lista: tocar el episodio abre su texto y ejercicios; los botones lo descargan y lo reproducen.
 function epFila(x){
   const s=epSt(x.id),d=podDl.has(x.id),b=podDown[x.id];
   return `<li class="ep-f"><button type="button" class="ep-v" data-pod="view" data-ep="${x.id}"><b>${esc(x.t)}</b><small>${x.cl?esc(epTag(x))+' · ':''}${s.t>0?'Vas en '+mmss(s.t)+' de '+mmss(x.dur):mmss(x.dur)+' min'}</small><span class="d">${esc(x.es)}</span>${podTags(x)}</button>
-    ${podCaches?(d?`<span class="ep-d ya" role="img" aria-label="Descargado">${NAV_I(TILDE)}</span>`:`<button type="button" class="ep-d" data-pod="dl" data-corto="1" data-dl="${x.id}" data-ep="${x.id}" aria-label="Descargar ${esc(x.t)}, ${(x.size/1048576).toFixed(1).replace('.',',')} MB">${b!==undefined?b+' %':NAV_I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>')}</button>`):''}
+    ${podCaches&&!d?`<button type="button" class="ep-d" data-pod="dl" data-corto="1" data-dl="${x.id}" data-ep="${x.id}" aria-label="Descargar ${esc(x.t)}, ${(x.size/1048576).toFixed(1).replace('.',',')} MB">${b!==undefined?b+' %':NAV_I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>')}</button>`:''}
     <button type="button" class="pb-play" data-pod="play" data-ep="${x.id}" aria-label="${s.t>0?'Continuar':'Escuchar'}: ${esc(x.t)}">${ICO.play}</button>${s.t>0?`<div class="ep-prog"><i style="width:${(s.t/x.dur*100).toFixed(1)}%"></i></div>`:''}</li>`;
 }
 function renderPod(){
@@ -4786,7 +4786,7 @@ const AYUDA={
   hoy:['Cómo funciona Hoy',()=>`<p>Son tres pasos: repaso, sonido del día y cinco frases en Hablar. Puedes hacerlos por partes y en cualquier orden: lo que avances queda guardado.</p><p>El ejercicio y el podcast son un extra. No hacen falta para completar el día.</p><p>En la semana, <b>✓</b> es un día completo y <b>•</b>, un día con una parte hecha.</p><p>Toca un círculo para ver ese paso.</p>`],
   quiz:['Cómo funciona Práctica',()=>`<p>Elige un ejercicio. Dentro, la barra de arriba avanza por rondas de diez respuestas; la ✕ te saca cuando quieras.</p><p>El número de cada ejercicio cuenta tus aciertos. Las estrellas suben con ellos y nunca bajan: la primera llega con un cuarto de la meta, la segunda con seis décimos y la tercera con nueve décimos.</p><p>Bubu y Lucky se turnan para darte ánimo y salen juntos cada cinco aciertos seguidos.</p>`],
   pod:['Cómo usar el podcast',()=>podView.ep?{d:'<p>Escucha la frase y escríbela en inglés. No importan las mayúsculas, la puntuación ni las contracciones.</p>',q:'<p>Escucha primero el episodio, ojalá sin mirar el texto, y después responde.</p>',r:'<p>Elige un personaje y una escena. El otro habla con su voz; cuando te toca a ti, el audio se calla y dices tu frase.</p><p>Arriba puedes cambiar el guion, el tiempo para hablar y la velocidad.</p>',w:'<p>Son las palabras de la app que aparecen en este episodio, con su pronunciación.</p>'}[podView.sec]||'<p>Toca una palabra para ver su ficha.</p><p><b>▶</b> escucha desde esa frase. El botón de la derecha la repite hasta que la detengas.</p>'
-    :`<p>Son conversaciones en inglés claro para repetir mientras suenan.</p><p><b>▶</b> reproduce el episodio. Toca el título para ver el texto, las palabras y los ejercicios.</p>${podCaches?'<p>La flecha hacia abajo lo descarga para escucharlo sin internet. Si vas a manejar, descárgalo antes de partir.</p>':'<p>Si vas a manejar, elige el episodio antes de partir.</p>'}`],
+    :`<p>Son conversaciones en inglés claro para repetir mientras suenan.</p><p><b>▶</b> reproduce el episodio. Toca el título para ver el texto, las palabras y los ejercicios.</p>${podCaches?'<p>La flecha hacia abajo lo descarga para escucharlo sin internet. Si vas a manejar, descárgalo antes de partir. Para quitar la descarga, toca el título.</p>':'<p>Si vas a manejar, elige el episodio antes de partir.</p>'}`],
   sounds:['Cómo leer los sonidos',()=>'<p>Cada palabra muestra la transcripción del Alfabeto Fonético Internacional (IPA) junto a la fonética en español. Aquí está cada símbolo con su explicación.</p><p>La voz no puede pronunciar sonidos aislados, así que cada uno se escucha en palabras de ejemplo: toca una palabra o "Escuchar ejemplos".</p><p>En la transcripción, ˈ marca la sílaba con acento principal y ˌ el acento secundario.</p>']};
 const adlg=$('#adlg');
 $('#ayB').onclick=()=>{const a=AYUDA[state.tab];if(!a)return;$('#ayTit').textContent=a[0];$('#ayCuerpo').innerHTML=a[1]();adlg.showModal?adlg.showModal():adlg.setAttribute('open','')};
