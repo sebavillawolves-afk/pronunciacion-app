@@ -4,21 +4,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pronunciación en inglés</title>
-<meta name="theme-color" content="#141327">
+<meta name="theme-color" content="#0E1C38">
 <meta name="color-scheme" content="dark">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Pronunciación">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=58">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=59">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 
 <style>
 :root{
   color-scheme:dark;
-  --paper:#141327; --surface:#1F1E38; --alto:#34325A; --ink:#F3F1FF; --muted:#B3AED6; --line:#353359;
-  --mark:#FFE27A; --mark-ink:#3A2E00; --accent:#A08FFF; --accent-soft:#2D2A55;
+  --paper:#0E1C38; --surface:#18294D; --alto:#2B4373; --ink:#F0F5FF; --muted:#AEBEDE; --line:#2E4570;
+  --mark:#FFE27A; --mark-ink:#3A2E00; --accent:#76A3FF; --accent-soft:#203A69;
   --ok:#55DD8F; --bad:#FF8F9A; --oro:#FFD94F;
   --body:system-ui, -apple-system, "Segoe UI", sans-serif;
   --head:ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -123,7 +123,7 @@ main.wrap{padding-top:6px;padding-bottom:calc(28px + var(--nav))}
 .seg button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--paper)}
 
 dialog{border:0;border-radius:16px;padding:0;max-width:520px;width:calc(100% - 24px);background:var(--surface);color:var(--ink)}
-dialog::backdrop{background:rgba(5,4,16,.7)}
+dialog::backdrop{background:rgba(3,8,18,.7)}
 .dlg{padding:18px;display:grid;gap:10px}
 .dlg h3{margin:0;font-family:var(--head)}
 .dlg input,.dlg select,.dlg textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
@@ -292,7 +292,7 @@ body.enbucle #podbar .pb-row:not(.bu-row){display:none}
 body.conpod main.wrap{padding-bottom:calc(190px + var(--nav))}
 body.conpod #toast{bottom:calc(150px + var(--nav))}
 /* práctica: portada, pantalla completa y ánimo */
-.pr-sig{display:flex;align-items:flex-end;justify-content:space-between;width:100%;border:0;border-radius:24px;background:var(--c);color:#17152B;text-align:left;padding:0 14px 0 20px;min-height:124px;overflow:hidden}
+.pr-sig{display:flex;align-items:flex-end;justify-content:space-between;width:100%;border:0;border-radius:24px;background:var(--c);color:#0E1A30;text-align:left;padding:0 14px 0 20px;min-height:124px;overflow:hidden}
 .pr-sig-t{align-self:center;min-width:0;padding:14px 0}
 .pr-sig small,.pr-sig b,.pr-sig-t span{display:block}
 .pr-sig small{font-weight:700;font-size:.95rem}
@@ -300,32 +300,32 @@ body.conpod #toast{bottom:calc(150px + var(--nav))}
 .pr-sig svg{flex:0 0 112px;width:112px;margin-bottom:-6px;display:block}
 .pr-g h2{font-family:var(--head);font-weight:800;font-size:1.25rem;color:var(--c);margin:24px 0 10px 4px}
 .pr-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.pr-e{display:flex;flex-direction:column;border:0;border-radius:20px;background:var(--c);color:#17152B;text-align:left;padding:14px 14px 12px;min-height:128px}
+.pr-e{display:flex;flex-direction:column;border:0;border-radius:20px;background:var(--c);color:#0E1A30;text-align:left;padding:14px 14px 12px;min-height:128px}
 .pr-e:last-child:nth-child(odd){grid-column:1/-1;min-height:104px}
 .pr-e b{font-family:var(--head);font-weight:800;font-size:1.1rem;line-height:1.2}
 .pr-e small{font-size:.88rem;line-height:1.3;margin:4px 0 10px}
 .pr-p{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px}
 .pr-p em{font-style:normal;font-weight:700;font-size:.82rem;white-space:nowrap}
-.est{display:inline-flex;gap:2px;background:#17152B;border-radius:99px;padding:3px 9px;font-size:1rem;line-height:1.2}
-.est i{font-style:normal;color:#5B5785}.est i.si{color:var(--oro)}
+.est{display:inline-flex;gap:2px;background:#0E1A30;border-radius:99px;padding:3px 9px;font-size:1rem;line-height:1.2}
+.est i{font-style:normal;color:#46608C}.est i.si{color:var(--oro)}
 .pr-e:active,.pr-sig:active{filter:brightness(.9)}
 /* hoy como camino */
-.hh{border-radius:26px;background:var(--hc,#A08FFF);color:#17152B;padding:16px 16px 14px;margin-bottom:16px}
-.hh-a{display:flex;align-items:flex-end;gap:6px;min-height:118px;border-bottom:2px solid rgba(23,21,43,.16);margin-bottom:12px}
+.hh{border-radius:26px;background:var(--hc,#76A3FF);color:#0E1A30;padding:16px 16px 14px;margin-bottom:16px}
+.hh-a{display:flex;align-items:flex-end;gap:6px;min-height:118px;border-bottom:2px solid rgba(14,26,48,.16);margin-bottom:12px}
 .hh-t{flex:1;min-width:0;align-self:center;padding:0 0 12px 4px}
 .hh-t small{display:block;font-weight:700;font-size:.95rem}
 .hh-t b{display:block;font-family:var(--head);font-weight:800;font-size:1.5rem;line-height:1.14;margin:3px 0 5px}
 .hh-t span{display:block;font-size:.95rem;line-height:1.35}
 .hh .msc svg{width:106px}.hh .msc .chica{width:89px;margin-left:-22px}
 .hh .semana{max-width:none;margin:0}
-.hh .semana small,.hh .semana .hoy small{color:#17152B;font-weight:600}
+.hh .semana small,.hh .semana .hoy small{color:#0E1A30;font-weight:600}
 .hh .semana .hoy small{font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
-.hh .semana b{border:0;background:rgba(23,21,43,.16);color:#17152B}
-.hh .semana .algo b{background:rgba(23,21,43,.3);font-size:1.4rem}
-.hh .semana .todo b{background:#17152B;color:var(--oro)}
+.hh .semana b{border:0;background:rgba(14,26,48,.16);color:#0E1A30}
+.hh .semana .algo b{background:rgba(14,26,48,.3);font-size:1.4rem}
+.hh .semana .todo b{background:#0E1A30;color:var(--oro)}
 .cam{list-style:none;margin:0;padding:4px 0 8px}
 .paso{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:0;text-align:left;min-height:84px}
-.paso-o{flex:0 0 78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c);color:#17152B;box-shadow:0 6px 0 var(--cs)}
+.paso-o{flex:0 0 78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c);color:#0E1A30;box-shadow:0 6px 0 var(--cs)}
 .paso-o svg{width:36px;height:36px}
 .paso:active .paso-o{transform:translateY(4px);box-shadow:0 2px 0 var(--cs)}
 .paso.toca .paso-o{outline:4px solid var(--c);outline-offset:5px}
@@ -387,7 +387,7 @@ body.ejer .quiz-card>.reveal>.edtag{margin-top:0;font-size:.98rem;color:var(--in
 .hoja{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#3FBF7F;color:#0D2418;border-radius:26px 26px 0 0;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px))}
 .hoja.no{background:#E08A3C;color:#2B1500}
 .hoja.sola{background:var(--surface)}
-.hoja .btn{width:100%;min-height:54px;border:0;border-radius:16px;background:#17152B;color:#fff}
+.hoja .btn{width:100%;min-height:54px;border:0;border-radius:16px;background:#0E1A30;color:#fff}
 .hoja.sola .btn{background:var(--accent);color:var(--paper)}
 .anima{display:flex;align-items:flex-end;gap:12px}
 .anima+.btn{position:relative;margin-top:-4px}
@@ -410,7 +410,7 @@ body.ejer .quiz-card>.reveal>.edtag{margin-top:0;font-size:.98rem;color:var(--in
 @media (max-width:380px){.msc svg,.msc.dos svg{width:84px}.msc.dos .chica{width:70px}.anima-t b{font-size:1.12rem}.pr-sig svg{flex-basis:92px;width:92px}.pr-e{padding:12px}}
 @media (prefers-reduced-motion:reduce){.entra,.entra .msc svg{animation:none}}
 /* puntos, niveles, racha y medallas */
-.pts{flex:0 0 auto;align-self:center;font-style:normal;font-weight:800;font-family:var(--head);background:#17152B;color:var(--oro);border-radius:99px;padding:4px 11px;font-size:1rem}
+.pts{flex:0 0 auto;align-self:center;font-style:normal;font-weight:800;font-family:var(--head);background:#0E1A30;color:var(--oro);border-radius:99px;padding:4px 11px;font-size:1rem}
 .jg-f{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;margin:0 0 16px}
 .jg-b{display:flex;align-items:center;gap:10px;min-height:68px;border:0;border-radius:20px;background:var(--surface);padding:10px 14px;text-align:left}
 .jg-b:active{background:var(--accent-soft)}
@@ -419,7 +419,7 @@ body.ejer .quiz-card>.reveal>.edtag{margin-top:0;font-size:.98rem;color:var(--in
 .jg-b small{display:block;color:var(--muted);font-size:.85rem;line-height:1.25}
 .fuego{flex:0 0 auto;width:34px;height:40px;display:block}
 .fuego.no{opacity:.38;filter:grayscale(1)}
-.niv{flex:0 0 auto;min-width:42px;height:42px;padding:0 6px;border-radius:14px;background:var(--accent);color:#17152B;font-family:var(--head);font-weight:800;font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center}
+.niv{flex:0 0 auto;min-width:42px;height:42px;padding:0 6px;border-radius:14px;background:var(--accent);color:#0E1A30;font-family:var(--head);font-weight:800;font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center}
 .barra{display:block;height:9px;border-radius:99px;background:var(--alto);overflow:hidden;margin-top:6px}
 .barra i{display:block;height:100%;border-radius:99px;background:var(--accent)}
 .hh .semana .libre b{background:#CFE0FF;color:#22355A;font-size:1.05rem}
@@ -444,8 +444,8 @@ body.ejer .quiz-card>.reveal>.edtag{margin-top:0;font-size:.98rem;color:var(--in
 .med{background:var(--surface);border-radius:20px;padding:14px 8px 12px;text-align:center}
 .med b{display:block;font-family:var(--head);font-weight:800;font-size:.98rem;line-height:1.15;margin-top:8px}
 .med small{display:block;color:var(--muted);font-size:.82rem;line-height:1.25;margin-top:4px}
-.med-o{width:62px;height:62px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;background:var(--mc,transparent);color:#17152B;border:3px solid var(--mb,#4A4778)}
-.med-o.no{color:#6F6BA3;border-style:dashed}
+.med-o{width:62px;height:62px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;background:var(--mc,transparent);color:#0E1A30;border:3px solid var(--mb,#34507F)}
+.med-o.no{color:#5878AB;border-style:dashed}
 .med-o svg{width:32px;height:32px}
 #jgdlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;border-radius:0;background:var(--paper);overflow:hidden}
 #jgdlg::backdrop{background:var(--paper)}
@@ -1836,7 +1836,7 @@ document.addEventListener('click',ev=>{
 
 /* ---------- Bubu y Lucky ---------- */
 // Dibujos aprobados por el usuario el 31-12-2026 (claude/mascota-bubu.md y mascota-lucky.md): no cambiarlos sin su aprobación.
-// m: saluda, celebra (acierto), piensa (error; nunca triste) o duerme (día libre). Siempre sobre un fondo de color: en el violeta oscuro se pierden.
+// m: saluda, celebra (acierto), piensa (error; nunca triste) o duerme (día libre). Siempre sobre un fondo de color: en el azul oscuro se pierden.
 const MK='#2A2B38',ML='#3C3E50',MD='#191A24',MG='#8E91A6',MC='#C9CBD6',MW='#F4F3F1',MP='#FF7F96',MPD='#E0607A';
 function bFlor(x,y,e){return `<g transform="translate(${x} ${y}) scale(${e})">`+[0,45,90,135,180,225,270,315].map(a=>`<ellipse cx="0" cy="-8.500" rx="4.300" ry="7" fill="#fff" transform="rotate(${a})"/>`).join('')+'<circle r="5.500" fill="#FFC93C"/></g>'}
 function bOreja(s,m){
@@ -1887,7 +1887,7 @@ function bCabeza(m){
 }
 function bubu(m){
   const [b,f]=bCuerpo(m);
-  return b+bCabeza(m)+f+(m==='duerme'?'<path d="M168 30h11l-11 13h11M186 12h8l-8 10h8" fill="none" stroke="#F3F1FF" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>':'')+(m==='piensa'?'<circle cx="170" cy="36" r="4" fill="#fff"/><circle cx="180" cy="22" r="6" fill="#fff"/>':'');
+  return b+bCabeza(m)+f+(m==='duerme'?'<path d="M168 30h11l-11 13h11M186 12h8l-8 10h8" fill="none" stroke="#F0F5FF" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>':'')+(m==='piensa'?'<circle cx="170" cy="36" r="4" fill="#fff"/><circle cx="180" cy="22" r="6" fill="#fff"/>':'');
 }
 const LN='#23222B',LL='#3B3741',LD='#15141B',LCA='#64636E',LCL='#9C9AA5',LAZ='#4FB3FF';
 function lOjos(m){
@@ -1935,7 +1935,7 @@ function lCabeza(m){
 }
 function lucky(m){
   const [b,f]=lCuerpo(m);
-  return b+lCabeza(m)+f+(m==='duerme'?'<path d="M172 34h11l-11 13h11M188 16h8l-8 10h8" fill="none" stroke="#F3F1FF" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>':'')+(m==='piensa'?'<circle cx="172" cy="38" r="4" fill="#fff"/><circle cx="182" cy="24" r="6" fill="#fff"/>':'');
+  return b+lCabeza(m)+f+(m==='duerme'?'<path d="M172 34h11l-11 13h11M188 16h8l-8 10h8" fill="none" stroke="#F0F5FF" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/>':'')+(m==='piensa'?'<circle cx="172" cy="38" r="4" fill="#fff"/><circle cx="182" cy="24" r="6" fill="#fff"/>':'');
 }
 
 /* ---------- práctica: grupos, estrellas, ánimo y sonido ---------- */
@@ -1946,7 +1946,7 @@ const PR_G=[
   ['Entrenar el oído','#6FB4FF','#22355A',['pares','hue','num','real']],
   ['Armar bien las frases','#FFC457','#453A2B',['err','arm','pre']],
   ['Pronunciar','#35D0C8','#1B3F49',['phon','acento']],
-  ['Palabras y verbos','#B9A3FF','#373058',['cards','eng','phr','verbs','concept']]];
+  ['Palabras y verbos','#B9A3FF','#322F5C',['cards','eng','phr','verbs','concept']]];
 // Ejercicio: [nombre, de qué se trata].
 const PR_EJ={hab:['Hablar','Lee una frase y mira qué se te entiende'],sit:['Situaciones','Frases para clientes y conversar'],trad:['Traducir hablando','Del español al inglés, con tu voz'],
   pares:['Pares mínimos','¿Cuál de las dos oyes?'],hue:['Completar la palabra','Escribe la que falta'],num:['Números y montos','Montos, fechas y plazos'],real:['Habla real','Gonna, wanna y frases rápidas'],
@@ -2743,7 +2743,7 @@ function ejAbre(){
 /* camino de Hoy: cinco pasos; los tres primeros son los del ✓ y los otros dos, un extra. El paso que toca se ve abierto. */
 // [color, sombra, cuánto se corre hacia la derecha, icono]
 const PASOS=[
-  ['#B9A3FF','#8068CE',0,'<rect x="7" y="4" width="13" height="16" rx="2.500"/><path d="M4 7.500v10a2.500 2.500 0 0 0 2.500 2.500M11 9.500h5M11 13.500h3"/>'],
+  ['#6FB4FF','#3F7FC4',0,'<rect x="7" y="4" width="13" height="16" rx="2.500"/><path d="M4 7.500v10a2.500 2.500 0 0 0 2.500 2.500M11 9.500h5M11 13.500h3"/>'],
   ['#35D0C8','#1F938D',54,'<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15 9a4.500 4.500 0 0 1 0 6M18 6.500a8.500 8.500 0 0 1 0 11"/>'],
   ['#FF8FA3','#C65F73',100,'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>'],
   ['','',54,'<path d="M5 8v8M8 6v12M16 6v12M19 8v8M8 12h8"/>'],
@@ -2970,7 +2970,7 @@ function jgCierre(){
 }
 function jgBienvenida(){
   const t=jgTotal(),n=nivel(t),R=racha(),m=Object.keys(jg.m).length;
-  jgAbre(`<section class="ci-h" style="--cc:#A08FFF"><h2 id="jgTit">Partes en el nivel ${n}</h2><p>Todo lo que ya avanzaste cuenta.</p>${personas('2','celebra')}</section>
+  jgAbre(`<section class="ci-h" style="--cc:#76A3FF"><h2 id="jgTit">Partes en el nivel ${n}</h2><p>Todo lo que ya avanzaste cuenta.</p>${personas('2','celebra')}</section>
     <div class="ci-n"><div><b>${jgN(t)}</b><span>puntos</span></div><div><b>${cuenta(R.n,'día','días')}</b><span>de racha</span></div><div><b>${m}</b><span>${m===1?'medalla':'medallas'}</span></div><div><b>1</b><span>día libre por semana</span></div></div>
     <p style="margin:0;color:var(--muted);text-align:center">Ahora cada respuesta suma puntos. Basta una parte del día para mantener la racha. Toca tu nivel en Hoy para ver tus medallas.</p>
     <button type="button" class="btn primary" data-jg="cerrar">Empezar</button>`);
