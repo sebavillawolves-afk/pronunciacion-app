@@ -1,6 +1,6 @@
 // Guarda la app en el teléfono para usarla sin internet.
 // Al cambiar cualquier archivo, sube el número de versión.
-const VERSION = 'v56';
+const VERSION = 'v57';
 const CACHE = 'pronunciacion-' + VERSION;
 // Episodios descargados por el usuario. No lleva versión: se conservan al actualizar la app.
 const AUDIO = 'podcast-audio';
@@ -14,7 +14,7 @@ const FRASES = 'frases-audio';
 const NUMEROS = 'numeros-audio';
 // Grabaciones corregidas: archivos chicos que la app baja sola y que reemplazan a los originales.
 const MEJORAS = 'mejoras-audio';
-// Voz de los ejercicios nuevos (Palabras engañosas, Errores típicos, Situaciones, Verbos con partícula, Armar la frase): archivos chicos que la app baja sola.
+// Voz de los ejercicios nuevos (Palabras engañosas, Errores típicos, Situaciones, Verbos con partícula, Armar la frase, Preguntar bien): archivos chicos que la app baja sola.
 const EXTRA = 'extra-audio';
 const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];

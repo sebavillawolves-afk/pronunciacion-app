@@ -204,6 +204,8 @@ dialog::backdrop{background:rgba(5,4,16,.7)}
 .arm-l .arm-w{border-color:var(--accent);background:var(--accent-soft)}
 .arm-l .arm-w.right{border-color:var(--ok);color:var(--ok)}.arm-l .arm-w.wrong{border-color:var(--bad);color:var(--bad)}
 .arm-b .arm-w.ido{visibility:hidden}
+.pre-af{font-size:1.05rem;color:var(--ink);background:var(--accent-soft);border-radius:12px;padding:10px 14px;margin:10px auto 6px;width:fit-content;max-width:100%}
+.pre-mic{margin-top:16px;padding-top:4px;border-top:1px solid var(--line)}
 .arm-h{min-width:58px;min-height:46px;border:2px dashed var(--accent);border-radius:10px}
 .eng-fr mark{background:var(--accent-soft);color:var(--ink);border-bottom:3px solid var(--accent);border-radius:4px 4px 0 0;padding:0 3px}
 #toast{position:fixed;left:12px;right:12px;bottom:calc(12px + var(--nav));z-index:50;background:var(--ink);color:var(--paper);padding:12px 14px;border-radius:10px;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .2s;max-width:560px;margin:0 auto}
@@ -462,13 +464,13 @@ body.ejer .quiz-card>.reveal>.edtag{margin-top:0;font-size:.98rem;color:var(--in
 .ci-m .med-o{width:50px;height:50px;margin:0;flex:0 0 auto}.ci-m .med-o svg{width:26px;height:26px}
 .ci-m small{display:block;color:var(--muted)}
 .ci .btn{min-height:56px;font-size:1.08rem;border-radius:16px}
-.conf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
-.conf i{position:absolute;top:-24px;left:var(--x);width:var(--w);height:calc(var(--w)*.6);background:var(--k);border-radius:2px;animation:cae var(--t) var(--d) cubic-bezier(.3,.3,.6,1) both}
+.cnfti{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.cnfti i{position:absolute;top:-24px;left:var(--x);width:var(--w);height:calc(var(--w)*.6);background:var(--k);border-radius:2px;animation:cae var(--t) var(--d) cubic-bezier(.3,.3,.6,1) both}
 @keyframes cae{0%{transform:translate(0,0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translate(var(--dx),105vh) rotate(var(--g));opacity:0}}
 .ci .ci-h .msc svg{animation:hsalta .6s .15s cubic-bezier(.3,.7,.4,1) 2 both;transform-origin:50% 100%}
 @media (max-width:380px){.jg-b{padding:10px;gap:8px}.med b{font-size:.88rem}.ci-h .msc svg{width:120px}.ci-h .msc .chica{width:101px}.jg-s .msc svg{width:72px}.jg-s .msc .chica{width:60px}.pts{padding:3px 8px;font-size:.9rem}}
 @media (max-width:340px){.med b{font-size:.8rem}}
-@media (prefers-reduced-motion:reduce){.conf{display:none}.ci .ci-h .msc svg{animation:none}}
+@media (prefers-reduced-motion:reduce){.cnfti{display:none}.ci .ci-h .msc svg{animation:none}}
 </style>
 </head>
 <body>
@@ -1664,6 +1666,174 @@ document.addEventListener('click',ev=>{
   renderQuiz();
 });
 
+/* ---------- preguntar bien ---------- */
+// Se lee una afirmación en inglés y, en español, la pregunta que hay que hacer. Se arma tocando palabras, y sobran algunas. Una por línea:
+// clave (no cambiarla: ahí se guarda el avance, como pre:clave) | grupo | afirmación | pregunta en español | pregunta correcta | explicación | otras preguntas que también valen, separadas por punto y coma | palabras que sobran | fonética en español | IPA, palabra por palabra.
+// Con las palabras que sobran no se debe poder armar otra pregunta correcta que signifique lo mismo que la frase en español. Si cambia una pregunta, hay que grabarla de nuevo.
+const K_PRE='pron_v2_preguntar', PRE_G={doo:'Con do y does',did:'Con did',bee:'Con am, is, are, was y were',mod:'Con can, will, would y should',hav:'Con have y has',que:'What, where, when, why y how',cua:'How much, many, long y often',qui:'Who y what, y preposición al final'};
+// Pista del segundo intento, según el grupo.
+const PRE_P={doo:'Parte con "do" o "does", y el otro verbo va sin "s".',did:'Parte con "did", y el otro verbo vuelve a su forma simple.',bee:'Con "be" no se usa "do" ni "did": el verbo pasa al comienzo.',mod:'No se usa "do": "can", "will", "would" o "should" pasa al comienzo.',hav:'Parte con "have" o "has", y después va la persona.',que:'Primero la palabra de pregunta, después el auxiliar o "be", y luego la persona.',cua:'Parte con "how" y su pareja; después van el auxiliar y la persona.',qui:'Si "who" o "what" hace la acción, no se usa "do" ni "did". Si hay preposición, queda al final.'};
+const PRE=new Map(`doo1|doo|She works on Fridays.|¿Ella trabaja los viernes?|Does she work on Fridays?|Con "she" se usa "does", y el verbo pierde la "s": "work", no "works".||do works|das shi uork on fráideis|dʌz ʃi wɝk ɑn ˈfraɪdiz
+doo2|doo|They live near the office.|¿Ellos viven cerca de la oficina?|Do they live near the office?|Con "they" se usa "do". "Are" no va con otro verbo en su forma simple.||does are|du déi liv nir de ófis|du ðeɪ lɪv nɪr ðə ˈɔfɪs
+doo3|doo|He speaks English.|¿Él habla inglés?|Does he speak English?|La "s" pasa al auxiliar: "does he speak", no "does he speaks".||do speaks is|das ji spik ínglish|dʌz hi spik ˈɪŋɡlɪʃ
+doo4|doo|You need a receipt.|¿Necesitas un recibo?|Do you need a receipt?|Con "you" se usa "do", y va antes de la persona.||does are needs|du iu nid a risít|du ju nid ə rɪˈsit
+doo5|doo|The store opens on Sundays.|¿La tienda abre los domingos?|Does the store open on Sundays?|"The store" equivale a "it": lleva "does", y el verbo va sin "s".||do opens|das de stor óupen on sándeis|dʌz ðə stɔr ˈoʊpən ɑn ˈsʌnˌdeɪz
+doo6|doo|Your parents like the house.|¿A tus papás les gusta la casa?|Do your parents like the house?|"Your parents" equivale a "they": lleva "do".||does likes are|du ior pérents láik de jáus|du jʊr ˈpɛrənts laɪk ðə haʊs
+doo7|doo|It rains a lot here.|¿Llueve mucho aquí?|Does it rain a lot here?|Con "it" se usa "does". En inglés la lluvia también lleva sujeto: "it".|Does it rain here a lot?|do rains is|das it réin a lot jiír|dʌz ɪt reɪn ə lɑt hir
+doo8|doo|We have enough time.|¿Tenemos tiempo suficiente?|Do we have enough time?|Cuando "have" es "tener", la pregunta lleva "do": "do we have".||does are has|du uí jav ináf táim|du wi hæv ɪˈnʌf taɪm
+doo9|doo|This bus goes downtown.|¿Este bus va al centro?|Does this bus go downtown?|"This bus" equivale a "it": "does", y "goes" vuelve a "go".||do goes is|das dis bas góu dauntáun|dʌz ðɪs bʌs ɡoʊ ˌdaʊnˈtaʊn
+doo10|doo|Your brother wants coffee.|¿Tu hermano quiere café?|Does your brother want coffee?|"Your brother" equivale a "he": "does", y el verbo va sin "s".||do wants is|das ior bráder uánt cófi|dʌz jʊr ˈbrʌðɚ wɑnt ˈkɑfi
+did1|did|They called yesterday.|¿Ellos llamaron ayer?|Did they call yesterday?|"Did" ya marca el pasado: el verbo vuelve a "call".||do called were|did déi col iésterdei|dɪd ðeɪ kɔl ˈjɛstɚˌdeɪ
+did2|did|She sent the email.|¿Ella mandó el correo?|Did she send the email?|Después de "did", "sent" vuelve a "send". "Does" sería en presente.||does sent was|did shi send de ímeil|dɪd ʃi sɛnd ðə ˈimeɪl
+did3|did|He went to the doctor.|¿Él fue al médico?|Did he go to the doctor?|Después de "did", "went" vuelve a "go".||does went was|did ji góu tu de dóctor|dɪd hi ɡoʊ tu ðə ˈdɑktɚ
+did4|did|You slept well.|¿Dormiste bien?|Did you sleep well?|Después de "did", "slept" vuelve a "sleep".||do slept were|did iu slip uel|dɪd ju slip wɛl
+did5|did|They paid the bill.|¿Ellos pagaron la cuenta?|Did they pay the bill?|"Did" sirve para todas las personas, y "paid" vuelve a "pay".||do paid were|did déi péi de bil|dɪd ðeɪ peɪ ðə bɪl
+did6|did|The flight arrived on time.|¿El vuelo llegó a la hora?|Did the flight arrive on time?|"Did" va antes de "the flight", y el verbo pierde la terminación "-ed".||does arrived was|did de fláit aráiv on táim|dɪd ðə flaɪt əˈraɪv ɑn taɪm
+did7|did|You saw my message.|¿Viste mi mensaje?|Did you see my message?|Después de "did", "saw" vuelve a "see".||do saw were|did iu si mái mésach|dɪd ju si maɪ ˈmɛsədʒ
+did8|did|Your sister found her keys.|¿Tu hermana encontró sus llaves?|Did your sister find her keys?|"Did" va antes de "your sister", y "found" vuelve a "find".||does found was|did ior síster fáind jer kis|dɪd jʊr ˈsɪstɚ faɪnd hɝ kiz
+did9|did|They had a good trip.|¿Ellos tuvieron un buen viaje?|Did they have a good trip?|"Had" vuelve a "have": "did they have".||do had were|did déi jav a gud trip|dɪd ðeɪ hæv ə ɡʊd trɪp
+did10|did|He told you the truth.|¿Él te dijo la verdad?|Did he tell you the truth?|Después de "did", "told" vuelve a "tell".||does told was|did ji tel iu de truz|dɪd hi tɛl ju ðə truθ
+bee1|bee|You are ready.|¿Estás listo?|Are you ready?|Con "be" no se usa "do": basta con poner "are" antes de "you".||do is be|ar iu rédi|ɑr ju ˈrɛdi
+bee2|bee|She is at home.|¿Ella está en la casa?|Is she at home?|"Is" pasa al comienzo. No se usa "does".||does are be|is shi at jóum|ɪz ʃi æt hoʊm
+bee3|bee|I am late.|¿Estoy atrasado?|Am I late?|"Am" pasa al comienzo: "am I".||do is are|am ái leit|æm aɪ leɪt
+bee4|bee|They were tired.|¿Ellos estaban cansados?|Were they tired?|En pasado, "were" pasa al comienzo. No se usa "did".||did was are|uer déi táierd|wɝ ðeɪ ˈtaɪɚd
+bee5|bee|It was expensive.|¿Fue caro?|Was it expensive?|"Was" pasa al comienzo, y "it" no se puede omitir.||did were be|uós it ekspénsiv|wʌz ɪt ɪkˈspɛnsɪv
+bee6|bee|The soup is hot.|¿La sopa está caliente?|Is the soup hot?|"Is" va antes de "the soup". No se usa "does".||does are has|is de sup jot|ɪz ðə sup hɑt
+bee7|bee|Your friends are coming tonight.|¿Tus amigos vienen esta noche?|Are your friends coming tonight?|Con "are" + "-ing" no se usa "do": "are" pasa al comienzo.||do is|ar ior frends cáming tunáit|ɑr jʊr frɛndz ˈkʌmɪŋ təˈnaɪt
+bee8|bee|He was at the meeting.|¿Él estuvo en la reunión?|Was he at the meeting?|"Was" pasa al comienzo. No se usa "did".||did were is|uós ji at de míting|wʌz hi æt ðə ˈmitɪŋ
+bee9|bee|We are lost.|¿Estamos perdidos?|Are we lost?|"Are" pasa al comienzo: "are we".||do is did|ar uí lost|ɑr wi lɔst
+bee10|bee|There is a bank near here.|¿Hay un banco cerca de aquí?|Is there a bank near here?|"There is" se da vuelta: "is there".||does has it|is der a bank nir jiír|ɪz ðɛr ə bæŋk nɪr hir
+mod1|mod|You can help me.|¿Puedes ayudarme?|Can you help me?|"Can" pasa al comienzo, sin "do" y sin "to" antes del verbo.||do to are|can iu jelp mi|kæn ju hɛlp mi
+mod2|mod|She can drive.|¿Ella puede manejar?|Can she drive?|Con "can" el verbo no cambia: "drive", no "drives" ni "to drive".||to drives is|can shi dráiv|kæn ʃi draɪv
+mod3|mod|They will be here tomorrow.|¿Ellos estarán aquí mañana?|Will they be here tomorrow?|"Will" pasa al comienzo, y "be" se queda después de la persona.||do to is|uil déi bi jiír tumórou|wɪl ðeɪ bi hir təˈmɑroʊ
+mod4|mod|He will call us.|¿Él nos llamará?|Will he call us?|"Will" pasa al comienzo, y el verbo va sin "s" ni "to".||does calls to|uil ji col as|wɪl hi kɔl ʌs
+mod5|mod|We should wait.|¿Deberíamos esperar?|Should we wait?|"Should" pasa al comienzo. No lleva "do" ni "to".||do to are|shud uí uéit|ʃʊd wi weɪt
+mod6|mod|You would like some water.|¿Te gustaría un poco de agua?|Would you like some water?|"Would you like" es la forma amable de ofrecer algo. "Do you like" pregunta por los gustos.||do are to|uúd iu láik sam uóter|wʊd ju laɪk sʌm ˈwɔtɚ
+mod7|mod|I should bring my passport.|¿Debería llevar mi pasaporte?|Should I bring my passport?|"Should" pasa al comienzo, y el verbo va sin "to".||do to am|shud ái bring mái pásport|ʃʊd aɪ brɪŋ maɪ ˈpæˌspɔrt
+mod8|mod|We can pay by card.|¿Podemos pagar con tarjeta?|Can we pay by card?|"Can" pasa al comienzo. "Con tarjeta" es "by card".||do to are|can uí péi bái card|kæn wi peɪ baɪ kɑrd
+mod9|mod|It will take an hour.|¿Tomará una hora?|Will it take an hour?|"Will" pasa al comienzo, y "it" no se puede omitir.||does takes to|uil it téik an áuer|wɪl ɪt teɪk æn ˈaʊɚ
+mod10|mod|She would help us.|¿Ella nos ayudaría?|Would she help us?|"Would" pasa al comienzo, y el verbo va sin "s" ni "to".||does helps to|uúd shi jelp as|wʊd ʃi hɛlp ʌs
+hav1|hav|You have seen this movie.|¿Has visto esta película?|Have you seen this movie?|"Have" pasa al comienzo y el participio se queda: "seen", no "saw".||did do saw|jav iu sin dis múvi|hæv ju sin ðɪs ˈmuvi
+hav2|hav|She has finished the report.|¿Ella ha terminado el informe?|Has she finished the report?|Con "she" es "has". "Did" no va con "finished".||have does did|jas shi fínisht de ripórt|hæz ʃi ˈfɪnɪʃt ðə riˈpɔrt
+hav3|hav|They have arrived.|¿Ellos han llegado?|Have they arrived?|"Have" pasa al comienzo. "Did" no va con "arrived".||has did|jav déi aráivd|hæv ðeɪ əˈraɪvd
+hav4|hav|He has been to Chile.|¿Él ha estado en Chile?|Has he been to Chile?|Con "he" es "has". "Haber estado en" un lugar es "been to".||have was is|jas ji bin tu chíli|hæz hi bɪn tu ˈtʃɪli
+hav5|hav|You have eaten.|¿Has comido?|Have you eaten?|"Have" pasa al comienzo, con el participio "eaten", no "ate".||did has ate|jav iu íten|hæv ju ˈitən
+hav6|hav|We have met before.|¿Nos hemos visto antes?|Have we met before?|"Have" pasa al comienzo. "Did" no va con "met".||did has are|jav uí met bifór|hæv wi mɛt bɪˈfɔr
+hav7|hav|Your boss has answered.|¿Tu jefe ha respondido?|Has your boss answered?|"Your boss" equivale a "he" o "she": lleva "has".||have did does|jas ior bos ánserd|hæz jʊr bɑs ˈænsɚd
+hav8|hav|The rain has stopped.|¿Ha parado la lluvia?|Has the rain stopped?|"The rain" equivale a "it": "has" va antes.||have did does|jas de réin stopt|hæz ðə reɪn stɑpt
+hav9|hav|You have worked here for a long time.|¿Has trabajado aquí por mucho tiempo?|Have you worked here for a long time?|Lo que empezó antes y sigue va con "have" y el participio, no con "do".|Have you worked for a long time here?|do has work|jav iu uorkt jiír for a long táim|hæv ju wɝkt hir fɔr ə lɔŋ taɪm
+hav10|hav|She has lost her phone.|¿Ella ha perdido su teléfono?|Has she lost her phone?|Con "she" es "has". "Did" no va con "lost".||have did is|jas shi lost jer fóun|hæz ʃi lɔst hɝ foʊn
+que1|que|He lives in Boston.|¿Dónde vive él?|Where does he live?|Primero "where", después "does" y la persona. El verbo va sin "s".||do lives is|uér das ji liv|wɛr dʌz hi lɪv
+que2|que|The class starts at nine.|¿Cuándo empieza la clase?|When does the class start?|"When", después "does", y "start" queda al final, sin "s".||do starts is|uén das de clas start|wɛn dʌz ðə klæs stɑrt
+que3|que|They left because they were tired.|¿Por qué se fueron ellos?|Why did they leave?|En pasado: "why did", y "left" vuelve a "leave".||do left were|uái did déi liv|waɪ dɪd ðeɪ liv
+que4|que|She goes to work by bus.|¿Cómo va ella al trabajo?|How does she go to work?|"How", después "does", y "goes" vuelve a "go".||do goes is|jáu das shi góu tu uork|haʊ dʌz ʃi ɡoʊ tu wɝk
+que5|que|You want some soup.|¿Qué quieres?|What do you want?|"What", después "do" y la persona. Decir "what you want?" es un error.||does are wants|uát du iu uánt|wʌt du ju wɑnt
+que6|que|You bought a jacket.|¿Qué compraste?|What did you buy?|En pasado: "what did", y "bought" vuelve a "buy".||do bought were|uát did iu bái|wʌt dɪd ju baɪ
+que7|que|The trip was great.|¿Cómo estuvo el viaje?|How was the trip?|Con "be" no se usa "did": "was" va justo después de "how".||did were is|jáu uós de trip|haʊ wʌz ðə trɪp
+que8|que|You can meet on Monday.|¿Cuándo te puedes reunir?|When can you meet?|"Can" va después de "when" y antes de la persona, sin "do".||do are to|uén can iu mit|wɛn kæn ju mit
+que9|que|He is angry because you didn't call.|¿Por qué está enojado él?|Why is he angry?|Con "be" no se usa "does": "is" va antes de "he".||does are be|uái is ji ángri|waɪ ɪz hi ˈæŋɡri
+que10|que|They met at work.|¿Dónde se conocieron ellos?|Where did they meet?|En pasado: "where did", y "met" vuelve a "meet".||do met were|uér did déi mit|wɛr dɪd ðeɪ mit
+cua1|cua|It costs twenty dollars.|¿Cuánto cuesta?|How much does it cost?|Para precios, "how much". Después "does it", y "cost" sin "s".||many do costs|jáu mach das it cost|haʊ mʌtʃ dʌz ɪt kɑst
+cua2|cua|They have three children.|¿Cuántos hijos tienen ellos?|How many children do they have?|Lo que se puede contar va con "how many", y la cosa va pegada: "how many children".||much does has|jáu méni chíldren du déi jav|haʊ ˈmɛni ˈtʃɪldrən du ðeɪ hæv
+cua3|cua|The flight takes two hours.|¿Cuánto dura el vuelo?|How long does the flight take?|Para la duración, "how long". Después "does", y "take" queda al final.||much do takes|jáu long das de fláit téik|haʊ lɔŋ dʌz ðə flaɪt teɪk
+cua4|cua|She travels twice a month.|¿Cada cuánto viaja ella?|How often does she travel?|"Cada cuánto" es "how often". "How long" pregunta por la duración.||long do travels|jáu ófen das shi trável|haʊ ˈɔfən dʌz ʃi ˈtrævəl
+cua5|cua|We need two tickets.|¿Cuántos pasajes necesitamos?|How many tickets do we need?|Los pasajes se cuentan: "how many tickets". Después "do we need".||much does are|jáu méni tíkets du uí nid|haʊ ˈmɛni ˈtɪkəts du wi nid
+cua6|cua|You paid fifty dollars.|¿Cuánto pagaste?|How much did you pay?|Para dinero, "how much". En pasado, "did", y "paid" vuelve a "pay".||many do paid|jáu mach did iu péi|haʊ mʌtʃ dɪd ju peɪ
+cua7|cua|He has lived here for five years.|¿Cuánto tiempo ha vivido él aquí?|How long has he lived here?|Para la duración, "how long". Después "has" y la persona, sin "does".||much have does|jáu long jas ji livd jiír|haʊ lɔŋ hæz hi lɪvd hir
+cua8|cua|You go to the gym every day.|¿Cada cuánto vas al gimnasio?|How often do you go to the gym?|"Cada cuánto" es "how often". Después "do you go".||many does are|jáu ófen du iu góu tu de chim|haʊ ˈɔfən du ju ɡoʊ tu ðə dʒɪm
+cua9|cua|There are twelve people.|¿Cuántas personas hay?|How many people are there?|"There are" se da vuelta: "are there". La gente se cuenta: "how many".||much is do|jáu méni pípol ar der|haʊ ˈmɛni ˈpipəl ɑr ðɛr
+cua10|cua|We have an hour.|¿Cuánto tiempo tenemos?|How much time do we have?|El tiempo no se cuenta: "how much time". Después "do we have".||many does has|jáu mach táim du uí jav|haʊ mʌtʃ taɪm du wi hæv
+qui1|qui|Anna called you.|¿Quién te llamó?|Who called you?|Si "who" es quien hace la acción, no se usa "did". "Who did you call?" es "¿a quién llamaste?".||did call was|ju cold iu|hu kɔld ju
+qui2|qui|You are waiting for Tom.|¿A quién estás esperando?|Who are you waiting for?|"Esperar a" es "wait for", y "for" queda al final.||do is to|ju ar iu uéiting for|hu ɑr ju ˈweɪtɪŋ fɔr
+qui3|qui|Something happened.|¿Qué pasó?|What happened?|"What" es el sujeto: la pregunta va sin "did", con el verbo en pasado.||did happen was|uát jápend|wʌt ˈhæpənd
+qui4|qui|You are talking about the trip.|¿De qué estás hablando?|What are you talking about?|"Hablar de" es "talk about", y "about" queda al final.||do is from|uát ar iu tóking abáut|wʌt ɑr ju ˈtɔkɪŋ əˈbaʊt
+qui5|qui|She is from Canada.|¿De dónde es ella?|Where is she from?|En inglés no se parte con "from": queda al final.||does are of|uér is shi from|wɛr ɪz ʃi frʌm
+qui6|qui|My sister lives here.|¿Quién vive aquí?|Who lives here?|"Who" es quien vive: la pregunta va sin "does", y el verbo lleva "s".||does live is|ju livs jiír|hu lɪvz hir
+qui7|qui|You went with your cousin.|¿Con quién fuiste?|Who did you go with?|"With" queda al final. "Who went with you?" es "¿quién fue contigo?".||do went were|ju did iu góu uíd|hu dɪd ju ɡoʊ wɪð
+qui8|qui|He is looking for his keys.|¿Qué está buscando él?|What is he looking for?|"Buscar" es "look for", y "for" queda al final. Con "at" sería "¿qué está mirando?".||does are at|uát is ji lúking for|wʌt ɪz hi ˈlʊkɪŋ fɔr
+qui9|qui|Laura wants more coffee.|¿Quién quiere más café?|Who wants more coffee?|"Who" es quien quiere: la pregunta va sin "does", y el verbo lleva "s".||does want is|ju uánts mor cófi|hu wɑnts mɔr ˈkɑfi
+qui10|qui|David made this cake.|¿Quién hizo esta torta?|Who made this cake?|"Who" es quien hizo la torta: la pregunta va sin "did", con el verbo en pasado.||did make was|ju méid dis quéik|hu meɪd ðɪs keɪk`.split('\n').map(l=>{const [k,g,af,tr,en,nota,alt,mas,f,i]=l.split('|'),w=armTrozos(en);w[0]=w[0].toLowerCase(); // sin mayúscula inicial: delataría la primera
+  const ok=[en,...alt.split(';').filter(Boolean)];
+  return ['pre:'+k,{id:'pre:'+k,g,af,en,tr,nota,f,i,w:[...w,...mas.split(' ')],otras:ok.slice(1),mal:[],ok:ok.map(y=>armTrozos(y.toLowerCase()))}]}));
+let preV=load(K_PRE,{});if(!esObj(preV))preV={}; // clave → 1 si la última vez la armó bien al primer intento y sin ayuda, 0 si no
+// Usa am, como Armar la frase, pero la pregunta puede terminar antes de ocupar todos los lugares.
+function preNueva(){
+  const x=quiz.cur;let b,n=0;
+  do b=shuffle(x.w);while(n++<50&&x.ok.some(o=>o[0]===b[0].toLowerCase()));
+  am={b,l:b.map(()=>null),ya:false,rev:-1,fin:''};quiz.ans=x.en;tradNueva();
+}
+const preUlt=()=>am.l.reduce((m,k,i)=>k===null?m:i,-1);
+function preFin(como){quiz.answered=true;if(como==='tarde')animaTarde();am.fin=como;quiz.msg='';renderQuiz();speak(quiz.cur.en)} // la pregunta suena sola, dentro del mismo toque
+function preRevisa(){
+  const u=preUlt(),l=armTxt().slice(0,u+1);if(u<0||l.includes(null))return;
+  const [o,n]=armMejor(),x=quiz.cur;
+  if(n===o.length&&l.length===n){const primera=!am.ya;armCuenta(true);return preFin(primera?'bien':'tarde')}
+  const afirma=l.join(' ')===armTrozos(x.af.toLowerCase()).join(' ');
+  armCuenta(false);
+  if(quiz.vez++)return preFin('mal');
+  am.rev=n;
+  quiz.msg=(afirma?'Ese es el orden de la afirmación.':n===o.length?'Vas bien, pero sobran palabras al final.':n===l.length?'Vas bien, pero falta algo.':n?'Vas bien hasta "'+am.l.slice(0,n).map(k=>am.b[k]).join(' ')+'".':'La primera palabra es otra.')+' '+PRE_P[x.g];
+}
+// Pone en su lugar la primera palabra que falta o está mal. Si ya está completa, quita lo que sobra.
+function preAyuda(){
+  const [o,n]=armMejor(),l=armTxt();
+  if(n>=o.length){if(preUlt()<n){quiz.msg='Ya está completa. Toca Revisar.';return}for(let i=n;i<am.l.length;i++)am.l[i]=null}
+  else{
+    let k=am.b.findIndex((y,i)=>y.toLowerCase()===o[n]&&!am.l.includes(i));
+    if(k<0){const p=l.findIndex((y,i)=>i>n&&y===o[n]);k=am.l[p];am.l[p]=null}
+    am.l[n]=k;
+  }
+  am.rev=-1;quiz.msg=am.ya?'':'Con ayuda, esta pregunta cuenta como fallada.';armCuenta(false);
+}
+// Decirla con el micrófono, después de armarla: es opcional y no cambia el resultado. Usa la escucha de Traducir hablando (tradOye).
+function preMic(){
+  if(!ROL_MIC)return '';
+  const R=tr.res,oc=!!tr.fase||!!recViva,pal=l=>l.map(y=>`<span class="${y.ok?'hab-ok':'hab-no'}">${esc(y.w)}</span>`).join(' ');
+  const est={tono:'Habla después del tono…',abre:'Abriendo el micrófono…',oye:'Te escucho. Termina solo cuando te quedas en silencio.'}[tr.fase]
+    ||(R?(R.ok?'¡Muy bien! Se te entendió.':R.orden?'Las palabras están bien, pero van en otro orden.':'Casi. Revisa lo marcado en rojo.'):esc(tr.msg));
+  return `<div class="pre-mic" id="preMic">${est?`<div class="hab-est ${tr.fase==='oye'?'on':''}" role="status">${est}</div>`:''}
+    ${tr.fase==='oye'?'<div class="quiz-sub">Entendí: <span id="tradOido" lang="en"></span></div>':''}
+    ${R?`<div class="hr-caja"><small>Entendí</small><div class="hab-fr" lang="en">${pal(R.b)}</div></div>`:''}
+    ${R&&!R.ok&&R.a.some(y=>!y.ok)?`<div class="quiz-sub" style="margin-top:8px">${R.orden?'Va en otro lugar':'Te faltó o cambiaste'}: <span lang="en">${pal(R.a.filter(y=>!y.ok))}</span></div>`:''}
+    <div class="options"><button type="button" class="btn hab-go" data-trad="oye" ${oc?'disabled':''}>${oc?(tr.fase==='oye'?'Te escucho…':'Espera…'):R?'Decirla otra vez':'Decirla con el micrófono'}</button></div>
+    ${oc||R||tr.msg?'':'<div class="cat" style="margin-top:8px;text-align:center">Es opcional y no cambia tu resultado.</div>'}</div>`;
+}
+// Deja a la vista lo que se entendió y el botón, sobre la tarjeta de abajo.
+function preVe(){
+  const p=$('#preMic'),h=document.querySelector('#main .hoja');if(!p)return;
+  const d=p.getBoundingClientRect().bottom-(innerHeight-(h?h.offsetHeight:0)-14);if(d>0)window.scrollTo(0,scrollY+d);
+}
+function preHTML(x){
+  const r=quiz.answered,n=Object.keys(preV).filter(k=>PRE.has(k)).length,ult=preUlt(),lleno=ult>=0&&!am.l.slice(0,ult+1).includes(null);
+  const bien=r&&am.fin==='mal'?armMejor()[1]:am.rev;
+  const col=i=>r&&am.fin!=='mal'?' right':bien>=0?(i<bien?' right':' wrong'):'';
+  const linea=am.l.slice(0,ult+1).map((k,i)=>k===null?'<span class="arm-h" role="img" aria-label="hueco"></span>':`<button type="button" class="arm-w${col(i)}" data-pre="quita" data-k="${i}" ${r?'disabled':''}>${esc(am.b[k])}</button>`).join('');
+  const otra=r&&am.fin!=='mal'&&armTxt().slice(0,ult+1).join(' ')!==x.ok[0].join(' ');
+  return `<div class="quiz-card"><div class="quiz-sub">Convierte la frase en pregunta. Sobran palabras.</div>
+    <div class="pre-af" lang="en">${esc(x.af)}</div>
+    <div class="quiz-prompt eng-fr">${esc(x.tr)}</div>
+    <div class="arm-l" lang="en" role="group" aria-label="Tu pregunta">${linea}</div>
+    ${r?`<div class="reveal" style="text-align:left"><div class="edtag" role="status"><b>${{bien:'Correcto.',tarde:'Ahora sí.',mal:'No era así.'}[am.fin]}</b>${am.fin==='tarde'?' Cuenta como fallada, porque vale el primer intento sin ayuda.':''}${otra?' Tu orden también vale. La pregunta grabada va así:':''}</div>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:14px">${tr.fase||recViva?'':sayBtn(x.en)}<b lang="en">${esc(x.en)}</b></div>${errSon(x)}
+      <div class="note"><b>${esc(PRE_G[x.g])}.</b> ${esc(x.nota)}</div>${preMic()}</div>`
+    :`<div class="arm-b" lang="en" role="group" aria-label="Palabras para elegir">${am.b.map((y,k)=>{const ido=am.l.includes(k);return `<button type="button" class="arm-w${ido?' ido':''}" data-pre="pone" data-k="${k}" ${ido?'disabled':''}>${esc(y)}</button>`}).join('')}</div>
+      ${quiz.vez?carita():''}<div class="hab-est" role="status">${esc(quiz.msg)}</div>
+      <div class="options" style="margin-top:4px"><button type="button" class="btn primary hab-go" data-pre="rev" ${lleno?'':'disabled'}>Revisar</button></div>
+      <div style="display:flex;justify-content:space-around;margin-top:12px"><button type="button" class="linkbtn" data-pre="ayuda">Ayuda</button><button type="button" class="linkbtn" data-pre="vacia" ${ult<0?'disabled':''}>Empezar de nuevo</button></div>
+      <div class="quiz-sub" style="margin-top:12px">Has visto ${n} de ${PRE.size}.</div>`}
+  </div>`;
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-pre]');if(!b||b.disabled||state.tab!=='quiz'||!prV.in||quiz.mode!=='pre'||!quiz.cur||quiz.answered)return;
+  const a=b.dataset.pre,k=+b.dataset.k;
+  if(a==='pone'){const i=am.l.indexOf(null);if(i<0||am.l.includes(k))return;am.l[i]=k;am.rev=-1;quiz.msg=''}
+  else if(a==='quita'){am.l[k]=null;am.rev=-1;quiz.msg=am.l.slice(k+1).every(y=>y===null)?'':'Toca la palabra que va en el hueco.'}
+  else if(a==='vacia'){am.l=am.l.map(()=>null);am.rev=-1;quiz.msg=''}
+  else if(a==='ayuda')preAyuda();
+  else if(a==='rev'){preRevisa();if(quiz.answered)return}
+  renderQuiz();
+});
+
 /* ---------- Bubu y Lucky ---------- */
 // Dibujos aprobados por el usuario el 31-12-2026 (claude/mascota-bubu.md y mascota-lucky.md): no cambiarlos sin su aprobación.
 // m: saluda, celebra (acierto), piensa (error; nunca triste) o duerme (día libre). Siempre sobre un fondo de color: en el violeta oscuro se pierden.
@@ -1774,13 +1944,13 @@ function lucky(m){
 const PR_G=[
   ['Hablar','#FF8FA3','#46293F',['hab','sit','trad']],
   ['Entrenar el oído','#6FB4FF','#22355A',['pares','hue','num','real']],
-  ['Armar bien las frases','#FFC457','#453A2B',['err','arm']],
+  ['Armar bien las frases','#FFC457','#453A2B',['err','arm','pre']],
   ['Pronunciar','#35D0C8','#1B3F49',['phon','acento']],
   ['Palabras y verbos','#B9A3FF','#373058',['cards','eng','phr','verbs','concept']]];
 // Ejercicio: [nombre, de qué se trata].
 const PR_EJ={hab:['Hablar','Lee una frase y mira qué se te entiende'],sit:['Situaciones','Frases para clientes y conversar'],trad:['Traducir hablando','Del español al inglés, con tu voz'],
   pares:['Pares mínimos','¿Cuál de las dos oyes?'],hue:['Completar la palabra','Escribe la que falta'],num:['Números y montos','Montos, fechas y plazos'],real:['Habla real','Gonna, wanna y frases rápidas'],
-  err:['Errores típicos','Elige la frase bien dicha'],arm:['Armar la frase','Ordena las palabras'],
+  err:['Errores típicos','Elige la frase bien dicha'],arm:['Armar la frase','Ordena las palabras'],pre:['Preguntar bien','Convierte la frase en pregunta'],
   phon:['Elige la pronunciación','¿Cómo suena esta palabra?'],acento:['Acento','Toca la sílaba más fuerte'],
   cards:['Tarjetas','¿La sabes o la repasas?'],eng:['Palabras engañosas','Se parecen, pero no son'],phr:['Verbos con partícula','Put off, find out…'],verbs:['Pasado de verbos','Regulares e irregulares'],concept:['Conceptos jurídicos','¿Qué concepto es?']};
 const prHay=m=>m!=='trad'||ROL_MIC, prGrupo=m=>PR_G.find(g=>g[3].includes(m));
@@ -1802,7 +1972,7 @@ function prInicia(){
 function prAvance(m){
   const bien=(v,M)=>[Object.keys(v).filter(k=>M.has(k)&&v[k]===1).length,M.size];
   if(PR_SUMA.includes(m))return [Math.min(pr.n[m]||0,PR_META),PR_META];
-  return m==='eng'?bien(eng,ENG):m==='phr'?bien(phV,PHR):m==='err'?bien(errV,ERR):m==='trad'?bien(tradV,TRAD):m==='hue'?bien(hueV,HUE):m==='arm'?bien(armV,ARM)
+  return m==='eng'?bien(eng,ENG):m==='phr'?bien(phV,PHR):m==='err'?bien(errV,ERR):m==='trad'?bien(tradV,TRAD):m==='hue'?bien(hueV,HUE):m==='arm'?bien(armV,ARM):m==='pre'?bien(preV,PRE)
     :m==='sit'?[[...SIT.keys()].filter(k=>sitF(k).m===1).length,SIT.size]:[HR_L.filter(x=>hr.rec[x.id]===1||hr.fue[x.id]===1).length,HR_L.length];
 }
 // Una estrella con un cuarto de la meta, dos con seis décimos y tres con nueve décimos. Devuelve true si ganó una.
@@ -1965,12 +2135,13 @@ function renderPortada(){
 }
 
 /* ---------- práctica: preguntas ---------- */
-let quiz={mode:'cards',src:'all',dif:'',cur:null,ok:0,bad:0,missed:[],revealed:false,answered:false,opts:[],reviewOnly:false,cl:'',st:'',par:'',ac:'',num:'',nr:'',eng:'',err:'',txt:'',msg:'',oyo:false,antes:'',hue:'',vez:0,val:0,phr:'',paso:0,arm:''};
+let quiz={mode:'cards',src:'all',dif:'',cur:null,ok:0,bad:0,missed:[],revealed:false,answered:false,opts:[],reviewOnly:false,cl:'',st:'',par:'',ac:'',num:'',nr:'',eng:'',err:'',txt:'',msg:'',oyo:false,antes:'',hue:'',vez:0,val:0,phr:'',paso:0,arm:'',pre:''};
 function quizPool(){
   if(quiz.mode==='num')return quiz.reviewOnly?numFallados().map(numDe):[numDe(numNuevo())];
   if(quiz.mode==='err')return [...ERR.values()].filter(x=>(!quiz.err||x.g===quiz.err)&&(!quiz.reviewOnly||quiz.missed.includes(x.id)));
   if(quiz.mode==='hue')return [...HUE.values()].filter(x=>(!quiz.hue||x.g===quiz.hue)&&(!quiz.reviewOnly||quiz.missed.includes(x.id)));
   if(quiz.mode==='arm')return [...ARM.values()].filter(x=>(!quiz.arm||x.g===quiz.arm)&&(!quiz.reviewOnly||quiz.missed.includes(x.id)));
+  if(quiz.mode==='pre')return [...PRE.values()].filter(x=>(!quiz.pre||x.g===quiz.pre)&&(!quiz.reviewOnly||quiz.missed.includes(x.id)));
   if(quiz.mode==='trad')return [...TRAD.values()].filter(x=>(!quiz.err||x.g===quiz.err)&&(!quiz.reviewOnly||quiz.missed.includes(x.id)));
   if(quiz.mode==='pares'){const ids=new Set(quiz.missed);return pares().filter(p=>(!quiz.par||p.k===quiz.par)&&(!quiz.reviewOnly||ids.has(p.id)))}
   let items=quiz.mode==='concept'?DATA.concepts:allItems();
@@ -1992,10 +2163,11 @@ function nextQ(){
   const pool=quizPool();
   if(!pool.length){quiz.cur=null;return}
   if(quiz.mode==='phr'){quiz.answered=false;quiz.revealed=false;return phrSigue(pool)}
-  quiz.cur=quiz.mode==='pares'?parElige(pool):quiz.mode==='eng'?engElige(pool):quiz.mode==='err'?engElige(pool,errV):quiz.mode==='trad'?engElige(pool,tradV):quiz.mode==='hue'?engElige(pool,hueV):quiz.mode==='arm'?engElige(pool,armV):pool[Math.floor(Math.random()*pool.length)];
+  quiz.cur=quiz.mode==='pares'?parElige(pool):quiz.mode==='eng'?engElige(pool):quiz.mode==='err'?engElige(pool,errV):quiz.mode==='trad'?engElige(pool,tradV):quiz.mode==='hue'?engElige(pool,hueV):quiz.mode==='arm'?engElige(pool,armV):quiz.mode==='pre'?engElige(pool,preV):pool[Math.floor(Math.random()*pool.length)];
   quiz.revealed=false;quiz.answered=false;quiz.oyo=false;quiz.txt=quiz.msg='';quiz.vez=quiz.val=0;
   if(quiz.mode==='trad'){quiz.antes=quiz.cur.id;return tradNueva()}
   if(quiz.mode==='arm'){quiz.antes=quiz.cur.id;return armNueva()}
+  if(quiz.mode==='pre'){quiz.antes=quiz.cur.id;return preNueva()}
   if(quiz.mode==='hue'){quiz.antes=quiz.cur.id;quiz.ans=quiz.cur.en;return}
   if(quiz.mode==='num'){quiz.antes=quiz.cur.id;quiz.ans=quiz.cur.fig;quiz.opts=shuffle([quiz.ans,...numAlt(quiz.cur)]);return}
   if(quiz.mode==='pares'){quiz.antes=quiz.cur.id;quiz.ans=quiz.cur.l[Math.random()<.5?0:1].w}
@@ -2021,6 +2193,7 @@ function mark(ok){
   if(quiz.mode==='trad'){tradV[quiz.cur.id]=ok?1:0;save(K_TRAD,tradV)}
   if(quiz.mode==='hue'){hueV[quiz.cur.id]=ok?1:0;save(K_HUE,hueV)}
   if(quiz.mode==='arm'){armV[quiz.cur.id]=ok?1:0;save(K_ARM,armV)}
+  if(quiz.mode==='pre'){preV[quiz.cur.id]=ok?1:0;save(K_PRE,preV)}
   ejCuenta(quiz.mode);
   if(!ok){if(!quiz.missed.includes(quiz.cur.id))quiz.missed.push(quiz.cur.id);repFalla(quiz.cur.id)}
   if(ok&&quiz.reviewOnly)quiz.missed=quiz.missed.filter(x=>x!==quiz.cur.id);
@@ -2044,7 +2217,7 @@ function renderQuiz(){
     $('#main').innerHTML=hrEn()?hrHTML():sitHTML();prTras();
     return hrEn()?hrBind():undefined;
   }
-  if(!c){body=`<div class="empty">${quiz.reviewOnly?(quiz.mode==='num'?'No quedan números fallados.':quiz.mode==='pares'?'No quedan pares fallados.':['err','trad','hue','arm'].includes(quiz.mode)?'No quedan frases falladas.':quiz.mode==='phr'?'No quedan verbos fallados.':'No quedan palabras falladas.')+' Buen trabajo.':'No hay palabras en esta selección.'}</div>`}
+  if(!c){body=`<div class="empty">${quiz.reviewOnly?(quiz.mode==='num'?'No quedan números fallados.':quiz.mode==='pares'?'No quedan pares fallados.':['err','trad','hue','arm','pre'].includes(quiz.mode)?'No quedan frases falladas.':quiz.mode==='phr'?'No quedan verbos fallados.':'No quedan palabras falladas.')+' Buen trabajo.':'No hay palabras en esta selección.'}</div>`}
   else if(quiz.mode==='pares')body=parHTML(c);
   else if(quiz.mode==='num')body=numHTML(c);
   else if(quiz.mode==='eng')body=engHTML(c);
@@ -2052,6 +2225,7 @@ function renderQuiz(){
   else if(quiz.mode==='err')body=errHTML(c);
   else if(quiz.mode==='hue')body=hueHTML(c);
   else if(quiz.mode==='arm')body=armHTML(c);
+  else if(quiz.mode==='pre')body=preHTML(c);
   else if(quiz.mode==='trad')body=tradHTML(c);
   else if(quiz.mode==='acento')body=acentoHTML(c);
   else if(quiz.mode==='cards'){
@@ -2075,15 +2249,15 @@ function renderQuiz(){
       ${quiz.answered?`<div class="reveal">${isV?`<div style="display:flex;justify-content:center"><div class="pron">${sayBtn(c.ps||c.p.split(' / ').join(', '))}<span class="phon">${esc(c.p)}: ${senas(c.pf,c.pi)}</span>${ipaSpan(c.pi)}</div></div><div class="es">Participio: ${esc(c.pt)} (<span class="son">${senas(c.ptf,c.pti)}</span>)</div><div class="edtag">${ED[c.tag]||''}</div>`:`<div style="display:flex;justify-content:center">${pron(qPh(c),c.t==='verbs'?c.bi:c.i,c.t==='verbs'?(c.bs||c.b):spokenOf(c))}</div><div class="es">${esc(c.es)}</div>${c.ex&&c.ex!==c.en?exLine(c.ex):''}`}</div>`:''}
     </div>`;
   }
-  const filtros=`<div class="filters">${quiz.mode==='eng'?`<select id="qeng" aria-label="Tema de las frases"><option value="">Todos los temas</option>${Object.entries(ENG_T).map(([k,t])=>`<option value="${k}" ${quiz.eng===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='phr'?`<select id="qphr" aria-label="Tema de los verbos"><option value="">Todos los temas</option>${Object.entries(PHR_G).map(([k,t])=>`<option value="${k}" ${quiz.phr===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${['err','trad'].includes(quiz.mode)?`<select id="qerr" aria-label="${quiz.mode==='err'?'Tipo de error':'Tema de las frases'}" ${quiz.mode==='trad'&&(tr.fase||recViva)?'disabled':''}><option value="">${quiz.mode==='err'?'Todos los errores, mezclados':'Todas las frases, mezcladas'}</option>${Object.entries(ERR_G).map(([k,t])=>`<option value="${k}" ${quiz.err===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='arm'?`<select id="qarm" style="flex-basis:100%" aria-label="Tipo de orden"><option value="">Todas las frases, mezcladas</option>${Object.entries(ARM_G).map(([k,t])=>`<option value="${k}" ${quiz.arm===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='hue'?`<select id="qhue" style="flex-basis:100%" aria-label="Tipo de palabra que falta"><option value="">Todas las palabras, mezcladas</option>${Object.entries(HUE_G).map(([k,t])=>`<option value="${k}" ${quiz.hue===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='num'?`<select id="qnum" aria-label="Qué practicar">${NUM_T.map(([k,t])=>`<option value="${k}" ${quiz.num===k?'selected':''}>${t}</option>`).join('')}</select><select id="qnr" aria-label="Cómo responder"><option value="">Elegir la respuesta</option><option value="w" ${quiz.nr==='w'?'selected':''}>Escribirla</option></select>`:''}${quiz.mode==='pares'?`<select id="qpar" aria-label="Sonidos a comparar"><option value="">Todos los sonidos, mezclados</option>${Object.entries(PARES).map(([k,[t]])=>`<option value="${k}" ${quiz.par===k?'selected':''}>${esc(t)}${oidoPct(k)===null?'':' · '+oidoPct(k)+'%'}</option>`).join('')}</select>`:''}${quiz.mode==='acento'?`<select id="qac" style="flex-basis:100%" aria-label="Qué practicar">${AC_TIPOS.map(([k,t])=>`<option value="${k}" ${quiz.ac===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${['cards','phon'].includes(quiz.mode)||(quiz.mode==='acento'&&!['nv','fam'].includes(quiz.ac))?`<select id="qsrc" aria-label="Palabras a practicar">${srcs.map(([k,l])=>`<option value="${k}" ${quiz.src===k?'selected':''}>${l}</option>`).join('')}</select>`:''}${quiz.mode==='concept'||(quiz.src==='jur'&&['cards','phon'].includes(quiz.mode))?classSelect('qcl',quiz.cl):''}${!['concept','pares','num','eng','phr','err','trad','hue','arm'].includes(quiz.mode)?difSelect('qdif',quiz.dif):''}${['pares','num','err','trad','hue','arm'].includes(quiz.mode)?'':statusSelect('qst',quiz.st)}</div>`;
+  const filtros=`<div class="filters">${quiz.mode==='eng'?`<select id="qeng" aria-label="Tema de las frases"><option value="">Todos los temas</option>${Object.entries(ENG_T).map(([k,t])=>`<option value="${k}" ${quiz.eng===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='phr'?`<select id="qphr" aria-label="Tema de los verbos"><option value="">Todos los temas</option>${Object.entries(PHR_G).map(([k,t])=>`<option value="${k}" ${quiz.phr===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${['err','trad'].includes(quiz.mode)?`<select id="qerr" aria-label="${quiz.mode==='err'?'Tipo de error':'Tema de las frases'}" ${quiz.mode==='trad'&&(tr.fase||recViva)?'disabled':''}><option value="">${quiz.mode==='err'?'Todos los errores, mezclados':'Todas las frases, mezcladas'}</option>${Object.entries(ERR_G).map(([k,t])=>`<option value="${k}" ${quiz.err===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='arm'?`<select id="qarm" style="flex-basis:100%" aria-label="Tipo de orden"><option value="">Todas las frases, mezcladas</option>${Object.entries(ARM_G).map(([k,t])=>`<option value="${k}" ${quiz.arm===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='pre'?`<select id="qpre" style="flex-basis:100%" aria-label="Tipo de pregunta" ${tr.fase||recViva?'disabled':''}><option value="">Todas las preguntas, mezcladas</option>${Object.entries(PRE_G).map(([k,t])=>`<option value="${k}" ${quiz.pre===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='hue'?`<select id="qhue" style="flex-basis:100%" aria-label="Tipo de palabra que falta"><option value="">Todas las palabras, mezcladas</option>${Object.entries(HUE_G).map(([k,t])=>`<option value="${k}" ${quiz.hue===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${quiz.mode==='num'?`<select id="qnum" aria-label="Qué practicar">${NUM_T.map(([k,t])=>`<option value="${k}" ${quiz.num===k?'selected':''}>${t}</option>`).join('')}</select><select id="qnr" aria-label="Cómo responder"><option value="">Elegir la respuesta</option><option value="w" ${quiz.nr==='w'?'selected':''}>Escribirla</option></select>`:''}${quiz.mode==='pares'?`<select id="qpar" aria-label="Sonidos a comparar"><option value="">Todos los sonidos, mezclados</option>${Object.entries(PARES).map(([k,[t]])=>`<option value="${k}" ${quiz.par===k?'selected':''}>${esc(t)}${oidoPct(k)===null?'':' · '+oidoPct(k)+'%'}</option>`).join('')}</select>`:''}${quiz.mode==='acento'?`<select id="qac" style="flex-basis:100%" aria-label="Qué practicar">${AC_TIPOS.map(([k,t])=>`<option value="${k}" ${quiz.ac===k?'selected':''}>${t}</option>`).join('')}</select>`:''}${['cards','phon'].includes(quiz.mode)||(quiz.mode==='acento'&&!['nv','fam'].includes(quiz.ac))?`<select id="qsrc" aria-label="Palabras a practicar">${srcs.map(([k,l])=>`<option value="${k}" ${quiz.src===k?'selected':''}>${l}</option>`).join('')}</select>`:''}${quiz.mode==='concept'||(quiz.src==='jur'&&['cards','phon'].includes(quiz.mode))?classSelect('qcl',quiz.cl):''}${!['concept','pares','num','eng','phr','err','trad','hue','arm','pre'].includes(quiz.mode)?difSelect('qdif',quiz.dif):''}${['pares','num','err','trad','hue','arm','pre'].includes(quiz.mode)?'':statusSelect('qst',quiz.st)}</div>`;
   $('#main').innerHTML=`${prCab(filtros)}
     ${body}
-    ${c&&!['pares','num','err','trad','hue','arm'].includes(quiz.mode)&&(quiz.revealed||quiz.answered)?`<div class="row-actions" style="justify-content:center">${learnBtn(c.id)}</div>`:''}
-    <div class="score"><span>Correctas: ${quiz.ok} · ${['pares','num','err','trad','hue','arm'].includes(quiz.mode)?'Falladas':'Por repasar'}: ${quiz.bad}</span>
-      ${quizMissed()||quiz.reviewOnly?`<button type="button" class="linkbtn" data-q="review">${quiz.reviewOnly?'Practicar todas':(['pares','num','phr'].includes(quiz.mode)?'Repetir fallados (':['err','trad','hue','arm'].includes(quiz.mode)?'Repetir falladas (':'Repasar falladas (')+quizMissed()+')'}</button>`:''}</div>
-    ${c&&quiz.answered&&quiz.mode!=='trad'?hoja(hojaBtn('data-q="next"',sigTxt())):c&&quiz.mode==='trad'&&quiz.answered&&!tr.fase&&!recViva?hoja(hojaBtn('data-trad="sig"','Siguiente')):''}`;
+    ${c&&!['pares','num','err','trad','hue','arm','pre'].includes(quiz.mode)&&(quiz.revealed||quiz.answered)?`<div class="row-actions" style="justify-content:center">${learnBtn(c.id)}</div>`:''}
+    <div class="score"><span>Correctas: ${quiz.ok} · ${['pares','num','err','trad','hue','arm','pre'].includes(quiz.mode)?'Falladas':'Por repasar'}: ${quiz.bad}</span>
+      ${quizMissed()||quiz.reviewOnly?`<button type="button" class="linkbtn" data-q="review">${quiz.reviewOnly?'Practicar todas':(['pares','num','phr'].includes(quiz.mode)?'Repetir fallados (':['err','trad','hue','arm','pre'].includes(quiz.mode)?'Repetir falladas (':'Repasar falladas (')+quizMissed()+')'}</button>`:''}</div>
+    ${c&&quiz.answered&&quiz.mode!=='trad'&&!(quiz.mode==='pre'&&(tr.fase||recViva))?hoja(hojaBtn('data-q="next"',sigTxt())):c&&quiz.mode==='trad'&&quiz.answered&&!tr.fase&&!recViva?hoja(hojaBtn('data-trad="sig"','Siguiente')):''}`;
   const s=$('#qsrc');if(s)s.onchange=e=>{quiz.src=e.target.value;quiz.cur=null;renderQuiz()};
-  [['qdif','dif'],['qcl','cl'],['qst','st'],['qpar','par'],['qac','ac'],['qnum','num'],['qnr','nr'],['qeng','eng'],['qphr','phr'],['qerr','err'],['qhue','hue'],['qarm','arm']].forEach(([id,k])=>{const el=$('#'+id);if(el)el.onchange=e=>{quiz[k]=e.target.value;quiz.cur=null;renderQuiz()}});
+  [['qdif','dif'],['qcl','cl'],['qst','st'],['qpar','par'],['qac','ac'],['qnum','num'],['qnr','nr'],['qeng','eng'],['qphr','phr'],['qerr','err'],['qhue','hue'],['qarm','arm'],['qpre','pre']].forEach(([id,k])=>{const el=$('#'+id);if(el)el.onchange=e=>{quiz[k]=e.target.value;quiz.cur=null;renderQuiz()}});
   const nt=$('#numTxt');if(nt){nt.oninput=()=>{quiz.txt=nt.value;$('#numMsg').textContent=quiz.msg=''};nt.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();quizAction('q','rev')}}}
   const ht=$('#hueTxt');if(ht){ht.oninput=()=>{quiz.txt=ht.value;if(!quiz.vez)$('#hueMsg').textContent=quiz.msg=''};ht.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();quizAction('q','rev')}};
     // Volver a escuchar sin que se cierre el teclado.
@@ -2510,7 +2684,7 @@ function hoyDomina(id){
 }
 // Las falladas en Práctica entran al repaso y tocan mañana. Los conceptos no (se practica el significado) ni los pares mínimos y los números (se practica el oído). Tampoco Errores típicos ni Traducir hablando: son frases, no palabras.
 function repFalla(id){
-  if(/^(concepto|par|num|err|trad|hue|arm):/.test(id))return;
+  if(/^(concepto|par|num|err|trad|hue|arm|pre):/.test(id))return;
   hoyDia();rep.v[id]=[0,diaMas(PLAZOS[0])];
   if(rep.dia.cola.includes(id)&&!rep.dia.fal.includes(id))rep.dia.fal.push(id);
   repSave();
@@ -2544,7 +2718,7 @@ function sonidoHoy(){
 }
 // Ejercicio del día: uno distinto cada día. Es un extra: no se exige para el ✓. Sin los del podcast: el usuario los hace cuando quiere.
 // rep.dia.ej: m (el que toca) y n (respuestas de hoy en cada uno). reg.e: 1 si completó alguno.
-const HOY_EJ=10, EJ_DIA={pares:['Pares mínimos','Suena una palabra y eliges cuál de las dos fue.'],eng:['Palabras engañosas','Se parecen al español, pero significan otra cosa. Lees una frase y eliges qué quiere decir.'],err:['Errores típicos','Lees una frase en español y eliges cómo se dice bien en inglés.'],acento:['Acento','Tocas la sílaba que suena más fuerte.'],num:['Números y montos','Suena un monto, una fecha o un plazo y eliges cuál fue.'],real:['Habla real','Suena una frase dicha rápido y eliges cuál fue.'],hue:['Completar la palabra','Suena una frase y escribes la palabra que falta.'],sit:['Situaciones','Lees un momento de una conversación y dices la frase en inglés, de memoria.'],phr:['Verbos con partícula','Cinco verbos como "put off" o "find out": eliges qué significan y después completas una frase con cada uno.'],arm:['Armar la frase','Lees una frase en español y ordenas las palabras en inglés.']};
+const HOY_EJ=10, EJ_DIA={pares:['Pares mínimos','Suena una palabra y eliges cuál de las dos fue.'],eng:['Palabras engañosas','Se parecen al español, pero significan otra cosa. Lees una frase y eliges qué quiere decir.'],err:['Errores típicos','Lees una frase en español y eliges cómo se dice bien en inglés.'],acento:['Acento','Tocas la sílaba que suena más fuerte.'],num:['Números y montos','Suena un monto, una fecha o un plazo y eliges cuál fue.'],real:['Habla real','Suena una frase dicha rápido y eliges cuál fue.'],hue:['Completar la palabra','Suena una frase y escribes la palabra que falta.'],sit:['Situaciones','Lees un momento de una conversación y dices la frase en inglés, de memoria.'],phr:['Verbos con partícula','Cinco verbos como "put off" o "find out": eliges qué significan y después completas una frase con cada uno.'],arm:['Armar la frase','Lees una frase en español y ordenas las palabras en inglés.'],pre:['Preguntar bien','Lees una frase en inglés y la conviertes en pregunta tocando palabras.']};
 function ejDia(){
   hoyDia();const l=Object.keys(EJ_DIA),h=new Date(),d=rep.dia;
   if(!d.ej||!EJ_DIA[d.ej.m]||!esObj(d.ej.n)){const n=Math.round((Date.UTC(h.getFullYear(),h.getMonth(),h.getDate())-Date.UTC(2026,11,31))/864e5);d.ej={m:l[(n%l.length+l.length)%l.length],n:{}}}
@@ -2560,7 +2734,7 @@ function ejCuenta(m){
 }
 function ejAbre(){
   const m=ejDia().m;
-  Object.assign(quiz,{mode:m,cur:null,reviewOnly:false,src:'all',dif:'',st:'',par:'',ac:'',num:'',eng:'',err:'',hue:'',phr:'',arm:''});
+  Object.assign(quiz,{mode:m,cur:null,reviewOnly:false,src:'all',dif:'',st:'',par:'',ac:'',num:'',eng:'',err:'',hue:'',phr:'',arm:'',pre:''});
   if(m==='real'){hr.e='rec';hrV.fal=false;hrLista();if(!hrV.L.length){hr.g=hr.t='';hrLista()}hrSave()}
   if(m==='sit'){if(sitOidas().length)sitAbre('mez','mem');else{sv.g='';sitNueva()}}
   hoyV.ses=hoyV.de=false;hoyV.ej=true;state.tab='quiz';
@@ -2730,7 +2904,7 @@ function jgAviso(){
 // Lo avanzado que no quedó anotado por día.
 function jgCredito(){
   const b=v=>Object.values(v).filter(x=>x===1).length,frases=Object.values(rep.reg).reduce((a,r)=>a+(+r.h||0),0);
-  const bien=[eng,phV,errV,tradV,hueV,armV,hr.rec,hr.fue].reduce((a,v)=>a+b(v),0)+Object.values(sitV.f).filter(x=>x&&x.m===1).length+suma(ej.com);
+  const bien=[eng,phV,errV,tradV,hueV,armV,preV,hr.rec,hr.fue].reduce((a,v)=>a+b(v),0)+Object.values(sitV.f).filter(x=>x&&x.m===1).length+suma(ej.com);
   const sumas=PR_SUMA.reduce((a,m)=>a+Math.max(0,(pr.n[m]||0)-(m==='hab'?frases:0)),0);
   return (bien+sumas)*PTS.si+learned.size*20+suma(pr.e)*PTS.est+EPISODES.filter(e=>epSt(e.id).done).length*30;
 }
@@ -2778,7 +2952,7 @@ const jgd=$('#jgdlg');
 const jgPend=()=>jg.ci!==diaMas(0)&&completo(rep.reg[diaMas(0)]);
 function jgAbre(html){
   const col=['#FFD94F','#FF8FA3','#6FB4FF','#35D0C8','#B9A3FF','#FF9F5A'],az=(a,b)=>a+Math.random()*(b-a);
-  jgd.innerHTML=`<div class="ci"><div class="ci-c">${html}</div></div><div class="conf" aria-hidden="true">${Array.from({length:70},(_,k)=>`<i style="--x:${az(0,100).toFixed(1)}%;--w:${az(9,16).toFixed(0)}px;--k:${col[k%6]};--t:${az(2.2,3.8).toFixed(2)}s;--d:${az(0,1.1).toFixed(2)}s;--dx:${az(-70,70).toFixed(0)}px;--g:${az(-900,900).toFixed(0)}deg"></i>`).join('')}</div>`;
+  jgd.innerHTML=`<div class="ci"><div class="ci-c">${html}</div></div><div class="cnfti" aria-hidden="true">${Array.from({length:70},(_,k)=>`<i style="--x:${az(0,100).toFixed(1)}%;--w:${az(9,16).toFixed(0)}px;--k:${col[k%6]};--t:${az(2.2,3.8).toFixed(2)}s;--d:${az(0,1.1).toFixed(2)}s;--dx:${az(-70,70).toFixed(0)}px;--g:${az(-900,900).toFixed(0)}deg"></i>`).join('')}</div>`;
   fugazQuita();if(!jgd.open){jgd.showModal?jgd.showModal():jgd.setAttribute('open','')}
 }
 function jgCierre(){
@@ -4205,7 +4379,7 @@ ord10|This [room|bedroom] is not [big|large] enough`.split('\n').map(l=>{const [
   return ['trad:'+k,t.split(/\[(.*?)\]/).reduce((a,p,n)=>n%2?a.flatMap(x=>p.split('|').map(y=>x+y)):a.map(x=>x+p),['']).map(x=>x.replace(/\s+/g,' ').trim())]})
   .reduce((m,[k,l])=>m.set(k,[...(m.get(k)||[]),...l]),new Map())); // una frase puede ocupar varias líneas
 let tradV=load(K_TRAD,{});if(!esObj(tradV))tradV={}; // clave → 1 si la última vez acertó, 0 si no
-const tradEn=()=>state.tab==='quiz'&&prV.in&&quiz.mode==='trad';
+const tradEn=()=>state.tab==='quiz'&&prV.in&&(quiz.mode==='trad'||(quiz.mode==='pre'&&quiz.answered)); // Preguntar bien usa la misma escucha, después de armar la pregunta
 // fase: tono, abre, oye. res: lo que se marcó del último intento. vez: intentos de esta frase. pte: el primer intento salió mal y se puede corregir a mano.
 let tr={turno:0,fase:'',msg:'',res:null,vez:0,pte:false,dict:false};
 function tradNueva(){tr.turno++;Object.assign(tr,{fase:'',msg:'',res:null,vez:0,pte:false})}
@@ -4229,7 +4403,8 @@ function tradJuzga(x,dicho,sueltas){
 function tradEvalua(texto){
   const x=quiz.cur,r=tr.res=tradJuzga(x,texto);tr.msg='';tr.vez++;
   // Cuenta solo el primer intento; después de ver la respuesta ya se está repitiendo.
-  prV.it=x.id;if(!quiz.answered){quiz.answered=true;tr.pte=!r.ok;mark(r.ok)}else anima(r.ok,'trad',x.id)
+  prV.it=x.id;if(quiz.mode==='pre'){setTimeout(preVe,60);return anima(r.ok,'pre',x.id)} // ahí la voz es opcional: anima, pero no cambia la cuenta ni suma puntos
+  if(!quiz.answered){quiz.answered=true;tr.pte=!r.ok;mark(r.ok)}else anima(r.ok,'trad',x.id)
 }
 /* micrófono: las mismas reglas de Hablar (soltar el audio, tono, 0,4 s, reconocedor nuevo que termina solo) */
 function tradOye(){
@@ -4289,7 +4464,7 @@ function tradHTML(x){
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-trad]');if(!b||!tradEn()||!quiz.cur)return;
   if(tr.fase||recViva)return toast('Espera a que termine la escucha.');
-  const k=b.dataset.trad,arriba=()=>{const c=$('.quiz-card');if(c)window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-topAlto()-12))};
+  const k=b.dataset.trad,arriba=()=>{const p=$('#preMic');if(p)return window.scrollTo(0,Math.max(0,p.getBoundingClientRect().bottom+scrollY-innerHeight*.7));const c=$('.quiz-card');if(c)window.scrollTo(0,Math.max(0,c.getBoundingClientRect().top+scrollY-topAlto()-12))};
   if(k==='oye'){tradOye();return arriba()}
   if(k==='rev'){const t=$('#tradTxt').value.trim();if(!t){$('#tradTxt').focus();return}tradEvalua(t)}
   else if(k==='ver'){if(quiz.answered)return;tr.msg='Escúchala y después dila tú.';quiz.answered=true;mark(false)}
@@ -4357,7 +4532,8 @@ const EXT=[["audio/extra-1-v1.mp3", 1460880, "success\t5184\nexit\t4464\nsensibl
   ["audio/extra-4-v1.mp3", 202608, "life is hard sometimes\t9648\nmy sister is a nurse\t8496\nhealth is more important than money\t11520\ni don't have a car\t6480\ni'll see you next week\t8352\ni wash my hands before lunch\t11376\nshe goes to work by bus\t9792\ni'll be there in an hour\t7488\nenglish is not difficult\t9360\nwe have dinner at eight\t7776\ni like coffee very much\t9360\nshe always arrives late\t9072\nwhat time does the store open\t10224\ndo you know where the bank is\t9072\nwe stayed in a very nice hotel\t10800\ni finished the report yesterday\t10368\nshe speaks english very well\t9936\nplease turn it off\t6624\nwhen is your brother coming\t9360\nthis room is not big enough\t9216\nwash\t4176\nwashes\t5184\nwashed\t4176\nwashing\t4752"],
   ["audio/extra-5-v1.mp3", 1005552, "hi, i'm sebastián. it's nice to meet you\t15264\nthanks for making the time today\t9648\ni'm a lawyer, and i work with companies in chile\t16272\ni'll be your main contact from now on\t12672\nwe spoke on the phone last week\t10512\ncan i get you some coffee or water\t10944\ndid you have any trouble finding the office\t13680\nare you ready to get started\t9648\nso, how can i help you\t9216\nwhat are you hoping to get out of this\t11088\ncan you walk me through what happened\t11088\nwhen did this start\t7632\nwhat's your biggest concern right now\t11088\nhave you already tried anything\t9648\nwho else is involved\t8496\nlet me make sure i understand\t9360\nlet me put it another way\t8640\nin other words, you have two options\t12096\nthe short answer is yes\t9216\nit's easier than it sounds\t8928\nlet me give you an example\t9360\nthis is the most important part\t11808\ndoes that make sense\t7344\nstop me if you have any questions\t11952\ncould you send me a copy of that\t10512\ni'm going to need a few documents\t11088\ndo you have that in writing\t9216\nan email with the details is fine\t11520\nis there anything else i should know\t11088\ncan you send it by the end of the day\t11808\na photo from your phone works too\t11232\ni haven't received the file yet\t10944\ni'll have it ready by thursday\t9648\nwhen do you need it by\t7776\nthat doesn't give us much time\t10368\ni need a couple more days\t9792\nhere's what happens next\t9360\ni'll keep you posted\t7776\ndoes tuesday morning work for you\t10368\nlet's talk again next week\t10080\nthat's a good question\t7776\ni don't want to guess. let me check\t12240\ni'm not sure, but i can find out\t11376\ni'll get back to you tomorrow\t9504\ni'd have to look into that\t9072\ni don't have that information with me\t10944\nit depends on a few things\t9792\nlet me ask someone on my team\t9504\nis there anything else you'd like to cover\t12960\nlet's go over what we agreed on\t10512\ni'll send you a summary by email\t10368\nif anything comes up, just call me\t11232\ni think that's everything for today\t10656\nthank you for your patience\t8640\nit was a pleasure talking with you\t9936\nwe'll be in touch soon\t7920\nhey, how's it going\t7488\npretty good, thanks. how about you\t10944\nlong time no see\t6624\nit's great to see you again\t8928\nhow have you been\t6480\ni've been really busy lately\t9072\nhow's your family doing\t8496\nwhat's new with you\t6624\ndid you do anything fun this weekend\t12528\ni just stayed home and relaxed\t10656\nwhat do you do for fun\t8352\nit's a beautiful day today\t8928\nhave you seen any good movies lately\t12240\nhow was your trip\t7344\nthat sounds like a lot of fun\t9792\ni know what you mean\t7056\nare you free on saturday\t8208\ndo you want to get coffee sometime\t10800\nwhat time works for you\t7776\ni can't make it on friday\t8352\nhow about sunday instead\t9072\nlet's meet at the restaurant at seven\t11952\ni'm running ten minutes late\t9936\ni'm looking forward to it\t8640\nsorry, i didn't catch that\t9360\ncould you say that again, please\t10224\ncould you speak a little more slowly\t10512\nwhat does that word mean\t8640\nhow do you spell that\t8064\ndid you say fifteen or fifty\t10512\ni can't hear you very well\t8784\nso we're meeting at nine, right\t10368\ni should get going\t6912\nit was great seeing you\t7632\nhave a great weekend\t7776\ntake care, and say hi to your family\t12528\nsee you tomorrow\t6336\nlet's do this again soon\t9216\nget home safe\t6048\nthanks for everything\t7632\ni want to relax this weekend\t10800\nhey\t3168\nsense\t4176\nhaven't\t4320\ncouple\t3744\nyou'd\t4032\npretty\t3456\nfun\t3744\nsaturday\t4752\nsometime\t5184\nrelax\t5040\nrelaxes\t5616\nrelaxed\t5040\nrelaxing\t5040"],
   ["audio/extra-6-v1.mp3", 1712592, "get back to\t5904\nfollow up\t5040\ncall back\t5040\nlook into\t5184\nfind out\t5328\nfigure out\t5184\ngo over\t4464\npoint out\t4896\nbring up\t4320\nset up\t4464\nput off\t3744\ndeal with\t4320\ncatch up\t4608\nhold on\t4752\ngo ahead\t4896\ncome up\t4032\nget along\t4464\nhang out\t4896\nend up\t4608\nshow up\t4464\nrun into\t4896\nlook forward to\t6192\ncount on\t4752\nturn out\t4896\nwake up\t4320\nget up\t3888\nturn on\t4752\nturn off\t4464\nput on\t4176\ntake off\t4320\nthrow away\t5040\nclean up\t4464\nrun out of\t5040\nlook for\t4320\ntry on\t4752\ngrow up\t4608\ngive up\t4032\nturn down\t5040\nwork out\t4752\nbreak down\t5040\ncalm down\t4896\nthink over\t4752\nslow down\t5328\nget rid of\t4464\ncome up with\t4464\nmove on\t4464\nlet down\t4896\ntake care of\t5184\ncheck in\t4320\ncheck out\t5184\npick up\t4320\ndrop off\t4608\nget on\t4176\nget off\t3744\nfill out\t4752\nsign up\t4608\nwrite down\t4896\ncome back\t4896\nlook around\t5328\npay back\t5904\ni'll get back to you tomorrow with an answer\t12384\ni need to get back to the client today\t11520\nlet me follow up with them next week\t11520\ni'll follow up with an email on monday\t11664\ncan i call you back in ten minutes\t10944\nshe will call me back after lunch\t11088\nwe will look into the problem today\t10368\ncould you look into this charge for me\t9936\nhow did you find out about the meeting\t11376\ni'll find out the price and call you\t10944\ni can't figure out this problem\t10368\nwe need to figure out how to do it\t12096\nlet's go over the report together\t10656\ncan we go over the numbers again\t10656\nshe pointed out two mistakes in the report\t14112\ni'd like to point out one small detail\t12096\nhe didn't bring up the price in the meeting\t11520\ni'll bring up that topic tomorrow\t10224\ncan you set up a meeting for friday\t10800\nwe want to set up a new office in boston\t13104\nwe had to put off the meeting\t8784\nlet's put off the trip until may\t10512\nshe deals with difficult clients every day\t13968\ni'll deal with this problem later\t9792\nlet's have coffee and catch up\t10656\nwe should catch up soon. it's been a long time\t14976\nhold on, i'm looking for my keys\t12384\ncan you hold on for a minute\t9360\ngo ahead, i'm listening\t8208\nyou can go ahead and start without me\t11376\nsomething came up and i can't go\t11088\nthat topic didn't come up in the meeting\t11664\ni get along with my neighbors\t9648\nmy sister and i get along very well\t12672\nwe like to hang out at the beach\t10080\ndo you want to hang out this weekend\t10800\nwe ended up at a small restaurant\t12096\nyou'll end up paying more\t7632\nhe didn't show up for the meeting\t9360\nonly three people showed up yesterday\t12672\ni ran into an old friend yesterday\t12384\ni hope i don't run into my boss here\t12816\ni look forward to our meeting\t9792\nwe look forward to working with you\t10224\nyou can count on me\t7056\nwe are counting on your help\t9072\neverything turned out fine\t9072\ni hope the trip turns out well\t10224\ni usually wake up at six\t10224\ni don't want to wake up at five tomorrow\t11376\ni don't like to get up early\t8928\nshe gets up at seven every day\t11232\ncan you turn on the light\t8640\nplease turn on the computer\t9216\ndon't forget to turn off the light\t11232\nplease turn off your phone during the movie\t12240\nput on your coat. it's cold\t10080\ni need to put on my glasses\t10512\nyou can take off your jacket\t10080\nplease take off your shoes here\t9504\ndon't throw away the receipt\t9360\nthese shoes are old. you can throw them away\t14688\nwe have to clean up the kitchen\t10080\nlet's clean up before they arrive\t10944\nwe ran out of milk\t7488\ni don't want to run out of money\t8496\ni'm looking for my wallet\t8784\nshe is looking for a new job\t9792\ncan i try on these shoes\t9216\nyou should try on the jacket before you buy it\t13968\ni grew up in a small town\t9216\nchildren grow up so fast\t10656\ndon't give up. you are almost there\t10800\nit was difficult, but i didn't give up\t11952\nshe turned down the job offer\t9792\ni had to turn down the invitation\t11664\ndon't worry. everything will work out\t12240\ni hope the plan works out\t9360\nmy car broke down on the way to work\t12384\nthis old machine breaks down every month\t13392\ncalm down. it's not a big problem\t12816\nhe needs a minute to calm down\t9648\ni need time to think it over\t9792\nthink it over and call me on monday\t11664\nplease slow down. i can't understand you\t13968\nyou should slow down near the school\t9936\ni want to get rid of this old chair\t10944\nhow do i get rid of this noise\t10368\nshe came up with a great idea\t10080\nwe need to come up with a better plan\t11808\nlet's move on to the next topic\t11376\nit was a mistake, but it's time to move on\t14400\ni don't want to let you down\t8208\nhe promised to help, but he let us down\t13248\ni'll take care of the tickets\t9792\ndon't worry. i can take care of it\t11808\nwe can check in after three\t9936\nyou need to check in two hours before the flight\t14688\nwhat time do we have to check out\t10944\nwe check out on sunday morning\t10944\ni'll pick you up at the airport\t9936\ncan you pick me up at eight\t9216\ncan you drop me off at the station\t10512\ni need to drop off this package\t10944\nwe got on the wrong bus\t9072\nwhere do i get on the train\t9072\nwe need to get off at the next stop\t11088\nwhere should i get off the bus\t9504\nyou have to fill out this form first\t11376\ni filled out the form yesterday\t9936\ni want to sign up for an english class\t12384\nyou can sign up for free\t8496\nlet me write down your address\t9216\ncan you write it down for me\t8352\nwe will come back next summer\t8784\ncan you come back in an hour\t8928\nwe want to look around the city\t9216\ni'm just looking around, thanks\t10080\ni'll pay you back tomorrow\t8352\ndid he pay you back\t7344\nalong\t4032\ncoat\t3744\njacket\t4896\nkitchen\t4464\nwallet\t4320\npackage\t4752\nrid\t3888\nfigure\t4176\nfigures\t5040\nfigured\t4752\nfiguring\t4896\nhang\t3600\nhangs\t4608\nhung\t3600\nhanging\t4032\nwake\t3888\nwakes\t4176\nwoke\t3888\nwoken\t4176\nwaking\t4464\nclean\t4032\ncleans\t4752\ncleaned\t4176\ncleaning\t4176\npoints\t4320\npointed\t4752\npointing\t4608\nhang your coat here\t6624\nplease clean the table\t8064\nshe pointed at the door\t7344\nlet's walk along the beach\t9360"],
-  ["audio/extra-7-v1.mp3", 1103760, "i bought a small black suitcase\t10944\nthey live in a quiet neighborhood\t10656\nwe had a long and difficult meeting\t11520\nshe drives an old red car\t10224\ni need a cheaper hotel room\t10512\nhe has a new job in chicago\t11088\nit was a very interesting conversation\t13248\ni can't find my car keys\t9648\nwe're looking for a good italian restaurant\t13824\nthere's a big white house on the corner\t11376\ni usually have lunch at one\t10224\nhe is never late for work\t9648\nwe sometimes work from home\t9792\nthey always ask the same questions\t11808\ni'm usually free on fridays\t10368\nshe has never been to chile\t9504\ni can never remember his name\t10656\nyou should always carry some cash\t11232\nmy flights are often delayed\t9936\nwe hardly ever eat out\t9792\ni met a client at the office yesterday\t13248\nwe had dinner at home last night\t11088\nshe left her phone in the car this morning\t12384\ni'll send you the report on monday\t10224\nhe works in boston three days a week\t13104\nthey opened a new store downtown last year\t13392\ni go to the gym after work\t10800\nwe stayed at a hotel near the airport\t13392\ni'm meeting my brother at the station tomorrow\t13680\nyou can leave your bags here until noon\t12240\nshe sent me the wrong file\t8784\nplease show me your ticket\t8928\ni gave my sister the keys\t9936\nhe told us the whole story\t8784\ni'll get you a glass of water\t9360\nmy boss gave me the day off\t9792\ni sent an email to everyone on the team\t12960\nlet me explain the problem to you\t10800\nthey offered her a better job\t9936\ni owe you an apology\t8064\ni don't know where he lives\t8352\ncan you tell me what time it is\t10512\ni'm not sure when she's coming back\t10656\nplease tell me how much it costs\t10800\ni can't remember what his name is\t11520\nlet me know if you need anything\t9648\ni wonder why they didn't call\t9216\ni don't know whose bag this is\t10080\nwe don't understand what you mean\t10512\nhe asked me where i was from\t9216\ni want you to call me\t7488\nshe asked me to wait outside\t10080\nwe need them to sign this today\t10080\ni'd like you to meet my wife\t9072\nhe told me not to worry\t8640\nthey want us to come early\t8352\nmy parents taught me to save money\t10656\nlet me help you with your bags\t9360\nthe doctor told him to rest\t10080\nmy boss doesn't want me to travel alone\t13248\nthis bag is too heavy to carry\t10224\nit's too late to call him now\t9504\nwe don't have enough time to eat\t10656\nthe apartment is big enough for us\t11664\ni'm not tall enough to reach it\t9936\nhe talks too fast for me\t9072\nthere are too many people here\t8784\nyou drink too much coffee\t8352\nshe's old enough to travel alone\t11376\ni'm so tired that i can't think\t10944\nthis hotel is cheaper than the other one\t13248\nmy english is better than before\t11520\nshe works harder than anyone else\t11088\nit's not as cold as yesterday\t9936\nthis is the best coffee in town\t11088\nthe train is faster than the bus\t10944\nhe has more experience than i do\t11376\nthe trip was much longer than i expected\t13536\nit's the most expensive city in the country\t13680\ni'm two years older than my brother\t10800\ni haven't finished my coffee yet\t10800\nwe have already paid the bill\t8640\nshe still lives with her parents\t10368\nthey still haven't answered my email\t11520\nhe doesn't work here anymore\t8784\ni've just arrived at the airport\t11088\nthe package hasn't arrived yet\t10800\ni already told you the truth\t9216\nit's still raining outside\t9504\nwe only have one car\t8208\nshe sent me an apology\t8784\ni prefer black coffee\t8928\nthe bank is on the corner\t8352\nthe gym opens at six\t9360\nthis question is harder\t8784\ni can hardly hear you\t7920\nshe hasn't called me back\t8784\ni love italian food\t8928\nwe need a longer break\t8928\nthis is a safe neighborhood\t9360\ni wonder what happened\t8784\napology\t4896\nblack\t4032\ncorner\t3600\ngym\t3600\nharder\t3888\nhardly\t4176\nhasn't\t4320\nitalian\t5040\nlonger\t4032\nneighborhood\t5040\nwonder\t4032\nwondered\t4464\nwondering\t4608"]];
+  ["audio/extra-7-v1.mp3", 1103760, "i bought a small black suitcase\t10944\nthey live in a quiet neighborhood\t10656\nwe had a long and difficult meeting\t11520\nshe drives an old red car\t10224\ni need a cheaper hotel room\t10512\nhe has a new job in chicago\t11088\nit was a very interesting conversation\t13248\ni can't find my car keys\t9648\nwe're looking for a good italian restaurant\t13824\nthere's a big white house on the corner\t11376\ni usually have lunch at one\t10224\nhe is never late for work\t9648\nwe sometimes work from home\t9792\nthey always ask the same questions\t11808\ni'm usually free on fridays\t10368\nshe has never been to chile\t9504\ni can never remember his name\t10656\nyou should always carry some cash\t11232\nmy flights are often delayed\t9936\nwe hardly ever eat out\t9792\ni met a client at the office yesterday\t13248\nwe had dinner at home last night\t11088\nshe left her phone in the car this morning\t12384\ni'll send you the report on monday\t10224\nhe works in boston three days a week\t13104\nthey opened a new store downtown last year\t13392\ni go to the gym after work\t10800\nwe stayed at a hotel near the airport\t13392\ni'm meeting my brother at the station tomorrow\t13680\nyou can leave your bags here until noon\t12240\nshe sent me the wrong file\t8784\nplease show me your ticket\t8928\ni gave my sister the keys\t9936\nhe told us the whole story\t8784\ni'll get you a glass of water\t9360\nmy boss gave me the day off\t9792\ni sent an email to everyone on the team\t12960\nlet me explain the problem to you\t10800\nthey offered her a better job\t9936\ni owe you an apology\t8064\ni don't know where he lives\t8352\ncan you tell me what time it is\t10512\ni'm not sure when she's coming back\t10656\nplease tell me how much it costs\t10800\ni can't remember what his name is\t11520\nlet me know if you need anything\t9648\ni wonder why they didn't call\t9216\ni don't know whose bag this is\t10080\nwe don't understand what you mean\t10512\nhe asked me where i was from\t9216\ni want you to call me\t7488\nshe asked me to wait outside\t10080\nwe need them to sign this today\t10080\ni'd like you to meet my wife\t9072\nhe told me not to worry\t8640\nthey want us to come early\t8352\nmy parents taught me to save money\t10656\nlet me help you with your bags\t9360\nthe doctor told him to rest\t10080\nmy boss doesn't want me to travel alone\t13248\nthis bag is too heavy to carry\t10224\nit's too late to call him now\t9504\nwe don't have enough time to eat\t10656\nthe apartment is big enough for us\t11664\ni'm not tall enough to reach it\t9936\nhe talks too fast for me\t9072\nthere are too many people here\t8784\nyou drink too much coffee\t8352\nshe's old enough to travel alone\t11376\ni'm so tired that i can't think\t10944\nthis hotel is cheaper than the other one\t13248\nmy english is better than before\t11520\nshe works harder than anyone else\t11088\nit's not as cold as yesterday\t9936\nthis is the best coffee in town\t11088\nthe train is faster than the bus\t10944\nhe has more experience than i do\t11376\nthe trip was much longer than i expected\t13536\nit's the most expensive city in the country\t13680\ni'm two years older than my brother\t10800\ni haven't finished my coffee yet\t10800\nwe have already paid the bill\t8640\nshe still lives with her parents\t10368\nthey still haven't answered my email\t11520\nhe doesn't work here anymore\t8784\ni've just arrived at the airport\t11088\nthe package hasn't arrived yet\t10800\ni already told you the truth\t9216\nit's still raining outside\t9504\nwe only have one car\t8208\nshe sent me an apology\t8784\ni prefer black coffee\t8928\nthe bank is on the corner\t8352\nthe gym opens at six\t9360\nthis question is harder\t8784\ni can hardly hear you\t7920\nshe hasn't called me back\t8784\ni love italian food\t8928\nwe need a longer break\t8928\nthis is a safe neighborhood\t9360\ni wonder what happened\t8784\napology\t4896\nblack\t4032\ncorner\t3600\ngym\t3600\nharder\t3888\nhardly\t4176\nhasn't\t4320\nitalian\t5040\nlonger\t4032\nneighborhood\t5040\nwonder\t4032\nwondered\t4464\nwondering\t4608"],
+  ["audio/extra-8-v1.mp3", 624240, "does she work on fridays\t9216\ndo they live near the office\t9792\ndoes he speak english\t8208\ndo you need a receipt\t7632\ndoes the store open on sundays\t11088\ndo your parents like the house\t9792\ndoes it rain a lot here\t7200\ndo we have enough time\t8208\ndoes this bus go downtown\t9792\ndoes your brother want coffee\t8784\ndid they call yesterday\t7920\ndid she send the email\t7920\ndid he go to the doctor\t8496\ndid you sleep well\t7056\ndid they pay the bill\t7488\ndid the flight arrive on time\t9792\ndid you see my message\t8352\ndid your sister find her keys\t10512\ndid they have a good trip\t8784\ndid he tell you the truth\t8352\nare you ready\t5328\nis she at home\t5616\nam i late\t5472\nwere they tired\t6336\nwas it expensive\t7344\nis the soup hot\t6912\nare your friends coming tonight\t9936\nwas he at the meeting\t7056\nare we lost\t5904\nis there a bank near here\t8208\ncan you help me\t6192\ncan she drive\t6336\nwill they be here tomorrow\t8208\nwill he call us\t6192\nshould we wait\t5760\nwould you like some water\t7632\nshould i bring my passport\t8928\ncan we pay by card\t7920\nwill it take an hour\t6768\nwould she help us\t6912\nhave you seen this movie\t7920\nhas she finished the report\t9072\nhave they arrived\t6768\nhas he been to chile\t8208\nhave you eaten\t5760\nhave we met before\t6912\nhas your boss answered\t8208\nhas the rain stopped\t7632\nhave you worked here for a long time\t10944\nhas she lost her phone\t8208\nwhere does he live\t6480\nwhen does the class start\t8928\nwhy did they leave\t6624\nhow does she go to work\t8496\nwhat do you want\t6480\nwhat did you buy\t5904\nhow was the trip\t6912\nwhen can you meet\t6912\nwhy is he angry\t6768\nwhere did they meet\t7200\nhow much does it cost\t8064\nhow many children do they have\t10656\nhow long does the flight take\t9648\nhow often does she travel\t9504\nhow many tickets do we need\t9936\nhow much did you pay\t7632\nhow long has he lived here\t9072\nhow often do you go to the gym\t10800\nhow many people are there\t8208\nhow much time do we have\t8496\nwho called you\t5760\nwho are you waiting for\t7200\nwhat happened\t5760\nwhat are you talking about\t8496\nwhere is she from\t6192\nwho lives here\t5616\nwho did you go with\t6912\nwhat is he looking for\t7344\nwho wants more coffee\t7920\nwho made this cake\t7344"]];
 const EXT_C='extra-audio', EXT_M=new Map();
 EXT.forEach((x,k)=>{let o=0;x[2].split('\n').forEach(l=>{const [t,n]=l.split('\t');EXT_M.set(t,[0,o,+n,'e'+k]);o+=+n});Object.defineProperty(DES,'e'+k,{value:{B:null}})}); // no enumerable, como las corregidas
 let extBajando=false;
@@ -5041,7 +5217,7 @@ adlg.addEventListener('click',e=>{if(e.target===adlg&&adlg.close)adlg.close()});
 const cdlg=$('#cdlg');let copiaLeida=null;
 const cuenta=(n,s,p)=>n+' '+(n===1?s:p);
 const resumen=c=>[cuenta(c.aprendidas.length,'palabra aprendida','palabras aprendidas'),cuenta(c.propias.length,'palabra propia','palabras propias'),cuenta(Object.values(c.podcast.eps).filter(e=>e.done).length,'episodio escuchado','episodios escuchados'),cuenta(Object.keys(c.repaso.v).length,'palabra en repaso','palabras en repaso')].join(', ');
-function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod,hablar:{pos:hab.pos},repaso:{v:rep.v,reg:rep.reg,t:rep.t},pares:oido,enganosas:eng,particula:phV,errores:errV,traducir:tradV,completar:hueV,armar:armV,situaciones:sitV.f,ejercicios:{pos:ej.pos,fal:ej.fal,com:ej.com},habla:{rec:hr.rec,fue:hr.fue},practica:{n:pr.n,e:pr.e},juego:{c:jg.c,d:jg.d,m:jg.m,f:jg.f,r:jg.r}}}
+function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod,hablar:{pos:hab.pos},repaso:{v:rep.v,reg:rep.reg,t:rep.t},pares:oido,enganosas:eng,particula:phV,errores:errV,traducir:tradV,completar:hueV,armar:armV,preguntar:preV,situaciones:sitV.f,ejercicios:{pos:ej.pos,fal:ej.fal,com:ej.com},habla:{rec:hr.rec,fue:hr.fue},practica:{n:pr.n,e:pr.e},juego:{c:jg.c,d:jg.d,m:jg.m,f:jg.f,r:jg.r}}}
 function cMsg(t,aplicar){$('#cMsg').textContent=t;$('#cAplicar').hidden=!aplicar}
 function leerCopia(txt){
   const o=JSON.parse(txt);if(!o||o.app!=='pronunciacion-app'||o.formato!==1)throw 0;
@@ -5069,6 +5245,8 @@ function leerCopia(txt){
   const hu={};Object.entries(esObj(o.completar)?o.completar:{}).forEach(([k,x])=>{if(HUE.has(k)&&(x===0||x===1))hu[k]=x});
   // Armar la frase: las copias antiguas no lo traen.
   const ar={};Object.entries(esObj(o.armar)?o.armar:{}).forEach(([k,x])=>{if(ARM.has(k)&&(x===0||x===1))ar[k]=x});
+  // Preguntar bien: las copias antiguas no lo traen.
+  const pb={};Object.entries(esObj(o.preguntar)?o.preguntar:{}).forEach(([k,x])=>{if(PRE.has(k)&&(x===0||x===1))pb[k]=x});
   // Situaciones: las copias antiguas no las traen.
   const st={};Object.entries(esObj(o.situaciones)?o.situaciones:{}).forEach(([k,x])=>{if(!SIT.has(k)||!esObj(x))return;const y={};if(x.o)y.o=1;if(x.r)y.r=1;if(x.m===0||x.m===1)y.m=x.m;if(Array.isArray(x.d))y.d=[...new Set(x.d.filter(z=>fe.test(z)))].slice(0,2);st[k]=y});
   // Dictado: las copias antiguas no lo traen.
@@ -5083,7 +5261,7 @@ function leerCopia(txt){
     Object.entries(esObj(x.d)?x.d:{}).forEach(([k,n])=>{if(fe.test(k)&&k<=diaMas(0))jc.d[k]=ent(n,1e5)});
     MEDALLAS.forEach(({id})=>{const n=ent((esObj(x.m)?x.m:{})[id],4),q=(esObj(x.f)?x.f:{})[id];if(n){jc.m[id]=n;if(fe.test(q))jc.f[id]=q}})}
   const f=new Date(o.fecha);
-  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,hablar:pos,pares:pa,enganosas:en,particula:ph2,errores:er,traducir:td,completar:hu,armar:ar,situaciones:st,ejercicios:ej2,habla:ha,practica:pt,juego:jc,repaso:{v:rv,reg:rg,t:TYPES[ro.t]?ro.t:''},podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
+  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,hablar:pos,pares:pa,enganosas:en,particula:ph2,errores:er,traducir:td,completar:hu,armar:ar,preguntar:pb,situaciones:st,ejercicios:ej2,habla:ha,practica:pt,juego:jc,repaso:{v:rv,reg:rg,t:TYPES[ro.t]?ro.t:''},podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
 }
 function aplicarCopia(c){
   // Repaso: manda lo de este teléfono; de cada día queda lo que más se hizo.
@@ -5104,6 +5282,8 @@ function aplicarCopia(c){
   save(K_HUE,hueV);
   for(const k in c.armar)if(armV[k]===undefined)armV[k]=c.armar[k];
   save(K_ARM,armV);
+  for(const k in c.preguntar)if(preV[k]===undefined)preV[k]=c.preguntar[k];
+  save(K_PRE,preV);
   // Situaciones: se suman los días en que dijo bien cada frase; el último resultado es el de este teléfono.
   for(const k in c.situaciones){const a=sitW(k),b=c.situaciones[k],d=[...new Set([...(a.d||[]),...(b.d||[])])].sort().slice(0,2);if(b.o)a.o=1;if(b.r)a.r=1;if(a.m===undefined&&b.m!==undefined)a.m=b.m;if(d.length)a.d=d}
   sitSave();
