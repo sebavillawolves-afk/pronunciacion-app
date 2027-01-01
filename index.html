@@ -407,6 +407,68 @@ body.ejer .quiz-card>.reveal>.edtag{margin-top:0;font-size:.98rem;color:var(--in
 .carita svg{width:100%;display:block}
 @media (max-width:380px){.msc svg,.msc.dos svg{width:84px}.msc.dos .chica{width:70px}.anima-t b{font-size:1.12rem}.pr-sig svg{flex-basis:92px;width:92px}.pr-e{padding:12px}}
 @media (prefers-reduced-motion:reduce){.entra,.entra .msc svg{animation:none}}
+/* puntos, niveles, racha y medallas */
+.pts{flex:0 0 auto;align-self:center;font-style:normal;font-weight:800;font-family:var(--head);background:#17152B;color:var(--oro);border-radius:99px;padding:4px 11px;font-size:1rem}
+.jg-f{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:10px;margin:0 0 16px}
+.jg-b{display:flex;align-items:center;gap:10px;min-height:68px;border:0;border-radius:20px;background:var(--surface);padding:10px 14px;text-align:left}
+.jg-b:active{background:var(--accent-soft)}
+.jg-b>span:last-child{flex:1;min-width:0}
+.jg-b b{display:block;font-family:var(--head);font-weight:800;font-size:1.12rem;line-height:1.2}
+.jg-b small{display:block;color:var(--muted);font-size:.85rem;line-height:1.25}
+.fuego{flex:0 0 auto;width:34px;height:40px;display:block}
+.fuego.no{opacity:.38;filter:grayscale(1)}
+.niv{flex:0 0 auto;min-width:42px;height:42px;padding:0 6px;border-radius:14px;background:var(--accent);color:#17152B;font-family:var(--head);font-weight:800;font-size:1.25rem;display:inline-flex;align-items:center;justify-content:center}
+.barra{display:block;height:9px;border-radius:99px;background:var(--alto);overflow:hidden;margin-top:6px}
+.barra i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.hh .semana .libre b{background:#CFE0FF;color:#22355A;font-size:1.05rem}
+.jg-r{border-radius:26px;background:#FF9F5A;color:#2B1500;padding:18px 18px 16px;margin-bottom:14px}
+.jg-r .arriba{display:flex;align-items:center;gap:14px}
+.jg-r .fuego{width:62px;height:74px}
+.jg-r .n{font-family:var(--head);font-weight:800;font-size:1.7rem;line-height:1.1}
+.jg-r p{margin:5px 0 0;line-height:1.35}
+.jg-s{display:flex;align-items:flex-end;gap:8px;border-radius:26px;background:#8DB4F2;color:#14223D;padding:14px 12px 0 18px;margin-bottom:14px}
+.jg-s>div{flex:1;min-width:0;align-self:center;padding-bottom:14px}
+.jg-s b{font-family:var(--head);font-weight:800;font-size:1.15rem}
+.jg-s p{margin:3px 0 0;font-size:.95rem;line-height:1.35}
+.jg-s .btn{margin-top:10px;border:0;background:#14223D;color:#fff;min-height:44px}
+.jg-s .msc svg{width:92px}.jg-s .msc .chica{width:77px;margin-left:-20px}
+.jg-c{background:var(--surface);border-radius:22px;padding:16px;margin-bottom:14px}
+.jg-c .arriba{display:flex;align-items:center;gap:12px}
+.jg-c .arriba b{font-family:var(--head);font-weight:800;font-size:1.25rem;display:block;line-height:1.2}
+.jg-c .arriba small{color:var(--muted);font-size:.93rem}
+.jg-c .barra{height:12px;margin-top:12px}
+.jg-c p{margin:8px 0 0;color:var(--muted);font-size:.95rem}
+.meds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none;margin:0;padding:0}
+.med{background:var(--surface);border-radius:20px;padding:14px 8px 12px;text-align:center}
+.med b{display:block;font-family:var(--head);font-weight:800;font-size:.98rem;line-height:1.15;margin-top:8px}
+.med small{display:block;color:var(--muted);font-size:.82rem;line-height:1.25;margin-top:4px}
+.med-o{width:62px;height:62px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;background:var(--mc,transparent);color:#17152B;border:3px solid var(--mb,#4A4778)}
+.med-o.no{color:#6F6BA3;border-style:dashed}
+.med-o svg{width:32px;height:32px}
+#jgdlg{width:100%;max-width:none;height:100%;max-height:none;margin:0;border-radius:0;background:var(--paper);overflow:hidden}
+#jgdlg::backdrop{background:var(--paper)}
+.ci{height:100%;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.ci-c{max-width:480px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;position:relative}
+.ci-h{border-radius:30px;background:var(--cc,#3FBF7F);color:#0D2418;text-align:center;padding:22px 16px 0;overflow:hidden}
+.ci-h h2{font-family:var(--head);font-weight:800;font-size:2rem;line-height:1.1;margin:0}
+.ci-h p{margin:6px 0 10px;font-weight:600;line-height:1.35}
+.ci-h .msc{justify-content:center}.ci-h .msc svg{width:156px}.ci-h .msc .chica{width:131px;margin-left:-30px}
+.ci-n{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ci-n div{background:var(--surface);border-radius:20px;padding:13px 14px}
+.ci-n b{display:block;font-family:var(--head);font-weight:800;font-size:1.55rem;line-height:1.1}
+.ci-n span{color:var(--muted);font-size:.93rem}
+.ci .jg-c{margin:0}
+.ci-m{display:flex;align-items:center;gap:12px;background:var(--surface);border-radius:20px;padding:12px 14px}
+.ci-m .med-o{width:50px;height:50px;margin:0;flex:0 0 auto}.ci-m .med-o svg{width:26px;height:26px}
+.ci-m small{display:block;color:var(--muted)}
+.ci .btn{min-height:56px;font-size:1.08rem;border-radius:16px}
+.conf{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}
+.conf i{position:absolute;top:-24px;left:var(--x);width:var(--w);height:calc(var(--w)*.6);background:var(--k);border-radius:2px;animation:cae var(--t) var(--d) cubic-bezier(.3,.3,.6,1) both}
+@keyframes cae{0%{transform:translate(0,0) rotate(0);opacity:1}85%{opacity:1}100%{transform:translate(var(--dx),105vh) rotate(var(--g));opacity:0}}
+.ci .ci-h .msc svg{animation:hsalta .6s .15s cubic-bezier(.3,.7,.4,1) 2 both;transform-origin:50% 100%}
+@media (max-width:380px){.jg-b{padding:10px;gap:8px}.med b{font-size:.88rem}.ci-h .msc svg{width:120px}.ci-h .msc .chica{width:101px}.jg-s .msc svg{width:72px}.jg-s .msc .chica{width:60px}.pts{padding:3px 8px;font-size:.9rem}}
+@media (max-width:340px){.med b{font-size:.8rem}}
+@media (prefers-reduced-motion:reduce){.conf{display:none}.ci .ci-h .msc svg{animation:none}}
 </style>
 </head>
 <body>
@@ -440,6 +502,8 @@ body.ejer .quiz-card>.reveal>.edtag{margin-top:0;font-size:.98rem;color:var(--in
     <div class="dlg-actions"><button type="button" class="btn primary" id="ayCerrar">Entendido</button></div></div>
 </dialog>
 
+<dialog id="jgdlg" aria-labelledby="jgTit"></dialog>
+
 <dialog id="vdlg" aria-labelledby="vTit">
   <div class="dlg"><h3 id="vTit">Voz grabada</h3><div id="vCuerpo"></div>
     <div class="dlg-actions"><button type="button" class="btn" id="vCerrar">Cerrar</button></div></div>
@@ -449,7 +513,7 @@ body.ejer .quiz-card>.reveal>.edtag{margin-top:0;font-size:.98rem;color:var(--in
   <div class="dlg">
     <h3 id="cTit">Mi avance</h3>
     <p id="cRes" style="margin:0"></p>
-    <p style="margin:0">Guarda una copia para recuperar tu avance si cambias de teléfono. Incluye lo aprendido, el repaso de Hoy, tus palabras, tus aciertos y estrellas de Práctica, y el avance del podcast, del dictado, de las preguntas y de Hablar.</p>
+    <p style="margin:0">Guarda una copia para recuperar tu avance si cambias de teléfono. Incluye lo aprendido, el repaso de Hoy, tus palabras, tus aciertos y estrellas de Práctica, tus puntos, racha y medallas, y el avance del podcast, del dictado, de las preguntas y de Hablar.</p>
     <button type="button" class="btn primary" id="cGuardar">Guardar una copia</button>
     <button type="button" class="btn" id="cAbrir">Recuperar una copia</button>
     <input type="file" id="cFile" hidden>
@@ -693,10 +757,10 @@ const ED={t:'La terminación -ed suena /t/ (ej: worked → "uorkt")',d:'La termi
 const NAV_I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const NAV=[['hoy','Hoy','<path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z"/>'],['quiz','Práctica','<path d="M5 8v8M8 6v12M16 6v12M19 8v8M8 12h8M2.500 10.500v3M21.500 10.500v3"/>'],['pal','Palabras','<path d="M5 4.500h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3zM5 16.500a3 3 0 0 1 3-3h11"/>'],['pod','Podcast','<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.500" height="6" rx="1.500"/><rect x="16.500" y="14" width="4.500" height="6" rx="1.500"/>'],['mas','Más','<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4.500"/>']];
 const PAL_TABS=[['all','Todas las palabras'],['work','Trabajo'],['daily','Día a día'],['legal','Legal'],['jur','Inglés jurídico'],['verbs','Verbos'],['trap','Trampas']];
-const esPal=t=>PAL_TABS.some(x=>x[0]===t), navDe=t=>esPal(t)?'pal':t==='hab'?'quiz':t==='sounds'||t==='tenses'?'mas':t;
+const esPal=t=>PAL_TABS.some(x=>x[0]===t), navDe=t=>esPal(t)?'pal':t==='hab'?'quiz':t==='logros'?'hoy':t==='sounds'||t==='tenses'?'mas':t;
 let palTab='all'; // última lista abierta en Palabras
 // Pantallas dentro de una sección: [título, a dónde vuelve].
-const SUB={hab:['Hablar','quiz'],sounds:['Sonidos','mas'],tenses:['Tiempos verbales','mas']};
+const SUB={hab:['Hablar','quiz'],sounds:['Sonidos','mas'],tenses:['Tiempos verbales','mas'],logros:['Tus logros','hoy']};
 let state={tab:'hoy',cat:'',dif:'',q:'',limit:60,open:new Set(),jview:'v',cl:'',st:''};
 
 function renderTabs(){
@@ -835,6 +899,7 @@ function render(){
   const all=allItems();
   if(state.tab==='hoy')return renderHoy();
   if(state.tab==='mas')return renderMas();
+  if(state.tab==='logros')return renderLogros();
   if(state.tab==='tenses')return renderGuide();
   if(state.tab==='sounds')return renderSounds();
   if(state.tab==='quiz')return prV.in?renderQuiz():renderPortada();
@@ -885,7 +950,7 @@ function renderMas(){
   const f=(at,t,s,e)=>`<li><button type="button" class="fila" ${at}><span>${t}${s?`<small>${s}</small>`:''}</span>${e?`<em>${e}</em>`:''}${/vel|son"/.test(at)?'':'<i aria-hidden="true">›</i>'}</button></li>`;
   const v=['p','f','n'].filter(k=>DES[k].B).length;
   $('#main').innerHTML=`<h2 class="lista-t">Consultar</h2><ul class="lista">${f('data-tab="sounds"','Sonidos','Cada símbolo y cómo se pronuncia')}${f('data-tab="tenses"','Tiempos verbales','Auxiliares y terminación -ed')}</ul>
-    <h2 class="lista-t">Audio</h2><ul class="lista">${f('data-mas="vel"','Velocidad de la voz','Toca para cambiarla','<b id="speed"></b>')}${f('data-mas="son"','Sonido al acertar','Suena cuando respondes bien',pr.s===false?'No':'Sí')}${f('data-mas="voz"','Voz grabada','Descargas de palabras, frases y números',!vozOp.si&&v?'Del teléfono':v===3?'Lista':v+' de 3')}</ul>
+    <h2 class="lista-t">Audio</h2><ul class="lista">${f('data-mas="vel"','Velocidad de la voz','Toca para cambiarla','<b id="speed"></b>')}${f('data-mas="son"','Efectos de sonido','Al acertar, al cumplir la racha y al cerrar el día',pr.s===false?'No':'Sí')}${f('data-mas="voz"','Voz grabada','Descargas de palabras, frases y números',!vozOp.si&&v?'Del teléfono':v===3?'Lista':v+' de 3')}</ul>
     ${COPIA?`<h2 class="lista-t">Tu avance</h2><ul class="lista">${f('data-mas="copia"','Mi avance','Guardar o recuperar una copia',learned.size?learned.size+(learned.size===1?' aprendida':' aprendidas'):'')}</ul>`:''}`;
   renderSpeed();
 }
@@ -1760,7 +1825,7 @@ function sonido(cual){
     const t0=Date.now(),toca=()=>{
       if(actx.state!=='running'||conMicro()||Date.now()-t0>500)return;
       sonCalla();const t=actx.currentTime+.01;
-      (cual==='juntos'?[[523,0],[659,.09],[784,.18],[1047,.27]]:cual==='suave'?[[659,0]]:[[784,0],[1175,.09]]).forEach(([f,d],k,L)=>{
+      (cual==='racha'?[[587,0],[740,.1],[880,.2],[1175,.32],[880,.44],[1175,.54]]:cual==='cierre'?[[523,0],[659,.12],[784,.24],[1047,.36],[784,.52],[1047,.64],[1319,.78],[1047,.78],[1568,.94]]:cual==='juntos'?[[523,0],[659,.09],[784,.18],[1047,.27]]:cual==='suave'?[[659,0]]:[[784,0],[1175,.09]]).forEach(([f,d],k,L)=>{
         const o=actx.createOscillator(),g=actx.createGain(),fin=k===L.length-1?.26:.14;
         o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.13,t+d+.012);g.gain.exponentialRampToValueAtTime(.001,t+d+fin);
         o.connect(g);g.connect(actx.destination);o.start(t+d);o.stop(t+d+fin+.02);sonN.push(o);
@@ -1775,7 +1840,8 @@ const ANIMO={
   si:['¡Muy bien!','¡Eso es!','¡Excelente!','¡Así se hace!','¡Perfecto!','¡La tenías clara!','¡Impecable!','¡Qué bien vas!','¡Bien ahí!','¡Guau, qué bien!','¡Otra más!','¡Vas volando!','¡Esa salió redonda!','¡Buenísimo!','¡Te salió natural!','¡Sigue así!'],
   no:['Casi. Vamos con la que sigue.','Tranquilo, así se aprende.','Esa era difícil.','No pasa nada, sigue.','Vas bien, no aflojes.','Ya te va a salir.','De esta también se aprende.','Estamos contigo.','La próxima es tuya.','Un tropezón y seguimos.','Mírala con calma y seguimos.','Cada intento suma.'],
   tarde:['¡Ahora sí!','¡La sacaste!','¡Insististe y salió!','¡Llegaste igual!'],
-  juntos:['¡Qué racha!','¡Estás imparable!','¡Los dos te aplaudimos!','¡Tremendo!','¡Qué orgullo!']};
+  juntos:['¡Qué racha!','¡Estás imparable!','¡Los dos te aplaudimos!','¡Tremendo!','¡Qué orgullo!'],
+  cierre:['Bubu y Lucky están orgullosos de ti.','Hoy hiciste lo tuyo. Se nota.','Un día más y tu inglés avanza.','Lo lograste. A descansar.','Así se avanza: un día a la vez.']};
 function dicho(k){
   const l=ANIMO[k].filter(x=>!prV.dichas.includes(x)),x=(l.length?l:ANIMO[k])[Math.floor(Math.random()*(l.length||ANIMO[k].length))];
   prV.dichas=[...prV.dichas,x].slice(-6);return x;
@@ -1784,29 +1850,33 @@ const turno=()=>(prV.tur=1-prV.tur)?'b':'l';
 // Cada respuesta pasa por aquí una vez. "clave": en los ejercicios donde se repite la misma frase, solo el primer intento cuenta para la ronda y la racha.
 function anima(ok,m,clave){
   const otra=!!clave&&prV.it===clave;if(clave)prV.it=clave;
-  let sub='',juntos=false;
+  let sub='',juntos=false,p=0,av=null;
   if(!otra){
+    p=ok?PTS.si:PTS.no;if(m!=='repaso'&&m!=='hab')jgResp();
     if(prV.n>=RONDA)prV.n=prV.ok=0;
     prV.n++;if(ok)prV.ok++;
     prV.racA=prV.rac;prV.rac=ok?prV.rac+1:0;juntos=ok&&prV.rac%5===0;
     if(ok&&PR_SUMA.includes(m))pr.n[m]=(pr.n[m]||0)+1;
-    if(ok&&PR_EJ[m]&&prEstrella(m))sub='¡Ganaste una estrella!';
+    if(ok&&PR_EJ[m]&&prEstrella(m)){sub='¡Ganaste una estrella!';p+=PTS.est}
     else if(prV.n===RONDA&&prRonda())sub='Ronda completa: '+prV.ok+' de '+RONDA+'.';
     else if(ok&&!juntos&&prV.rac>1)sub=prV.rac+' seguidas';
-    prSave();
+    prSave();jg.r=Math.max(jg.r,prV.rac);jgSuma(p);if(ok)av=jgAviso();
   }
-  prV.fb={ok,q:juntos?'2':turno(),t:dicho(juntos?'juntos':ok?'si':'no'),sub:juntos?prV.rac+' seguidas. '+sub:sub,nueva:true};
+  if(juntos)sub=prV.rac+' seguidas. '+sub;
+  // Racha del día, nivel o medalla nueva: salen los dos, en la misma tarjeta, sin interrumpir el ejercicio.
+  if(av){prV.fb={ok,q:'2',t:av.t,sub:[av.sub,sub].filter(Boolean).join(' '),p,nueva:true};return sonido(av.s)}
+  prV.fb={ok,q:juntos?'2':turno(),t:dicho(juntos?'juntos':ok?'si':'no'),sub,p,nueva:true};
   if(ok)sonido(juntos?'juntos':'');
 }
 // Lo logró en el segundo intento: ya se contó como fallada, pero se celebra igual.
-function animaTarde(){prV.fb={ok:true,q:turno(),t:dicho('tarde'),sub:'Queda para repasarla.',nueva:true};sonido('suave')}
+function animaTarde(){jgSuma(PTS.tarde);prV.fb={ok:true,q:turno(),t:dicho('tarde'),sub:'Queda para repasarla.',p:PTS.tarde,nueva:true};sonido('suave')}
 // "La dije bien": corrige la cuenta de la respuesta anterior.
 function animaCorrige(m){
-  prV.ok=Math.min(prV.n,prV.ok+1);prV.rac=prV.racA+1;prEstrella(m);prSave();
-  prV.fb={ok:true,q:turno(),t:'¡Muy bien!',sub:'Anotada como correcta.',nueva:true};sonido('');
+  prV.ok=Math.min(prV.n,prV.ok+1);prV.rac=prV.racA+1;const p=PTS.si-PTS.no+(prEstrella(m)?PTS.est:0);prSave();jg.r=Math.max(jg.r,prV.rac);jgSuma(p);
+  prV.fb={ok:true,q:turno(),t:'¡Muy bien!',sub:'Anotada como correcta.',p,nueva:true};sonido('');
 }
 const personas=(q,m)=>q==='2'?`<span class="msc dos">${dibujo('l',m)}${dibujo('b',m,'chica')}</span>`:`<span class="msc">${dibujo(q,m)}</span>`;
-const globo=f=>`<div class="anima">${personas(f.q,f.ok?'celebra':'piensa')}<div class="anima-t"><small>${f.q==='2'?'Bubu y Lucky':f.q==='b'?'Bubu':'Lucky'}</small><b>${esc(f.t)}</b>${f.sub?`<span>${esc(f.sub)}</span>`:''}</div></div>`;
+const globo=f=>`<div class="anima">${personas(f.q,f.ok?'celebra':'piensa')}<div class="anima-t"><small>${f.q==='2'?'Bubu y Lucky':f.q==='b'?'Bubu':'Lucky'}</small><b>${esc(f.t)}</b>${f.sub?`<span>${esc(f.sub)}</span>`:''}</div>${f.p?`<em class="pts" aria-label="${f.p} puntos">+${f.p}</em>`:''}</div>`;
 // Tarjeta fija abajo, con el ánimo y el botón para seguir.
 function hoja(btn){
   const f=prV.fb;if(!f)return `<div class="hoja sola"><div class="wrap">${btn}</div></div>`;
@@ -2451,11 +2521,12 @@ function podMide(){
 }
 // El podcast es opcional: se muestra lo escuchado hoy, sin meta (pedido por el usuario el 31-12-2026).
 const podHoyTxt=p=>p?mmss(p)+' hoy':'Opcional';
-const hizo=r=>!!r&&(r.r>0||r.h>0||r.s>0||r.e>0||r.p>=30), completo=r=>hizo(r)&&!!r.rf&&r.s>0&&r.h>=HOY_FRASES;
+const hizo=r=>!!r&&(r.r>0||r.h>0||r.s>0||r.e>0||r.p>=30||r.q>=HOY_EJ), completo=r=>hizo(r)&&!!r.rf&&r.s>0&&r.h>=HOY_FRASES;
 function hoySemana(){
-  const ds=[6,5,4,3,2,1,0].map(n=>{const k=diaMas(-n),r=rep.reg[k];return {k,l:'DLMMJVS'[new Date(k+'T12:00').getDay()],c:completo(r)?2:hizo(r)?1:0,hoy:!n}});
+  const lib=racha().libres;
+  const ds=[6,5,4,3,2,1,0].map(n=>{const k=diaMas(-n),r=rep.reg[k];return {k,l:'DLMMJVS'[new Date(k+'T12:00').getDay()],c:completo(r)?2:hizo(r)?1:0,z:lib.has(k)||(!n&&jgDescansa()),hoy:!n}});
   const n=ds.filter(d=>d.c).length;
-  return `<div class="semana" role="img" aria-label="Practicaste ${n} de los últimos 7 días">${ds.map(d=>`<span class="${['','algo','todo'][d.c]}${d.hoy?' hoy':''}"><small>${d.l}</small><b>${d.c===2?'✓':d.c?'•':''}</b></span>`).join('')}</div>`;
+  return `<div class="semana" role="img" aria-label="Practicaste ${n} de los últimos 7 días${ds.some(d=>d.z)?', con un día libre':''}">${ds.map(d=>`<span class="${d.z?'libre':['','algo','todo'][d.c]}${d.hoy?' hoy':''}"><small>${d.l}</small><b>${d.z?'z':d.c===2?'✓':d.c?'•':''}</b></span>`).join('')}</div>`;
 }
 // Un sonido por día: primero los que no existen en español y después los parecidos. Parte el 30-12-2026.
 function sonidoHoy(){
@@ -2499,6 +2570,7 @@ const SOMBRA={'#FF8FA3':'#C65F73','#6FB4FF':'#3F7FC4','#FFC457':'#BF8A2B','#35D0
 const TILDE='<path d="M5 12.500l5 5L19.500 7" stroke-width="3.400"/>';
 function hoyCabeza(falta,min,extra){
   const h=new Date().getHours(),n=falta.length;
+  if(jgDescansa())return `<section class="hh" style="--hc:#8DB4F2"><div class="hh-a"><div class="hh-t"><small>Día libre</small><b>Hoy descansan contigo</b><span>Tu racha sigue. Si cambias de idea, practica y el día cuenta igual.</span></div>${personas('2','duerme')}</div>${hoySemana()}</section>`;
   return `<section class="hh" ${n?'':'style="--hc:#3FBF7F"'}><div class="hh-a"><div class="hh-t"><small>${h>=5&&h<12?'Buenos días':h>=12&&h<20?'Buenas tardes':'Buenas noches'}</small><b>${n===3?'Vamos por lo de hoy':n===2?'Ya partiste, sigue así':n?'Te queda un paso':'¡Listo por hoy!'}</b><span>${n?(n===1?'':'Quedan '+n+' pasos, ')+(n===1?'Unos ':'unos ')+min+(min===1?' minuto.':' minutos.'):extra?'Hiciste hasta el extra.':'Si quieres más, sigue con el extra.'}</span></div>${personas('2',n?'saluda':'celebra')}</div>${hoySemana()}</section>`;
 }
 function renderHoy(){
@@ -2522,20 +2594,21 @@ function renderHoy(){
     [EJ_DIA[ex.m][0],va&&!r.e?va+' de '+HOY_EJ:'Extra, unos 3 minutos',`<div>${EJ_DIA[ex.m][1]}</div><div class="row-actions"><button type="button" class="btn primary" data-hoy="ej">${r.e?'Hacer más':va?'Seguir':'Empezar'}</button>${r.e?'':'<button type="button" class="linkbtn" data-hoy="otro">Cambiar por otro</button>'}</div>`],
     ['Podcast',podHoyTxt(r.p),`<div><b>${esc(ep.t)}</b><br>${esc(ep.es)}</div><div class="row-actions"><button type="button" class="btn primary" data-pod="play" data-ep="${ep.id}">${epSt(ep.id).t>0?'Continuar en '+mmss(epSt(ep.id).t):'Escuchar'}</button></div>`]];
   const z=innerWidth<380?.5:1,x=k=>PASOS[k][2]*z;
-  $('#main').innerHTML=`${hoyCabeza(falta,falta.reduce((a,k)=>a+(k===0?Math.max(1,Math.ceil(d.cola.length/5)):k===1?1:3),0),r.e)}${vozAviso()}
+  $('#main').innerHTML=`${hoyCabeza(falta,falta.reduce((a,k)=>a+(k===0?Math.max(1,Math.ceil(d.cola.length/5)):k===1?1:3),0),r.e)}${jgFila()}${vozAviso()}
     <ol class="cam">${P.map(([t,est,c],k)=>{
       const col=PASOS[k][0]||prGrupo(ex.m)[1],ya=listo[k],ab=ve===k;
       return `<li style="--c:${col};--cs:${SOMBRA[col]}"><button type="button" class="paso ${ya?'ya':''} ${k===sig?'toca':''}" style="padding-left:${x(k)}px" data-hoy="paso" data-k="${k}" aria-expanded="${ab}"><span class="paso-o">${NAV_I(ya?TILDE:PASOS[k][3])}</span><span class="paso-t"><b>${t}</b><small ${k===4?'id="hoyPod"':''}>${ya?(k===3?'Extra listo':'Listo'):est}</small></span></button>
         ${ab?`<div class="paso-c">${c}</div>`:''}
         ${k<4?`<svg class="une ${ya?'ya':''}" width="260" height="34" aria-hidden="true"><path d="M${(ab?x(k+1):x(k))+39} 8Q${(ab?x(k+1):x(k))+39} 18 ${((ab?x(k+1):x(k))+x(k+1))/2+39} 18T${x(k+1)+39} 30"/></svg>`:''}</li>`}).join('')}</ol>`;
   const ht=$('#hoyT');if(ht)ht.onchange=e=>{rep.t=e.target.value;hoyArma();render()};
+  jgHoy();
 }
 function renderSesion(m){
   const d=rep.dia,id=d.cola[0],c=m.get(id);
   if(!c){
     const man=Object.values(rep.v).filter(x=>x[1]===diaMas(1)).length;
     $('#main').innerHTML=`${prCab()}<section class="hh" style="--hc:#3FBF7F;margin-top:10px"><div class="hh-a" style="border:0;margin:0"><div class="hh-t"><b>¡Repaso terminado!</b><span>Hoy practicaste ${cuenta(d.ok,'palabra','palabras')}. ${man?'Mañana '+(man===1?'toca 1':'tocan '+man)+'.':''}</span></div>${personas('2','celebra')}</div></section>
-      <div class="options"><button type="button" class="btn primary hab-go" data-hoy="volver">Volver a Hoy</button><button type="button" class="btn" data-hoy="mas">Agregar más palabras</button></div>`;
+      <div class="options"><button type="button" class="btn primary hab-go" data-hoy="volver">${jgPend()?'Ver el cierre del día':'Volver a Hoy'}</button><button type="button" class="btn" data-hoy="mas">Agregar más palabras</button></div>`;
     return prTras();
   }
   const v=rep.v[id],fal=d.fal.includes(id),en=n=>n===1?'mañana':'en '+n+' días',ver=hoyV.ver===id;
@@ -2570,12 +2643,173 @@ document.addEventListener('click',ev=>{
   else if(k==='volver'){hoyV.ses=false;hoyV.paso=null;fugazQuita();arriba()}
   else if(k==='mas'){hoyMas();hoyV.ses=rep.dia.cola.length>0;hoyV.ver=false;if(!hoyV.ses)toast('No quedan palabras nuevas de ese tipo.');arriba()}
   else if(k==='ver')hoyV.ver=id;
-  else if(k==='son'){regHoy().s=1;repSave();hoyV.paso=null;prV.fb={ok:true,q:turno(),t:dicho('si'),sub:'Sonido del día, listo.',nueva:true};sonido('');fugaz()}
+  else if(k==='son'){regHoy().s=1;repSave();hoyV.paso=null;
+    // Si con esto se completa el día, se abre el cierre al dibujar Hoy.
+    if(!jgPend()){const a=jgAviso();prV.fb={ok:true,q:a?'2':turno(),t:a?a.t:dicho('si'),sub:[a&&a.sub,'Sonido del día, listo.'].filter(Boolean).join(' '),p:PTS.son,nueva:true};sonido(a?a.s:'');fugaz()}}
   else if(hoyV.ver!==id)return render(); // cambió el día o la cola: se muestra la palabra que toca
   else{hoyV.ver=false;if(k==='dom')hoyDomina(id);else{hoyResponde(id,k==='si');anima(k==='si','repaso');fugaz()}arriba()}
   render();
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.tab==='hoy')render()});
+
+/* ---------- puntos, niveles, racha, medallas y cierre del día ---------- */
+// Parte 4 del nuevo diseño (v55). Sin vidas, castigos ni rankings: nada de esto baja.
+// jg: c: crédito por lo avanzado antes de la v55. d: día → puntos de las respuestas. m: medalla → grado (1 a 4). f: medalla → día en que la ganó ('' si venía del crédito).
+// r: más aciertos seguidos. rv: último día en que se avisó la racha. ci: último día con cierre mostrado. nv: nivel ya avisado. lib: día que marcó como libre. bv: falta mostrar la bienvenida.
+// Los premios del día (repaso, sonido, frases, ejercicio, día completo, podcast) no se guardan: salen de rep.reg, así nunca se pagan dos veces.
+const K_JG='pron_v2_juego', PTS={si:10,no:2,tarde:3,est:25,rep:20,son:10,hab:20,ej:20,dia:50,min:5};
+let jg=load(K_JG,null);
+const jgSave=()=>save(K_JG,jg);
+const jgN=n=>String(n).replace(/\B(?=(\d{3})+$)/g,'.'), suma=o=>Object.values(o).reduce((a,n)=>a+(+n||0),0);
+const jgBono=r=>!r?0:(r.rf&&r.r>0?PTS.rep:0)+(r.s>0?PTS.son:0)+(r.h>=HOY_FRASES?PTS.hab:0)+(r.e>0?PTS.ej:0)+(completo(r)?PTS.dia:0)+Math.floor((r.p||0)/60)*PTS.min;
+const jgDel=k=>(jg.d[k]||0)+jgBono(rep.reg[k]), jgTotal=()=>jg.c+suma(jg.d)+Object.values(rep.reg).reduce((a,r)=>a+jgBono(r),0);
+function jgSuma(n){if(!n)return;const k=diaMas(0);jg.d[k]=(jg.d[k]||0)+n;jgSave()}
+// Respuestas de Práctica y de los ejercicios del podcast: con diez, el día cuenta para la racha.
+function jgResp(){const r=regHoy();r.q=(r.q||0)+1;repSave()}
+// Del nivel n al siguiente hay 100 puntos más 50 por cada nivel anterior.
+const nivDesde=n=>100*(n-1)+25*(n-1)*(n-2);
+function nivel(t){let n=1;while(nivDesde(n+1)<=t)n++;return n}
+const NIV_N=[[1,'Cachorro curioso'],[5,'Oreja atenta'],[10,'Buen olfato'],[15,'Paso firme'],[20,'Ladrido claro'],[30,'Líder de la manada'],[40,'Leyenda del parque']];
+const nivNombre=n=>NIV_N.filter(x=>x[0]<=n).pop()[1];
+
+/* racha: días con algo hecho. Cada semana, de lunes a domingo, perdona un día; ese día no suma. Hoy no se da por perdido hasta mañana. */
+function racha(){
+  const hoy=diaMas(0),ks=Object.keys(rep.reg).filter(k=>k<=hoy&&hizo(rep.reg[k])).sort(),o={n:0,mejor:0,libres:new Set(),usado:false,hoy:hizo(rep.reg[hoy])};
+  if(!ks.length)return o;
+  const [a,b,c]=ks[0].split('-').map(Number),sem=new Set();let L='';
+  for(let i=0;i<20000;i++){
+    const d=new Date(a,b-1,c+i,12),k=isoDia(d);if(k>hoy)break;
+    L=isoDia(new Date(d.getFullYear(),d.getMonth(),d.getDate()-(d.getDay()+6)%7,12));
+    if(hizo(rep.reg[k])){o.n++;o.mejor=Math.max(o.mejor,o.n)}
+    else if(k===hoy)break;
+    else if(o.n&&!sem.has(L)){sem.add(L);o.libres.add(k)}
+    else o.n=0;
+  }
+  o.usado=sem.has(L);return o;
+}
+// El día libre se usa solo. Marcarlo solo cambia el saludo: los dos duermen.
+const jgDescansa=()=>{if(jg.lib!==diaMas(0))return false;const r=racha();return !r.hoy&&r.n>0&&!r.usado};
+
+/* medallas: cada una con cuatro grados */
+const MED_G=[null,['bronce','#E0A070','#B87443'],['plata','#D3D8E8','#9BA3BD'],['oro','#FFD94F','#D9A91F'],['diamante','#8FE6FF','#45B4D9']];
+const MEDALLAS=[
+  {id:'racha',t:'Compañero fiel',u:'días de racha',g:[3,7,30,100],v:()=>racha().mejor,i:'<path d="M12 3c1 3.500 5 5.500 5 10a5 5 0 0 1-10 0c0-2 1-3.200 2-4 .3 1.500 1 2 1.600 2C11.500 9 10.500 6 12 3z"/>'},
+  {id:'dias',t:'Día redondo',u:'días completos',u1:'día completo',g:[1,7,30,100],v:()=>Object.values(rep.reg).filter(completo).length,i:'<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M8.500 13.500l2.500 2.500 4.500-5"/>'},
+  {id:'seguidos',t:'Imparable',u:'aciertos seguidos',g:[10,25,50,100],v:()=>jg.r,i:'<path d="M13 3 5.500 13.500H11L10 21l8-11h-5.500z"/>'},
+  {id:'repaso',t:'Buena memoria',u:'palabras repasadas',g:[50,250,1000,3000],v:()=>Object.values(rep.reg).reduce((a,r)=>a+(r.r||0),0),i:PASOS[0][3]},
+  {id:'sabidas',t:'Ya es mía',u:'palabras aprendidas',g:[10,50,200,500],v:()=>learned.size,i:'<path d="M5 4.500h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3zM9 11l2.500 2.500L15.500 9"/>'},
+  {id:'voz',t:'Voz clara',u:'frases bien dichas en Hablar',g:[25,100,300,1000],v:()=>pr.n.hab||0,i:PASOS[2][3]},
+  {id:'estrellas',t:'Cazaestrellas',u:'estrellas',g:[3,12,24,45],v:()=>suma(pr.e),i:'<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.8z"/>'},
+  {id:'charla',t:'Buena charla',u:'situaciones dominadas',u1:'situación dominada',g:[1,4,8,12],v:()=>Object.keys(SIT_G).filter(sitDom).length,i:'<path d="M4 5h16v11H11l-4.500 4v-4H4zM8.500 9h7M8.500 12h4.500"/>'},
+  {id:'podcast',t:'Buen oído',u:'episodios escuchados',u1:'episodio escuchado',g:[1,5,10,20],v:()=>EPISODES.filter(e=>epSt(e.id).done).length,i:PASOS[4][3]}];
+const medDe=id=>MEDALLAS.find(x=>x.id===id), medNombre=id=>medDe(id).t+', '+MED_G[jg.m[id]][0];
+const medO=(x,n)=>`<span class="med-o ${n?'':'no'}" ${n?`style="--mc:${MED_G[n][1]};--mb:${MED_G[n][2]}"`:''}>${NAV_I(x.i)}</span>`;
+// Anota las que se hayan ganado y devuelve las nuevas.
+function jgMedallas(cred){
+  const l=MEDALLAS.filter(x=>{const v=x.v(),n=x.g.filter(y=>v>=y).length;if(n<=(jg.m[x.id]||0))return false;jg.m[x.id]=n;jg.f[x.id]=cred?'':diaMas(0);return true});
+  if(l.length)jgSave();return l;
+}
+// Lo que hay que celebrar ahora: [racha del día, nivel, medallas], o null.
+function jgAviso(){
+  const h=diaMas(0),x=[];let s='juntos';
+  const R=racha();if(R.hoy&&jg.rv!==h){jg.rv=h;s='racha';x.push(R.n===1?'¡Racha en marcha!':'¡Racha de '+R.n+' días!')}
+  const n=nivel(jgTotal());if(n>jg.nv){jg.nv=n;x.push('¡Subiste al nivel '+n+'!')}
+  const m=jgMedallas();if(m.length)x.push((m.length>1?'Medallas nuevas: ':'Medalla nueva: ')+m.map(y=>medNombre(y.id)).join('; ')+'.');
+  if(!x.length)return null;jgSave();return {t:x[0],sub:x.slice(1).join(' '),s};
+}
+
+/* crédito */
+// Lo avanzado que no quedó anotado por día.
+function jgCredito(){
+  const b=v=>Object.values(v).filter(x=>x===1).length,frases=Object.values(rep.reg).reduce((a,r)=>a+(+r.h||0),0);
+  const bien=[eng,phV,errV,tradV,hueV,armV,hr.rec,hr.fue].reduce((a,v)=>a+b(v),0)+Object.values(sitV.f).filter(x=>x&&x.m===1).length+suma(ej.com);
+  const sumas=PR_SUMA.reduce((a,m)=>a+Math.max(0,(pr.n[m]||0)-(m==='hab'?frases:0)),0);
+  return (bien+sumas)*PTS.si+learned.size*20+suma(pr.e)*PTS.est+EPISODES.filter(e=>epSt(e.id).done).length*30;
+}
+const jgDias=()=>{for(const k in rep.reg)if(jg.d[k]===undefined)jg.d[k]=((rep.reg[k].r||0)+(rep.reg[k].h||0))*PTS.si};
+function jgInicia(){
+  const nuevo=!esObj(jg);if(nuevo)jg={};
+  for(const k of ['d','m','f'])if(!esObj(jg[k]))jg[k]={};
+  for(const k of ['c','r','nv'])jg[k]=Math.max(0,Math.floor(+jg[k])||0);
+  if(nuevo){jgDias();jg.c=jgCredito();jgMedallas(true);jg.nv=nivel(jgTotal());jg.bv=jgTotal()>0?1:0}
+  jg.nv=jg.nv||1;jgSave();
+}
+// Al recuperar una copia queda lo más alto de cada cosa. Si la copia es anterior a la v55, el crédito se calcula de nuevo.
+function jgJunta(c){
+  if(c){
+    jg.c=Math.max(jg.c,c.c);jg.r=Math.max(jg.r,c.r);
+    for(const k in c.d)jg.d[k]=Math.max(jg.d[k]||0,c.d[k]);
+    for(const k in c.m)if(c.m[k]>(jg.m[k]||0)){jg.m[k]=c.m[k];jg.f[k]=c.f[k]||''}
+    jgDias();
+  }else{const antes=suma(jg.d);jgDias();jg.c=Math.max(jg.c,jgCredito()-antes)}
+  jgMedallas(true);jg.nv=Math.max(jg.nv,nivel(jgTotal()));jgSave();
+}
+
+/* pantallas */
+const fuego=si=>`<svg class="fuego ${si?'':'no'}" viewBox="0 0 34 40" aria-hidden="true"><path d="M17 1c2 8 13 12 13 23.500A13 13 0 0 1 4 24.500C4 18 7.500 14.500 10 12c.5 4 2 5.500 4 6C15.500 12 13 7 17 1z" fill="#FF6B3D"/><path d="M17.500 18c1 4.500 6 6 6 11.500a6.500 6.500 0 0 1-13 0c0-3 1.500-4.800 3-6 .5 2 1.200 2.700 2.200 2.900C16.500 23.500 16 21 17.500 18z" fill="#FFD94F"/></svg>`;
+const nivBarra=t=>{const n=nivel(t),a=nivDesde(n),b=nivDesde(n+1);return `<span class="barra" role="img" aria-label="${t-a} de ${b-a} puntos para el nivel ${n+1}"><i style="width:${(t-a)/(b-a)*100}%"></i></span>`};
+const nivFalta=t=>{const n=nivel(t),f=nivDesde(n+1)-t;return (f===1?'Te falta 1 punto':'Te faltan '+jgN(f)+' puntos')+' para el nivel '+(n+1)};
+function jgFila(){
+  const R=racha(),t=jgTotal(),n=nivel(t);
+  return `<div class="jg-f"><button type="button" class="jg-b" data-tab="logros">${fuego(R.hoy)}<span><b>${cuenta(R.n,'día','días')}</b><small>${R.hoy?'de racha':R.n?'Suma hoy':'Parte hoy'}</small></span></button>
+    <button type="button" class="jg-b" data-tab="logros"><span class="niv" aria-hidden="true">${n}</span><span><b>Nivel ${n}</b><small>${jgN(t)} puntos</small>${nivBarra(t)}</span></button></div>${completo(regHoy())&&jg.ci===diaMas(0)?'<p style="text-align:center;margin:-4px 0 12px"><button type="button" class="linkbtn" data-jg="ver">Ver el cierre de hoy</button></p>':''}`;
+}
+function renderLogros(){
+  jgMedallas();
+  const R=racha(),t=jgTotal(),n=nivel(t),h=diaMas(0),des=jgDescansa(),hoy=jgDel(h);
+  const rt=R.hoy?'Hoy ya cuenta.':R.n?'Haz una parte de hoy y llegas a '+(R.n+1)+'.':R.mejor?'Partimos de nuevo cuando quieras.':'Haz una parte de hoy y empieza a contar.';
+  $('#main').innerHTML=`<section class="jg-r"><div class="arriba">${fuego(R.n>0)}<div><div class="n">${cuenta(R.n,'día','días')} de racha</div><p>${rt}${R.mejor>R.n?' Tu mejor racha: '+cuenta(R.mejor,'día','días')+'.':''}</p></div></div></section>
+    <section class="jg-s"><div><b>${R.usado?'Día libre usado':'Tienes un día libre'}</b><p>${R.usado?'El próximo llega el lunes.':des?'Hoy descansas y tu racha sigue.':'Uno por semana. Si un día no practicas, se usa solo y la racha sigue.'}</p>${!R.usado&&!R.hoy&&R.n?`<button type="button" class="btn" data-jg="lib">${des?'Mejor practico':'Hoy descanso'}</button>`:''}</div>${personas('2','duerme')}</section>
+    <section class="jg-c"><div class="arriba"><span class="niv" aria-hidden="true">${n}</span><div><b>Nivel ${n}</b><small>${nivNombre(n)}</small></div></div>${nivBarra(t)}<p>${nivFalta(t)}. Tienes ${jgN(t)}${hoy?', '+jgN(hoy)+' de hoy':''}.</p></section>
+    <h2 class="lista-t" style="font-size:1.25rem;margin-top:20px">Medallas</h2>
+    <ul class="meds">${MEDALLAS.map(x=>{const g=jg.m[x.id]||0,v=x.v(),s=x.g[g];return `<li class="med">${medO(x,g)}<b>${x.t}</b><small>${g?MED_G[g][0][0].toUpperCase()+MED_G[g][0].slice(1):'Por ganar'}</small><small>${s?jgN(Math.min(v,s))+' de '+jgN(s)+' '+(s===1&&x.u1||x.u):jgN(v)+' '+x.u}</small></li>`}).join('')}</ul>`;
+}
+
+/* cierre del día y bienvenida: pantalla completa */
+const jgd=$('#jgdlg');
+const jgPend=()=>jg.ci!==diaMas(0)&&completo(rep.reg[diaMas(0)]);
+function jgAbre(html){
+  const col=['#FFD94F','#FF8FA3','#6FB4FF','#35D0C8','#B9A3FF','#FF9F5A'],az=(a,b)=>a+Math.random()*(b-a);
+  jgd.innerHTML=`<div class="ci"><div class="ci-c">${html}</div></div><div class="conf" aria-hidden="true">${Array.from({length:70},(_,k)=>`<i style="--x:${az(0,100).toFixed(1)}%;--w:${az(9,16).toFixed(0)}px;--k:${col[k%6]};--t:${az(2.2,3.8).toFixed(2)}s;--d:${az(0,1.1).toFixed(2)}s;--dx:${az(-70,70).toFixed(0)}px;--g:${az(-900,900).toFixed(0)}deg"></i>`).join('')}</div>`;
+  fugazQuita();if(!jgd.open){jgd.showModal?jgd.showModal():jgd.setAttribute('open','')}
+}
+function jgCierre(){
+  const h=diaMas(0),r=regHoy(),t=jgTotal(),p=jgDel(h),R=racha(),n=nivel(t),sube=nivel(t-p)<n,man=Object.values(rep.v).filter(x=>x[1]===diaMas(1)).length;
+  jgMedallas();jg.ci=jg.rv=h;jg.nv=Math.max(jg.nv,n);jgSave();
+  const med=MEDALLAS.filter(x=>jg.f[x.id]===h);
+  jgAbre(`<section class="ci-h"><h2 id="jgTit">¡Día completo!</h2><p>${esc(dicho('cierre'))}</p>${personas('2','celebra')}</section>
+    <div class="ci-n"><div><b>${cuenta(R.n,'día','días')}</b><span>de racha</span></div><div><b>+${jgN(p)}</b><span>puntos hoy</span></div><div><b>${r.r}</b><span>${r.r===1?'palabra repasada':'palabras repasadas'}</span></div><div><b>${r.h}</b><span>frases dichas</span></div></div>
+    <section class="jg-c"><div class="arriba"><span class="niv" aria-hidden="true">${n}</span><div><b>${sube?'¡Subiste al nivel '+n+'!':'Nivel '+n}</b><small>${nivFalta(t)}</small></div></div>${nivBarra(t)}</section>
+    ${med.map(x=>`<div class="ci-m">${medO(x,jg.m[x.id])}<div><b>${medNombre(x.id)}</b><small>Medalla ganada hoy</small></div></div>`).join('')}
+    <div style="text-align:center;color:var(--muted)">${man?'Mañana '+(man===1?'te espera 1 palabra':'te esperan '+man+' palabras')+' para repasar.':'Mañana seguimos.'}</div>
+    <button type="button" class="btn primary" data-jg="cerrar">Listo</button>`);
+  // Con el podcast sonando no se mezcla la música; sin haber tocado la pantalla, el teléfono no la deja sonar.
+  if(unlocked&&au.paused)sonido('cierre');
+}
+function jgBienvenida(){
+  const t=jgTotal(),n=nivel(t),R=racha(),m=Object.keys(jg.m).length;
+  jgAbre(`<section class="ci-h" style="--cc:#A08FFF"><h2 id="jgTit">Partes en el nivel ${n}</h2><p>Todo lo que ya avanzaste cuenta.</p>${personas('2','celebra')}</section>
+    <div class="ci-n"><div><b>${jgN(t)}</b><span>puntos</span></div><div><b>${cuenta(R.n,'día','días')}</b><span>de racha</span></div><div><b>${m}</b><span>${m===1?'medalla':'medallas'}</span></div><div><b>1</b><span>día libre por semana</span></div></div>
+    <p style="margin:0;color:var(--muted);text-align:center">Ahora cada respuesta suma puntos. Basta una parte del día para mantener la racha. Toca tu nivel en Hoy para ver tus medallas.</p>
+    <button type="button" class="btn primary" data-jg="cerrar">Empezar</button>`);
+}
+// Al llegar a Hoy: bienvenida, cierre pendiente, o aviso de un nivel o una medalla que se ganó fuera de un ejercicio (por ejemplo, con el podcast).
+function jgHoy(){
+  if(document.hidden||document.querySelector('dialog[open]'))return;
+  if(jg.bv)return jgBienvenida();
+  if(jgPend())return jgCierre();
+  const n=nivel(jgTotal()),m=jgMedallas(),x=[];
+  if(n>jg.nv){jg.nv=n;jgSave();x.push('¡Subiste al nivel '+n+'!')}
+  if(m.length)x.push('Medalla nueva: '+m.map(y=>medNombre(y.id)).join('; ')+'.');
+  if(x.length){prV.fb={ok:true,q:'2',t:x[0],sub:x.slice(1).join(' '),nueva:true};fugaz()}
+}
+jgd.addEventListener('close',()=>{jgd.innerHTML='';if(jg.bv){jg.bv=0;jgSave()}sonCalla();if(state.tab==='hoy')render()});
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-jg]');if(!b)return;const k=b.dataset.jg;
+  if(k==='cerrar'){if(jgd.close)jgd.close();else{jgd.removeAttribute('open');jgd.dispatchEvent(new Event('close'))}}
+  else if(k==='ver')jgCierre();
+  else if(k==='lib'){const s=jgDescansa();jg.lib=s?'':diaMas(0);jgSave();if(s)renderLogros();else irA('hoy')}
+});
 
 /* ---------- podcast ---------- */
 // El avance se guarda en el teléfono: episodio, segundo y velocidad.
@@ -3000,7 +3234,7 @@ function renderHab(){
       <div class="options" style="grid-template-columns:1fr 1fr;margin-top:8px"><button type="button" class="btn" data-hab="ant" ${dis}>Anterior</button>${R?`<button type="button" class="btn" data-hab="go" ${dis}>Escuchar y repetir</button>`:`<button type="button" class="btn" data-hab="sig" ${dis}>Siguiente</button>`}</div>
     </div>
     ${malas.length?`<h3 class="st-h3">Palabras por mejorar</h3><ul class="list">${malas.map(x=>`<li class="entry"><div class="word" lang="en">${esc(x.c?x.c.w:x.w.replace(/[.,;:!?]+$/,''))}</div>${x.c?pron(x.c.f,x.c.i,x.c.w):`<div class="pron">${sayBtn(x.w)}</div>`}</li>`).join('')}</ul>`:''}
-    ${ocup?'':`<details class="tense" id="habDet" ${habV.dict?'open':''}><summary>¿El micrófono no te oye? Usa el dictado del teclado</summary><p class="cat">Toca el cuadro, cambia el teclado a inglés, toca el micrófono del teclado y di la frase.</p><textarea id="habTxt" class="hab-txt" rows="2" lang="en" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Frase dictada"></textarea><button type="button" class="btn" data-hab="rev">Revisar</button></details>`}`}${f&&R&&!ocup?hoja(hojaBtn('data-hab="sig"','Siguiente')):''}`;
+    ${ocup?'':`<details class="tense" id="habDet" ${habV.dict?'open':''}><summary>¿El micrófono no te oye? Usa el dictado del teclado</summary><p class="cat">Toca el cuadro, cambia el teclado a inglés, toca el micrófono del teclado y di la frase.</p><textarea id="habTxt" class="hab-txt" rows="2" lang="en" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Frase dictada"></textarea><button type="button" class="btn" data-hab="rev">Revisar</button></details>`}`}${f&&R&&!ocup?hoja(hoyV.de&&jgPend()?hojaBtn('data-pr="sal"','Ver el cierre del día'):hojaBtn('data-hab="sig"','Siguiente')):''}`;
   prTras();
   const cambia=(id,k)=>{const s=$('#'+id);if(s){s.disabled=ocup;s.onchange=e=>{hab[k]=e.target.value;save(K_HAB,hab);habLista();renderHab()}}};
   cambia('habEp','ep');cambia('habT','t');cambia('habD','d');
@@ -3266,7 +3500,7 @@ function dicRevisa(texto){
   suyas.forEach(w=>{const o=w.replace(/'/g,''),m=!mias.includes(w)&&GRUPO.has(o)&&mias.find(x=>!suyas.includes(x)&&GRUPO.get(x.replace(/'/g,''))===GRUPO.get(o));if(m&&m.replace(/'/g,'')!==o&&!eq.some(x=>x[0]===w))eq.push([w,m])});
   // Con un nombre propio mal escrito siempre "sobra" lo que se escribió en su lugar: no se cuenta.
   const nom=R.filter(x=>x.nombre).length,extra=sobra.length>nom?sobra.slice(nom):[],bien=!extra.length&&R.every(x=>x.ok||x.nombre);
-  dic.res={R,eq,extra:sobra.length>nom?sobra:[],bien};dic.txt=texto;dic.msg='';dic.n++;if(bien)dic.ok++;
+  dic.res={R,eq,extra:sobra.length>nom?sobra:[],bien};dic.txt=texto;dic.msg='';dic.n++;if(bien)dic.ok++;jgResp();jgSuma(bien?PTS.si:PTS.no);
   const s=new Set(falDe(e.id));bien?s.delete(f.i):s.add(f.i);ej.fal[e.id]=[...s].sort((a,b)=>a-b);
   if(!dic.rep)ej.pos[e.id]=f.i;
   ejSave();
@@ -3429,7 +3663,7 @@ function comOir(){
 function comAccion(e,k,v,arriba){
   const L=PREG[e.id];
   if(k==='cesc')return eau.paused?comOir():ejPausa();
-  if(k==='cp'){if(com.sel||!L[com.k])return;com.sel=v;if(v===L[com.k][1])com.ok++;return render()}
+  if(k==='cp'){if(com.sel||!L[com.k])return;com.sel=v;const bien=v===L[com.k][1];if(bien)com.ok++;jgResp();jgSuma(bien?PTS.si:PTS.no);return render()}
   if(k==='crep')comAbre(e);
   else if(k==='csig'){
     if(!com.sel)return;
@@ -4783,10 +5017,11 @@ document.addEventListener('click',ev=>{
 
 /* ---------- ayuda: instrucciones detrás del botón "?" ---------- */
 const AYUDA={
-  hoy:['Cómo funciona Hoy',()=>`<p>Son tres pasos: repaso, sonido del día y cinco frases en Hablar. Puedes hacerlos por partes y en cualquier orden: lo que avances queda guardado.</p><p>El ejercicio y el podcast son un extra. No hacen falta para completar el día.</p><p>En la semana, <b>✓</b> es un día completo y <b>•</b>, un día con una parte hecha.</p><p>Toca un círculo para ver ese paso.</p>`],
+  hoy:['Cómo funciona Hoy',()=>`<p>Son tres pasos: repaso, sonido del día y cinco frases en Hablar. Puedes hacerlos por partes y en cualquier orden: lo que avances queda guardado.</p><p>El ejercicio y el podcast son un extra. No hacen falta para completar el día.</p><p>En la semana, <b>✓</b> es un día completo y <b>•</b>, un día con una parte hecha. La <b>z</b> es tu día libre.</p><p>Basta una parte del día para mantener la racha. Toca la racha o tu nivel para ver tus puntos y medallas.</p><p>Toca un círculo para ver ese paso.</p>`],
   quiz:['Cómo funciona Práctica',()=>`<p>Elige un ejercicio. Dentro, la barra de arriba avanza por rondas de diez respuestas; la ✕ te saca cuando quieras.</p><p>El número de cada ejercicio cuenta tus aciertos. Las estrellas suben con ellos y nunca bajan: la primera llega con un cuarto de la meta, la segunda con seis décimos y la tercera con nueve décimos.</p><p>Bubu y Lucky se turnan para darte ánimo y salen juntos cada cinco aciertos seguidos.</p>`],
   pod:['Cómo usar el podcast',()=>podView.ep?{d:'<p>Escucha la frase y escríbela en inglés. No importan las mayúsculas, la puntuación ni las contracciones.</p>',q:'<p>Escucha primero el episodio, ojalá sin mirar el texto, y después responde.</p>',r:'<p>Elige un personaje y una escena. El otro habla con su voz; cuando te toca a ti, el audio se calla y dices tu frase.</p><p>Arriba puedes cambiar el guion, el tiempo para hablar y la velocidad.</p>',w:'<p>Son las palabras de la app que aparecen en este episodio, con su pronunciación.</p>'}[podView.sec]||'<p>Toca una palabra para ver su ficha.</p><p><b>▶</b> escucha desde esa frase. El botón de la derecha la repite hasta que la detengas.</p>'
     :`<p>Son conversaciones en inglés claro para repetir mientras suenan.</p><p><b>▶</b> reproduce el episodio. Toca el título para ver el texto, las palabras y los ejercicios.</p>${podCaches?'<p>La flecha hacia abajo lo descarga para escucharlo sin internet. Si vas a manejar, descárgalo antes de partir. Para quitar la descarga, toca el título.</p>':'<p>Si vas a manejar, elige el episodio antes de partir.</p>'}`],
+  logros:['Cómo funcionan tus logros',()=>`<p><b>Racha.</b> Cuenta los días en que practicaste. Basta una parte de Hoy, o diez respuestas en Práctica. Cada semana, de lunes a domingo, tienes un día libre: si no practicas, se usa solo y la racha sigue. El día libre no suma.</p><p><b>Puntos.</b> ${PTS.si} por acierto y ${PTS.no} por intentarlo. Además, ${PTS.rep} por terminar el repaso, ${PTS.son} por el sonido del día, ${PTS.hab} por las cinco frases, ${PTS.ej} por el ejercicio, ${PTS.dia} por completar el día, ${PTS.est} por cada estrella y ${PTS.min} por minuto de podcast.</p><p><b>Niveles.</b> Suben con los puntos. Cada uno pide un poco más que el anterior y nunca se baja.</p><p><b>Medallas.</b> Cada una se gana en bronce, plata, oro y diamante, y no se pierde.</p>`],
   sounds:['Cómo leer los sonidos',()=>'<p>Cada palabra muestra la transcripción del Alfabeto Fonético Internacional (IPA) junto a la fonética en español. Aquí está cada símbolo con su explicación.</p><p>La voz no puede pronunciar sonidos aislados, así que cada uno se escucha en palabras de ejemplo: toca una palabra o "Escuchar ejemplos".</p><p>En la transcripción, ˈ marca la sílaba con acento principal y ˌ el acento secundario.</p>']};
 const adlg=$('#adlg');
 $('#ayB').onclick=()=>{const a=AYUDA[state.tab];if(!a)return;$('#ayTit').textContent=a[0];$('#ayCuerpo').innerHTML=a[1]();adlg.showModal?adlg.showModal():adlg.setAttribute('open','')};
@@ -4798,7 +5033,7 @@ adlg.addEventListener('click',e=>{if(e.target===adlg&&adlg.close)adlg.close()});
 const cdlg=$('#cdlg');let copiaLeida=null;
 const cuenta=(n,s,p)=>n+' '+(n===1?s:p);
 const resumen=c=>[cuenta(c.aprendidas.length,'palabra aprendida','palabras aprendidas'),cuenta(c.propias.length,'palabra propia','palabras propias'),cuenta(Object.values(c.podcast.eps).filter(e=>e.done).length,'episodio escuchado','episodios escuchados'),cuenta(Object.keys(c.repaso.v).length,'palabra en repaso','palabras en repaso')].join(', ');
-function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod,hablar:{pos:hab.pos},repaso:{v:rep.v,reg:rep.reg,t:rep.t},pares:oido,enganosas:eng,particula:phV,errores:errV,traducir:tradV,completar:hueV,armar:armV,situaciones:sitV.f,ejercicios:{pos:ej.pos,fal:ej.fal,com:ej.com},habla:{rec:hr.rec,fue:hr.fue},practica:{n:pr.n,e:pr.e}}}
+function armarCopia(){podSave();return {app:'pronunciacion-app',formato:1,fecha:new Date().toISOString(),aprendidas:[...learned],propias:custom,ocultas:[...hidden],velocidad:TTS.vel,podcast:pod,hablar:{pos:hab.pos},repaso:{v:rep.v,reg:rep.reg,t:rep.t},pares:oido,enganosas:eng,particula:phV,errores:errV,traducir:tradV,completar:hueV,armar:armV,situaciones:sitV.f,ejercicios:{pos:ej.pos,fal:ej.fal,com:ej.com},habla:{rec:hr.rec,fue:hr.fue},practica:{n:pr.n,e:pr.e},juego:{c:jg.c,d:jg.d,m:jg.m,f:jg.f,r:jg.r}}}
 function cMsg(t,aplicar){$('#cMsg').textContent=t;$('#cAplicar').hidden=!aplicar}
 function leerCopia(txt){
   const o=JSON.parse(txt);if(!o||o.app!=='pronunciacion-app'||o.formato!==1)throw 0;
@@ -4811,7 +5046,7 @@ function leerCopia(txt){
   // Repaso: las copias antiguas no lo traen.
   const rv={},rg={},ro=esObj(o.repaso)?o.repaso:{},fe=/^\d{4}-\d\d-\d\d$/,tope=diaMas(PLAZOS[PLAZOS.length-1]);
   Object.entries(esObj(ro.v)?ro.v:{}).forEach(([id,x])=>{if(Array.isArray(x)&&PLAZOS[x[0]]&&fe.test(x[1]))rv[id]=[x[0],x[1]>tope?tope:x[1]]});
-  Object.entries(esObj(ro.reg)?ro.reg:{}).forEach(([k,x])=>{if(fe.test(k)&&esObj(x)){rg[k]={};['r','h','p','s','rf','e'].forEach(c=>rg[k][c]=Math.max(0,+x[c]||0))}});
+  Object.entries(esObj(ro.reg)?ro.reg:{}).forEach(([k,x])=>{if(fe.test(k)&&esObj(x)){rg[k]={};['r','h','p','s','rf','e','q'].forEach(c=>rg[k][c]=Math.max(0,+x[c]||0))}});
   // Pares mínimos: las copias antiguas no los traen.
   const pa={};Object.entries(esObj(o.pares)?o.pares:{}).forEach(([k,x])=>{if(PARES[k]&&/^[01]+$/.test(x))pa[k]=String(x).slice(-20)});
   // Palabras engañosas: las copias antiguas no las traen.
@@ -4835,8 +5070,12 @@ function leerCopia(txt){
   const ha={rec:{},fue:{}},oh=esObj(o.habla)?o.habla:{};for(const k in ha)HR_L.forEach(x=>{const n=(esObj(oh[k])?oh[k]:{})[x.id];if(n===0||n===1)ha[k][x.id]=n});
   // Estrellas y aciertos de Práctica: las copias antiguas no los traen.
   const pt={n:{},e:{}},op=esObj(o.practica)?o.practica:{};Object.keys(PR_EJ).forEach(k=>{const n=Math.floor(+(esObj(op.n)?op.n:{})[k]),e=Math.floor(+(esObj(op.e)?op.e:{})[k]);if(n>0&&PR_SUMA.includes(k))pt.n[k]=Math.min(n,1e6);if(e>0)pt.e[k]=Math.min(e,3)});
+  // Puntos y medallas: las copias antiguas no los traen (null); ahí se calculan desde lo avanzado.
+  let jc=null;if(esObj(o.juego)){const x=o.juego,ent=(n,t)=>Math.min(Math.max(0,Math.floor(+n)||0),t);jc={c:ent(x.c,1e7),r:ent(x.r,1e5),d:{},m:{},f:{}};
+    Object.entries(esObj(x.d)?x.d:{}).forEach(([k,n])=>{if(fe.test(k)&&k<=diaMas(0))jc.d[k]=ent(n,1e5)});
+    MEDALLAS.forEach(({id})=>{const n=ent((esObj(x.m)?x.m:{})[id],4),q=(esObj(x.f)?x.f:{})[id];if(n){jc.m[id]=n;if(fe.test(q))jc.f[id]=q}})}
   const f=new Date(o.fecha);
-  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,hablar:pos,pares:pa,enganosas:en,particula:ph2,errores:er,traducir:td,completar:hu,armar:ar,situaciones:st,ejercicios:ej2,habla:ha,practica:pt,repaso:{v:rv,reg:rg,t:TYPES[ro.t]?ro.t:''},podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
+  return {fecha:isNaN(f)?'':f.toLocaleDateString('es-CL'),aprendidas:textos(o.aprendidas),propias,ocultas:textos(o.ocultas),velocidad:o.velocidad,hablar:pos,pares:pa,enganosas:en,particula:ph2,errores:er,traducir:td,completar:hu,armar:ar,situaciones:st,ejercicios:ej2,habla:ha,practica:pt,juego:jc,repaso:{v:rv,reg:rg,t:TYPES[ro.t]?ro.t:''},podcast:{eps,cur:o.podcast&&epOf(o.podcast.cur)?o.podcast.cur:'',rate:o.podcast&&RATES.includes(o.podcast.rate)?o.podcast.rate:1}};
 }
 function aplicarCopia(c){
   // Repaso: manda lo de este teléfono; de cada día queda lo que más se hizo.
@@ -4879,7 +5118,7 @@ function aplicarCopia(c){
   if(Number.isInteger(c.velocidad)&&VELS[c.velocidad]&&load('pron_v2_vel',null)===null){TTS.vel=c.velocidad;save('pron_v2_vel',TTS.vel)}
   for(const id in c.hablar)if(!hab.pos[id])hab.pos[id]=c.hablar[id];
   save(K_HAB,hab);if(!habV.fase&&!recViva)habV.lista=null;
-  save(K_LEARN,[...learned]);save(K_HIDDEN,[...hidden]);save(K_CUSTOM,custom);save(K_POD,pod);hoyArma();
+  save(K_LEARN,[...learned]);save(K_HIDDEN,[...hidden]);save(K_CUSTOM,custom);save(K_POD,pod);hoyArma();jgJunta(c.juego);
   renderSpeed();render();podBar();
 }
 const cResumen=()=>{$('#cRes').textContent='En este teléfono: '+resumen(armarCopia())+'.'};
@@ -4903,7 +5142,7 @@ $('#cFile').onchange=async ev=>{
 };
 $('#cAplicar').onclick=()=>{if(!copiaLeida)return;aplicarCopia(copiaLeida);copiaLeida=null;cResumen();cMsg('Listo, tu avance quedó en este teléfono.')};
 
-prInicia();renderTabs();render();renderSpeed();podBar();podCheck();setTimeout(hrBaja,4000);Object.values(DES).forEach(vozAbre);extBaja();
+prInicia();jgInicia();renderTabs();render();renderSpeed();podBar();podCheck();setTimeout(hrBaja,4000);Object.values(DES).forEach(vozAbre);extBaja();
 </script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
