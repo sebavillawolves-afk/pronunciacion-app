@@ -1817,6 +1817,13 @@ const dibujo=(q,m,c)=>`<svg class="${c||''}" viewBox="0 0 200 214" aria-hidden="
 let sonN=[];
 function sonCalla(){sonN.forEach(o=>{try{o.stop()}catch(e){}});sonN=[]}
 const conMicro=()=>!!recViva||!!habV.fase||!!tr.fase||!!sv.fase||!!hrV.fase;
+// Melodías propias, alegres y cortas (estilo pedido por el usuario el 1-1-2027).
+const SONES={
+  bien:[[1047,0,.22,.15],[1568,.085,.5,.17]],
+  suave:[[1047,0,.4,.13]],
+  juntos:[[1047,0,.2,.14],[1319,.08,.2,.14],[1568,.16,.2,.14],[2093,.24,.6,.15]],
+  racha:[[784,0,.2,.14],[1047,.09,.2,.14],[1319,.18,.2,.14],[1568,.27,.26,.15],[1319,.42,.18,.12],[1568,.52,.75,.15],[2093,.52,.75,.1]],
+  cierre:[[784,0,.2,.14],[784,.13,.16,.12],[1047,.24,.3,.15],[1319,.42,.2,.14],[1568,.53,.34,.15],[1397,.74,.18,.13],[1568,.86,.2,.14],[2093,1,1.1,.14],[1319,1,1.1,.09],[1047,1,1.1,.09]]};
 function sonido(cual){
   if(pr.s===false||conMicro()||document.hidden)return;
   try{
@@ -1825,11 +1832,12 @@ function sonido(cual){
     const t0=Date.now(),toca=()=>{
       if(actx.state!=='running'||conMicro()||Date.now()-t0>500)return;
       sonCalla();const t=actx.currentTime+.01;
-      (cual==='racha'?[[587,0],[740,.1],[880,.2],[1175,.32],[880,.44],[1175,.54]]:cual==='cierre'?[[523,0],[659,.12],[784,.24],[1047,.36],[784,.52],[1047,.64],[1319,.78],[1047,.78],[1568,.94]]:cual==='juntos'?[[523,0],[659,.09],[784,.18],[1047,.27]]:cual==='suave'?[[659,0]]:[[784,0],[1175,.09]]).forEach(([f,d],k,L)=>{
-        const o=actx.createOscillator(),g=actx.createGain(),fin=k===L.length-1?.26:.14;
-        o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.13,t+d+.012);g.gain.exponentialRampToValueAtTime(.001,t+d+fin);
+      // Campanita: la nota más dos armónicos que se apagan antes. [frecuencia, inicio, duración, volumen]
+      SONES[cual||'bien'].forEach(([f,d,l,v])=>[[1,1,1],[2,.32,.55],[4,.1,.22]].forEach(([m,a,c])=>{
+        const o=actx.createOscillator(),g=actx.createGain(),fin=l*c;
+        o.type='sine';o.frequency.value=f*m;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(v*a,t+d+.006);g.gain.exponentialRampToValueAtTime(.0008,t+d+fin);
         o.connect(g);g.connect(actx.destination);o.start(t+d);o.stop(t+d+fin+.02);sonN.push(o);
-      });
+      }));
     };
     if(actx.state==='running')toca();else{const p=actx.resume();if(p&&p.then)p.then(toca,()=>{})}
   }catch(e){}
