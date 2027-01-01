@@ -307,6 +307,56 @@ body.conpod #toast{bottom:calc(150px + var(--nav))}
 .est{display:inline-flex;gap:2px;background:#17152B;border-radius:99px;padding:3px 9px;font-size:1rem;line-height:1.2}
 .est i{font-style:normal;color:#5B5785}.est i.si{color:var(--oro)}
 .pr-e:active,.pr-sig:active{filter:brightness(.9)}
+/* hoy como camino */
+.hh{border-radius:26px;background:var(--hc,#A08FFF);color:#17152B;padding:16px 16px 14px;margin-bottom:16px}
+.hh-a{display:flex;align-items:flex-end;gap:6px;min-height:118px;border-bottom:2px solid rgba(23,21,43,.16);margin-bottom:12px}
+.hh-t{flex:1;min-width:0;align-self:center;padding:0 0 12px 4px}
+.hh-t small{display:block;font-weight:700;font-size:.95rem}
+.hh-t b{display:block;font-family:var(--head);font-weight:800;font-size:1.5rem;line-height:1.14;margin:3px 0 5px}
+.hh-t span{display:block;font-size:.95rem;line-height:1.35}
+.hh .msc svg{width:106px}.hh .msc .chica{width:89px;margin-left:-22px}
+.hh .semana{max-width:none;margin:0}
+.hh .semana small,.hh .semana .hoy small{color:#17152B;font-weight:600}
+.hh .semana .hoy small{font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.hh .semana b{border:0;background:rgba(23,21,43,.16);color:#17152B}
+.hh .semana .algo b{background:rgba(23,21,43,.3);font-size:1.4rem}
+.hh .semana .todo b{background:#17152B;color:var(--oro)}
+.cam{list-style:none;margin:0;padding:4px 0 8px}
+.paso{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:0;text-align:left;min-height:84px}
+.paso-o{flex:0 0 78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--c);color:#17152B;box-shadow:0 6px 0 var(--cs)}
+.paso-o svg{width:36px;height:36px}
+.paso:active .paso-o{transform:translateY(4px);box-shadow:0 2px 0 var(--cs)}
+.paso.toca .paso-o{outline:4px solid var(--c);outline-offset:5px}
+.paso.ya .paso-o{background:var(--ok);box-shadow:0 6px 0 #2E9A5F}
+.paso-t{min-width:0;flex:1}
+.paso-t b{display:block;font-family:var(--head);font-weight:800;font-size:1.15rem;line-height:1.2}
+.paso-t small{display:block;color:var(--muted);font-size:.92rem;margin-top:2px}
+.paso.ya small{color:var(--ok)}
+.une{display:block;height:34px;overflow:visible;margin:6px 0 0}
+.une path{fill:none;stroke:var(--alto);stroke-width:7;stroke-linecap:round;stroke-dasharray:1 14}
+.une.ya path{stroke:var(--ok)}
+.paso-c{background:var(--surface);border:2px solid var(--c);border-radius:20px;padding:14px 16px 16px;margin:16px 0 0}
+.paso-c .btn.primary{background:var(--c);border-color:var(--c);width:100%;min-height:52px;font-size:1.05rem}
+.paso-c .filters{margin:10px 0 0}.paso-c .filters select{background:var(--paper)}
+.paso-c .row-actions{margin-top:12px}
+.paso-c .chips .chip{min-height:40px;padding:8px 12px}
+.ayb{margin-left:auto;flex:0 0 40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--accent);font-weight:800;font-size:1.15rem;padding:0}
+#ayCuerpo p{margin:0 0 10px}#ayCuerpo p:last-child{margin:0}
+/* podcast */
+.ep-f{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:0 12px 0 0;margin-bottom:10px;position:relative;overflow:hidden}
+.ep-v{flex:1;min-width:0;border:0;background:none;text-align:left;padding:14px 4px 14px 16px}
+.ep-v b{display:block;font-family:var(--head);font-weight:800;font-size:1.12rem;line-height:1.2}
+.ep-v small{display:block;color:var(--muted);font-size:.86rem;margin-top:3px}
+.ep-v span.d{display:block;font-size:.93rem;line-height:1.35;margin-top:5px}
+.ep-v .lvl{display:inline-block;margin-top:7px}
+.ep-d{flex:0 0 44px;height:44px;border:0;background:none;color:var(--accent);padding:0;font-size:.8rem;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.ep-d svg{width:24px;height:24px}.ep-d.ya{color:var(--ok)}
+.ep-f .pb-play{width:50px;height:50px}
+.ep-f>.ep-prog{position:absolute;left:0;right:0;bottom:0;margin:0;border-radius:0}
+details.senal{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:0 16px;margin-bottom:12px}
+details.senal summary{cursor:pointer;padding:15px 0;font-family:var(--head);font-weight:800}
+details.senal[open]{padding-bottom:6px}
+@media (max-width:380px){.hh .msc svg{width:84px}.hh .msc .chica{width:70px}.hh-t b{font-size:1.25rem}}
 body.ejer .top,body.ejer .tabs,body.ejer #podbar{display:none}
 body.ejer main.wrap{padding-top:0;padding-bottom:calc(32px + env(safe-area-inset-bottom,0px))}
 body.ejer.conhoja main.wrap{padding-bottom:calc(262px + env(safe-area-inset-bottom,0px))}
@@ -362,7 +412,7 @@ body.ejer .quiz-card>.reveal>.edtag{margin-top:0;font-size:.98rem;color:var(--in
 <body>
 <header class="top">
   <div class="wrap">
-    <div class="title-row"><button type="button" class="atras" id="atras" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="titulo">Hoy</h1></div>
+    <div class="title-row"><button type="button" class="atras" id="atras" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h1 id="titulo">Hoy</h1><button type="button" class="ayb" id="ayB" aria-label="Cómo funciona esta pantalla">?</button></div>
     <div id="buscar" hidden><input class="search" id="search" type="search" placeholder="Buscar en inglés, fonética o español" aria-label="Buscar"></div>
   </div>
 </header>
@@ -383,6 +433,11 @@ body.ejer .quiz-card>.reveal>.edtag{margin-top:0;font-size:.98rem;color:var(--in
 <dialog id="pdlg" aria-label="Ficha de la palabra">
   <div class="dlg"><div id="pCuerpo"></div>
     <div class="dlg-actions"><button type="button" class="btn primary" id="pCerrar">Cerrar</button></div></div>
+</dialog>
+
+<dialog id="adlg" aria-labelledby="ayTit">
+  <div class="dlg"><h3 id="ayTit"></h3><div id="ayCuerpo"></div>
+    <div class="dlg-actions"><button type="button" class="btn primary" id="ayCerrar">Entendido</button></div></div>
 </dialog>
 
 <dialog id="vdlg" aria-labelledby="vTit">
@@ -650,11 +705,12 @@ function renderTabs(){
   $('#tabs').innerHTML=NAV.map(([k,l,i])=>`<button type="button" class="tab" ${k===n?'aria-current="page"':''} data-tab="${k}">${NAV_I(i)}${l}</button>`).join('');
   $('#titulo').textContent=h;$('#buscar').hidden=n!=='pal';
   // Si llegó desde Hoy, la pantalla ya trae su propio "Volver a Hoy".
+  $('#ayB').hidden=!AYUDA[state.tab];
   const at=$('#atras');at.hidden=!x||(state.tab==='hab'&&hoyV.de);if(x)at.setAttribute('aria-label','Volver a '+NAV.find(y=>y[0]===x[1])[1]);
 }
 function irA(t){
   const antes=state.tab;if(t==='pal')t=palTab;
-  state.tab=t;prV.in=false;prV.fb=null;prV.fil=false;hoyV.ses=hoyV.de=hoyV.ej=false;if(antes==='hab'&&t!=='hab')habSalir();state.cat='';state.limit=60;renderTabs();render();podBar();window.scrollTo(0,0);
+  state.tab=t;prV.in=false;prV.fb=null;prV.fil=false;hoyV.ses=hoyV.de=hoyV.ej=false;hoyV.paso=null;if(antes==='hab'&&t!=='hab')habSalir();state.cat='';state.limit=60;renderTabs();render();podBar();window.scrollTo(0,0);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)irA(b.dataset.tab)});
 $('#atras').onclick=()=>irA(SUB[state.tab][1]);
@@ -877,14 +933,10 @@ function renderSounds(){
   const LVN={igual:'igual que en español',parecido:'parecido al español',nuevo:'no existe en español'};
   const groups=[...new Set(DATA.chart.map(s=>s.g))];
   $('#main').innerHTML=`<section class="guide">
-    <h2>Sonidos del inglés estadounidense</h2>
-    <p class="lead">Cada palabra muestra la transcripción del Alfabeto Fonético Internacional (IPA) junto a la fonética en español. Aquí está cada símbolo con su explicación. La voz del dispositivo no puede pronunciar sonidos aislados, así que cada sonido se escucha en palabras de ejemplo: toca una palabra o "Escuchar ejemplos".</p>
-    <p class="lead">En la transcripción, ˈ marca la sílaba con acento principal y ˌ el acento secundario.</p>
-    <div class="entry" style="margin-bottom:12px"><h3>Señales de la fonética en español</h3>
+    <details class="senal"><summary>Señales de la fonética en español</summary>
       <p class="use">Marcan sonidos que en español se escriben igual, pero en inglés son distintos.</p>
       ${[['si:t','sit','seat','siːt','Los dos puntos alargan la vocal. Sin ellos es corta y relajada.','sit'],['cæt','cat','cat','kæt','æ: boca de "a", intención de "e". Con "a" simple es cut.','cut'],['mǽna<u>ch</u>er','','manager','ˈmænədʒɚ','Subrayado: el mismo sonido, pero con vibración en la garganta. Sin subrayar es como en chair.','chair'],['ró<u>s</u>es','','roses','ˈroʊzəz','La "s" subrayada zumba como una abeja. Sin subrayar es la "s" de siempre, como en house.','house'],['đei','','they','ðeɪ','đ: la lengua toca los dientes de arriba, como la "d" suave de "nada". Con "d" simple es day.','day']].map(([m,,a,,x,b])=>`<div class="tline">${sayBtn(a+', '+b,1)}<em>${a} / ${b}</em><span class="son"><b>${m}</b></span></div><p class="cat" style="margin:0 0 10px">${x}</p>`).join('')}
-    </div>
-    <div class="diag"><button type="button" class="btn primary" data-say="Hello. This is a sound test.">Probar audio</button><span>${!TTS.ok?'Este navegador no permite reproducir audio.':(pickVoice(),!TTS.total?'Toca \"Probar audio\": el dispositivo entrega sus voces al primer uso.':TTS.english?'Voz: '+(TTS.voice?esc(TTS.voice.name):'predeterminada del sistema')+' · voces en inglés disponibles: '+TTS.english+' de '+TTS.total:'<b>Falta la voz en inglés.</b> '+esc(AVISO_VOZ))}</span></div>
+    </details>
     <div class="legend"><span class="lv igual">igual que en español</span><span class="lv">parecido al español</span><span class="lv nuevo">no existe en español</span></div>
     ${groups.map(g=>`<h3 class="st-h3" style="font-size:1.05rem;color:var(--accent);margin:16px 0 8px">${g}</h3><div class="chart">${DATA.chart.filter(s=>s.g===g).map(s=>`
       <div class="snd">
@@ -893,6 +945,7 @@ function renderSounds(){
         <div class="chips">${s.w.map(x=>`<button type="button" class="chip" data-say="${esc(x.w)}">${esc(x.w)}<i>/${esc(x.i)}/</i></button>`).join('')}</div>
         <div class="row-actions"><button type="button" class="linkbtn" data-say="${esc(s.w.map(x=>x.w).join(', '))}">Escuchar ejemplos</button></div>
       </div>`).join('')}</div>`).join('')}
+    <div class="diag" style="margin-top:20px"><button type="button" class="btn primary" data-say="Hello. This is a sound test.">Probar audio</button><span>${!TTS.ok?'Este navegador no permite reproducir audio.':(pickVoice(),!TTS.total?'Toca \"Probar audio\": el dispositivo entrega sus voces al primer uso.':TTS.english?'Voz: '+(TTS.voice?esc(TTS.voice.name):'predeterminada del sistema')+' · voces en inglés disponibles: '+TTS.english+' de '+TTS.total:'<b>Falta la voz en inglés.</b> '+esc(AVISO_VOZ))}</span></div>
   </section>`;
 }
 
@@ -1737,7 +1790,7 @@ function anima(ok,m,clave){
     prV.n++;if(ok)prV.ok++;
     prV.racA=prV.rac;prV.rac=ok?prV.rac+1:0;juntos=ok&&prV.rac%5===0;
     if(ok&&PR_SUMA.includes(m))pr.n[m]=(pr.n[m]||0)+1;
-    if(ok&&prEstrella(m))sub='¡Ganaste una estrella!';
+    if(ok&&PR_EJ[m]&&prEstrella(m))sub='¡Ganaste una estrella!';
     else if(prV.n===RONDA&&prRonda())sub='Ronda completa: '+prV.ok+' de '+RONDA+'.';
     else if(ok&&!juntos&&prV.rac>1)sub=prV.rac+' seguidas';
     prSave();
@@ -1774,11 +1827,12 @@ function fugaz(){
 const carita=()=>prV.fb&&!prV.fb.ok?`<div class="carita" aria-hidden="true"><svg viewBox="4 -14 192 192">${prV.fb.q==='l'?lCabeza('piensa'):bCabeza('piensa')}</svg></div>`:'';
 
 /* pantalla completa */
-const prEn=()=>state.tab==='hab'||(state.tab==='quiz'&&prV.in), prModo=()=>state.tab==='hab'?'hab':quiz.mode;
+const prEn=()=>state.tab==='hab'||(state.tab==='hoy'&&hoyV.ses)||(state.tab==='quiz'&&prV.in), prModo=()=>state.tab==='hab'?'hab':state.tab==='hoy'?'repaso':quiz.mode;
 // Según el ejercicio, la barra muestra la ronda de diez, la posición en la lista o lo que lleva el ejercicio de Hoy.
-function prRonda(){const m=prModo();return !hoyV.ej&&!hoyV.de&&m!=='sit'&&!(m==='real'&&!['rec','fue'].includes(hr.e))}
+function prRonda(){const m=prModo();return !hoyV.ej&&!hoyV.de&&m!=='repaso'&&m!=='sit'&&!(m==='real'&&!['rec','fue'].includes(hr.e))}
 function prBarra(){
   const m=prModo();
+  if(m==='repaso'){const d=rep.dia,t=d.ok+d.cola.length;return t?[d.ok,t]:null}
   if(hoyV.de)return [Math.min(regHoy().h,HOY_FRASES),HOY_FRASES];
   if(hoyV.ej)return [regHoy().e?HOY_EJ:ejVa(),HOY_EJ];
   if(m==='sit')return sv.g?[Math.min(sv.n+(sv.ver?1:0),sv.L.length),sv.L.length]:null;
@@ -1787,11 +1841,11 @@ function prBarra(){
 }
 // Arriba: salir, avance y filtros. "fil": contenido del panel de filtros.
 function prCab(fil){
-  const m=prModo(),b=prBarra(),hoy=hoyV.ej||hoyV.de,listo=hoyV.ej?regHoy().e:hoyV.de&&regHoy().h>=HOY_FRASES;
-  return `<div class="ejb"><button type="button" class="ejb-b" data-pr="sal" aria-label="${hoy?'Volver a Hoy':'Salir del ejercicio'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  const m=prModo(),b=prBarra(),hoy=hoyV.ej||hoyV.de,vuelve=hoy||m==='repaso',listo=hoyV.ej?regHoy().e:hoyV.de&&regHoy().h>=HOY_FRASES;
+  return `<div class="ejb"><button type="button" class="ejb-b" data-pr="sal" aria-label="${vuelve?'Volver a Hoy':'Salir del ejercicio'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       ${b?`<div class="ejb-p" role="progressbar" aria-valuemin="0" aria-valuemax="${b[1]}" aria-valuenow="${b[0]}" aria-label="Avance"><i style="width:${b[0]/b[1]*100}%"></i></div><span class="ejb-n">${b[0]} de ${b[1]}</span>`:'<div style="flex:1"></div>'}
       ${fil?`<button type="button" class="ejb-b" data-pr="fil" id="ejFil" aria-expanded="${prV.fil}" aria-label="Filtros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.800"/><circle cx="8" cy="17" r="2.800"/></svg></button>`:''}</div>
-    <div class="ej-t">${PR_EJ[m][0]}${hoy?`<span> · ${listo?'listo por hoy ✓':'para hoy'}</span>`:''}</div>
+    <div class="ej-t">${m==='repaso'?'Repaso de hoy':PR_EJ[m][0]}${hoy?`<span> · ${listo?'listo por hoy ✓':'para hoy'}</span>`:''}</div>
     ${fil?`<div class="ej-f" ${prV.fil?'':'hidden'}>${fil}</div>`:''}`;
 }
 // Después de dibujar: color del grupo, aviso de filtros puestos, y que la explicación quede a la vista sobre la tarjeta.
@@ -1817,7 +1871,7 @@ function prAbre(m){
 }
 function prSale(){
   prV.fb=null;fugazQuita();sonCalla();vozPara();try{speechSynthesis.cancel()}catch(e){}
-  irA(hoyV.ej||hoyV.de?'hoy':'quiz');
+  irA(hoyV.ej||hoyV.de||state.tab==='hoy'?'hoy':'quiz');
 }
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-pr]');if(!b)return;const k=b.dataset.pr;
@@ -1828,8 +1882,7 @@ document.addEventListener('click',ev=>{
 function renderPortada(){
   const u=pr.u&&prHay(pr.u)?pr.u:'',m=u||ejDia().m,g=prGrupo(m),[a,b]=prAvance(m);
   $('#main').innerHTML=`<button type="button" class="pr-sig" data-pr="abre" data-m="${m}" style="--c:${g[1]}"><span class="pr-sig-t"><small>${u?'Sigue donde quedaste':'Para empezar'}</small><b>${PR_EJ[m][0]}</b><span>${a} de ${b}</span></span>${dibujo('b','saluda')}</button>
-    ${PR_G.map(([t,c,s,l])=>`<section class="pr-g" style="--c:${c}"><h2>${t}</h2><div class="pr-l">${l.filter(prHay).map(m=>{const [a,b]=prAvance(m);return `<button type="button" class="pr-e" data-pr="abre" data-m="${m}"><b>${PR_EJ[m][0]}</b><small>${PR_EJ[m][1]}</small><span class="pr-p">${estrellas(m)}<em>${a} de ${b}</em></span></button>`}).join('')}</div></section>`).join('')}
-    <p class="cat" style="margin:18px 4px 0">El número cuenta tus aciertos. Las estrellas suben con ellos y nunca bajan: la primera llega con un cuarto de la meta.</p>`;
+    ${PR_G.map(([t,c,s,l])=>`<section class="pr-g" style="--c:${c}"><h2>${t}</h2><div class="pr-l">${l.filter(prHay).map(m=>{const [a,b]=prAvance(m);return `<button type="button" class="pr-e" data-pr="abre" data-m="${m}"><b>${PR_EJ[m][0]}</b><small>${PR_EJ[m][1]}</small><span class="pr-p">${estrellas(m)}<em>${a} de ${b}</em></span></button>`}).join('')}</div></section>`).join('')}`;
   prTras();
 }
 
@@ -2402,8 +2455,7 @@ const hizo=r=>!!r&&(r.r>0||r.h>0||r.s>0||r.e>0||r.p>=30), completo=r=>hizo(r)&&!
 function hoySemana(){
   const ds=[6,5,4,3,2,1,0].map(n=>{const k=diaMas(-n),r=rep.reg[k];return {k,l:'DLMMJVS'[new Date(k+'T12:00').getDay()],c:completo(r)?2:hizo(r)?1:0,hoy:!n}});
   const n=ds.filter(d=>d.c).length;
-  return `<div class="semana" role="img" aria-label="Practicaste ${n} de los últimos 7 días">${ds.map(d=>`<span class="${['','algo','todo'][d.c]}${d.hoy?' hoy':''}"><small>${d.l}</small><b>${d.c===2?'✓':d.c?'•':''}</b></span>`).join('')}</div>
-    <p class="cat" style="margin:0 0 14px">Practicaste ${n} de los últimos 7 días. ✓ es el día completo; •, una parte.</p>`;
+  return `<div class="semana" role="img" aria-label="Practicaste ${n} de los últimos 7 días">${ds.map(d=>`<span class="${['','algo','todo'][d.c]}${d.hoy?' hoy':''}"><small>${d.l}</small><b>${d.c===2?'✓':d.c?'•':''}</b></span>`).join('')}</div>`;
 }
 // Un sonido por día: primero los que no existen en español y después los parecidos. Parte el 30-12-2026.
 function sonidoHoy(){
@@ -2435,43 +2487,61 @@ function ejAbre(){
   hoyV.ses=hoyV.de=false;hoyV.ej=true;state.tab='quiz';
   if(!au.paused)podPause();Object.assign(prV,{in:true,fil:false,n:0,ok:0,fb:null,it:''});pr.u=m;prSave();
 }
+/* camino de Hoy: cinco pasos; los tres primeros son los del ✓ y los otros dos, un extra. El paso que toca se ve abierto. */
+// [color, sombra, cuánto se corre hacia la derecha, icono]
+const PASOS=[
+  ['#B9A3FF','#8068CE',0,'<rect x="7" y="4" width="13" height="16" rx="2.500"/><path d="M4 7.500v10a2.500 2.500 0 0 0 2.500 2.500M11 9.500h5M11 13.500h3"/>'],
+  ['#35D0C8','#1F938D',54,'<path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15 9a4.500 4.500 0 0 1 0 6M18 6.500a8.500 8.500 0 0 1 0 11"/>'],
+  ['#FF8FA3','#C65F73',100,'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11.500a6.500 6.500 0 0 0 13 0M12 18v3"/>'],
+  ['','',54,'<path d="M5 8v8M8 6v12M16 6v12M19 8v8M8 12h8"/>'],
+  ['#FFC457','#BF8A2B',0,'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.500" height="6" rx="1.500"/><rect x="16.500" y="14" width="4.500" height="6" rx="1.500"/>']];
+const SOMBRA={'#FF8FA3':'#C65F73','#6FB4FF':'#3F7FC4','#FFC457':'#BF8A2B','#35D0C8':'#1F938D','#B9A3FF':'#8068CE'};
+const TILDE='<path d="M5 12.500l5 5L19.500 7" stroke-width="3.400"/>';
+function hoyCabeza(falta,min,extra){
+  const h=new Date().getHours(),n=falta.length;
+  return `<section class="hh" ${n?'':'style="--hc:#3FBF7F"'}><div class="hh-a"><div class="hh-t"><small>${h>=5&&h<12?'Buenos días':h>=12&&h<20?'Buenas tardes':'Buenas noches'}</small><b>${n===3?'Vamos por lo de hoy':n===2?'Ya partiste, sigue así':n?'Te queda un paso':'¡Listo por hoy!'}</b><span>${n?(n===1?'':'Quedan '+n+' pasos, ')+(n===1?'Unos ':'unos ')+min+(min===1?' minuto.':' minutos.'):extra?'Hiciste hasta el extra.':'Si quieres más, sigue con el extra.'}</span></div>${personas('2','saluda')}</div>${hoySemana()}</section>`;
+}
 function renderHoy(){
   const m=hoyDia(),d=rep.dia,r=regHoy();
   if(hoyV.ses)return renderSesion(m);
   const nue=d.cola.filter(id=>!rep.v[id]).length,re=d.cola.length-nue,s=sonidoHoy();
-  const listo=[!d.cola.length,r.s>0,r.h>=HOY_FRASES],falta=listo.indexOf(false),ex=ejDia(),va=ejVa();
-  listo.push(!!r.e);const sig=falta<0?listo.indexOf(false):falta;
+  const listo=[!d.cola.length,r.s>0,r.h>=HOY_FRASES],falta=[0,1,2].filter(k=>!listo[k]),ex=ejDia(),va=ejVa();
+  listo.push(!!r.e,false);const sig=falta.length?falta[0]:listo[3]?-1:3;
+  const ve=hoyV.paso===undefined||hoyV.paso===null?sig:hoyV.paso;
   const ep=(pod.cur&&(epSt(pod.cur).t>0||!epSt(pod.cur).done)&&epOf(pod.cur))||EPISODES.find(e=>!epSt(e.id).done)||EPISODES[0];
-  const caja=(k,t,est,cuerpo)=>`<li class="entry"><div class="entry-head"><div class="word">${t}</div><span class="lvl ${listo[k]?'ok':''}"${k===4?' id="hoyPod"':''}>${listo[k]?'✓ Listo':est}</span></div>${cuerpo}</li>`;
-  const cl=k=>k===sig?'btn primary':'btn',mas=[re?re+' para repasar':'',nue?cuenta(nue,'nueva','nuevas'):''].filter(Boolean).join(' y ');
-  $('#main').innerHTML=`<section class="guide"><p class="lead">${falta<0?'Terminaste todo lo de hoy. ¡Muy bien!'+(r.e?'':' Si tienes unos minutos más, abajo hay un ejercicio extra.'):'Unos 8 minutos. Puedes hacerlo por partes: lo que avances queda guardado.'}</p></section>
-    ${vozAviso()}${hoySemana()}
-    <ul class="list">
-    ${caja(0,'Repaso',d.ok?'Quedan '+d.cola.length:cuenta(d.cola.length,'palabra','palabras'),`<div class="es">${d.cola.length?mas+'.':'No te quedan palabras para hoy.'}</div>
-      <div class="filters" style="margin:10px 0 0"><select id="hoyT" aria-label="Tipo de las palabras nuevas"><option value="">Nuevas: de todo tipo</option>${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${rep.t===k?'selected':''}>Nuevas: ${l}</option>`).join('')}</select></div>
-      <div class="row-actions">${d.cola.length?`<button type="button" class="${cl(0)}" data-hoy="ses">${d.ok?'Seguir':'Empezar'}</button>`:'<button type="button" class="btn" data-hoy="mas">Agregar más palabras</button>'}</div>`)}
-    ${caja(1,'Sonido del día','1 minuto',`<div class="snd-head" style="margin-top:8px"><span class="sym">${esc(s.sym)}</span><b>${esc(s.es)}</b></div><p style="margin:8px 0">${esc(s.ex)}</p>
+  const mas=[re?re+' para repasar':'',nue?cuenta(nue,'nueva','nuevas'):''].filter(Boolean).join(' y ');
+  const P=[
+    ['Repaso',d.ok&&d.cola.length?'Quedan '+d.cola.length:mas,`<div>${d.cola.length?'Di cada palabra en voz alta y comprueba si la sabías.':'No te quedan palabras para hoy.'}</div>
+      <div class="filters"><select id="hoyT" aria-label="Tipo de las palabras nuevas"><option value="">Nuevas: de todo tipo</option>${Object.entries(TYPES).map(([k,l])=>`<option value="${k}" ${rep.t===k?'selected':''}>Nuevas: ${l}</option>`).join('')}</select></div>
+      <div class="row-actions">${d.cola.length?`<button type="button" class="btn primary" data-hoy="ses">${d.ok?'Seguir':'Empezar'}</button>`:'<button type="button" class="btn" data-hoy="mas">Agregar más palabras</button>'}</div>`],
+    ['Sonido del día','1 minuto',`<div class="snd-head"><span class="sym">${esc(s.sym)}</span><b>${esc(s.es)}</b></div><p style="margin:10px 0">${esc(s.ex)}</p>
       <div class="chips">${s.w.map(x=>`<button type="button" class="chip" data-say="${esc(x.w)}">${esc(x.w)}<i>/${esc(x.i)}/</i></button>`).join('')}</div>
-      <p class="cat">Toca cada palabra, escúchala y repítela en voz alta.</p>
-      <div class="row-actions"><button type="button" class="btn" data-say="${esc(s.w.map(x=>x.w).join(', '))}">Escuchar todas</button>${r.s?'':`<button type="button" class="${cl(1)}" data-hoy="son">Ya lo practiqué</button>`}</div>`)}
-    ${caja(2,'Cinco frases en Hablar',r.h+' de '+HOY_FRASES,`<div class="es">Di cinco frases en voz alta y mira qué se te entendió.</div><div class="row-actions"><button type="button" class="${cl(2)}" data-hoy="hab">Ir a Hablar</button></div>`)}
-    ${caja(3,'Ejercicio del día: '+EJ_DIA[ex.m][0],va?va+' de '+HOY_EJ:'Extra',`<div class="es">${EJ_DIA[ex.m][1]}${r.e?'':' Son '+HOY_EJ+' respuestas, unos 3 minutos. Es un extra: no hace falta para el ✓ del día.'}</div><div class="row-actions"><button type="button" class="${cl(3)}" data-hoy="ej">${r.e?'Hacer más':va?'Seguir':'Empezar'}</button>${r.e?'':'<button type="button" class="linkbtn" data-hoy="otro">Cambiar por otro</button>'}</div>`)}
-    ${caja(4,'Podcast',podHoyTxt(r.p),`<div class="es">${esc(ep.t)}</div><div class="row-actions"><button type="button" class="btn" data-pod="play" data-ep="${ep.id}">${epSt(ep.id).t>0?'Continuar en '+mmss(epSt(ep.id).t):'Escuchar'}</button></div>`)}
-    </ul>`;
-  $('#hoyT').onchange=e=>{rep.t=e.target.value;hoyArma();render()};
+      <p class="cat" style="margin:8px 0 0">Toca cada palabra, escúchala y repítela en voz alta.</p>
+      <div class="row-actions"><button type="button" class="btn" data-say="${esc(s.w.map(x=>x.w).join(', '))}">Escuchar todas</button>${r.s?'':'<button type="button" class="btn primary" data-hoy="son">Ya lo practiqué</button>'}</div>`],
+    ['Cinco frases en Hablar',r.h+' de '+HOY_FRASES,`<div>Di cinco frases en voz alta y mira qué se te entendió.</div><div class="row-actions"><button type="button" class="btn primary" data-hoy="hab">${listo[2]?'Hacer más':r.h?'Seguir':'Empezar'}</button></div>`],
+    [EJ_DIA[ex.m][0],va&&!r.e?va+' de '+HOY_EJ:'Extra, unos 3 minutos',`<div>${EJ_DIA[ex.m][1]}</div><div class="row-actions"><button type="button" class="btn primary" data-hoy="ej">${r.e?'Hacer más':va?'Seguir':'Empezar'}</button>${r.e?'':'<button type="button" class="linkbtn" data-hoy="otro">Cambiar por otro</button>'}</div>`],
+    ['Podcast',podHoyTxt(r.p),`<div><b>${esc(ep.t)}</b><br>${esc(ep.es)}</div><div class="row-actions"><button type="button" class="btn primary" data-pod="play" data-ep="${ep.id}">${epSt(ep.id).t>0?'Continuar en '+mmss(epSt(ep.id).t):'Escuchar'}</button></div>`]];
+  const z=innerWidth<380?.5:1,x=k=>PASOS[k][2]*z;
+  $('#main').innerHTML=`${hoyCabeza(falta,falta.reduce((a,k)=>a+(k===0?Math.max(1,Math.ceil(d.cola.length/5)):k===1?1:3),0),r.e)}${vozAviso()}
+    <ol class="cam">${P.map(([t,est,c],k)=>{
+      const col=PASOS[k][0]||prGrupo(ex.m)[1],ya=listo[k],ab=ve===k;
+      return `<li style="--c:${col};--cs:${SOMBRA[col]}"><button type="button" class="paso ${ya?'ya':''} ${k===sig?'toca':''}" style="padding-left:${x(k)}px" data-hoy="paso" data-k="${k}" aria-expanded="${ab}"><span class="paso-o">${NAV_I(ya?TILDE:PASOS[k][3])}</span><span class="paso-t"><b>${t}</b><small ${k===4?'id="hoyPod"':''}>${ya?(k===3?'Extra listo':'Listo'):est}</small></span></button>
+        ${ab?`<div class="paso-c">${c}</div>`:''}
+        ${k<4?`<svg class="une ${ya?'ya':''}" width="260" height="34" aria-hidden="true"><path d="M${(ab?x(k+1):x(k))+39} 8Q${(ab?x(k+1):x(k))+39} 18 ${((ab?x(k+1):x(k))+x(k+1))/2+39} 18T${x(k+1)+39} 30"/></svg>`:''}</li>`}).join('')}</ol>`;
+  const ht=$('#hoyT');if(ht)ht.onchange=e=>{rep.t=e.target.value;hoyArma();render()};
 }
 function renderSesion(m){
-  const d=rep.dia,id=d.cola[0],c=m.get(id),volver='<button type="button" class="linkbtn" data-hoy="volver">‹ Volver a Hoy</button>';
+  const d=rep.dia,id=d.cola[0],c=m.get(id);
   if(!c){
     const man=Object.values(rep.v).filter(x=>x[1]===diaMas(1)).length;
-    $('#main').innerHTML=`${volver}<div class="quiz-card"><div class="quiz-prompt">Repaso terminado</div><div class="quiz-sub">Hoy practicaste ${cuenta(d.ok,'palabra','palabras')}. Mañana ${man===1?'toca 1':'tocan '+man}.</div>
-      <div class="options"><button type="button" class="btn primary" data-hoy="volver">Volver a Hoy</button><button type="button" class="btn" data-hoy="mas">Agregar más palabras</button></div></div>`;
-    return;
+    $('#main').innerHTML=`${prCab()}<section class="hh" style="--hc:#3FBF7F;margin-top:10px"><div class="hh-a" style="border:0;margin:0"><div class="hh-t"><b>¡Repaso terminado!</b><span>Hoy practicaste ${cuenta(d.ok,'palabra','palabras')}. Mañana ${man===1?'toca 1':'tocan '+man}.</span></div>${personas('2','celebra')}</div></section>
+      <div class="options"><button type="button" class="btn primary hab-go" data-hoy="volver">Volver a Hoy</button><button type="button" class="btn" data-hoy="mas">Agregar más palabras</button></div>`;
+    return prTras();
   }
   const v=rep.v[id],fal=d.fal.includes(id),en=n=>n===1?'mañana':'en '+n+' días',ver=hoyV.ver===id;
   const prox=fal||!v?en(1):v[0]>=PLAZOS.length-1?'queda aprendida':en(PLAZOS[v[0]+1]);
   const vb=c.t==='verbs';
-  $('#main').innerHTML=`${volver}<div class="quiz-card"><div class="quiz-sub">${fal?'Otra vez':v?'Repaso':'Nueva'} · ${d.cola.length===1?'queda 1':'quedan '+d.cola.length}</div>
+  $('#main').innerHTML=`${prCab()}<div class="quiz-card"><div class="quiz-sub">${fal?'Otra vez':v?'Repaso':'Nueva'} · ${d.cola.length===1?'queda 1':'quedan '+d.cola.length}</div>
     <div class="quiz-prompt" lang="en">${esc(qEn(c))}</div>
     ${ver?`<div class="reveal"><div style="display:flex;justify-content:center">${vb?pron(c.bf,c.bi,c.bs||c.b):pron(c.f,c.i,spokenOf(c))}</div><div class="es">${esc(c.es)}</div>
       ${vb&&c.b!=='be'?`<div class="forms" style="text-align:left"><div class="form"><small>Pasado</small><b>${esc(c.p)}</b><span class="son">${senas(c.pf,c.pi)}</span>${sayBtn(c.ps||c.p.split(' / ').join(', '),1)}</div><div class="form"><small>Participio</small><b>${esc(c.pt)}</b><span class="son">${senas(c.ptf,c.pti)}</span>${sayBtn(c.pts||c.pt,1)}</div></div>`:''}
@@ -2479,6 +2549,7 @@ function renderSesion(m){
       <div class="options" style="grid-template-columns:1fr 1fr"><button type="button" class="opt" data-hoy="no">Repasar<small class="cuando">otra vez hoy</small></button><button type="button" class="opt right" data-hoy="si">La sabía<small class="cuando">${prox}</small></button></div>
       <div class="row-actions" style="justify-content:center"><button type="button" class="linkbtn" data-hoy="dom">Ya la domino</button></div>`
     :`<div class="quiz-sub">Dila en voz alta y luego compárala.</div><div class="options"><button type="button" class="opt" data-hoy="ver">Mostrar respuesta</button></div>`}</div>`;
+  prTras();
 }
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-hoy]');if(!b)return;
@@ -2491,16 +2562,17 @@ document.addEventListener('click',ev=>{
     if(hrV.fase||recViva)return toast('Espera a que termine la escucha.');
     vozPara();try{speechSynthesis.cancel()}catch(e){}hoyV.ej=hoyV.ses=false;state.tab='hoy';renderTabs();render();podBar();return arriba();
   }
+  if(k==='paso'){const n=+b.dataset.k,ab=b.getAttribute('aria-expanded')==='true';hoyV.paso=ab?-1:n;render();const c=$('.paso-c');if(c){const t=c.getBoundingClientRect().bottom-(innerHeight-$('#tabs').offsetHeight-($('#podbar').hidden?0:$('#podbar').offsetHeight)-16);if(t>0)window.scrollTo(0,scrollY+t)}const f=document.querySelector(`[data-hoy=paso][data-k="${n}"]`);if(f)f.focus({preventScroll:true});return}
   if(k==='ej'){ejAbre();renderTabs();render();podBar();return arriba()}
   if(k==='otro'){const e=ejDia(),l=Object.keys(EJ_DIA);e.m=l[(l.indexOf(e.m)+1)%l.length];repSave();return render()}
   hoyDia();const id=rep.dia.cola[0];
-  if(k==='ses'){hoyV.ses=true;hoyV.ver=false;arriba()}
-  else if(k==='volver'){hoyV.ses=false;arriba()}
+  if(k==='ses'){if(!au.paused)podPause();prV.fb=null;hoyV.ses=true;hoyV.ver=false;arriba()}
+  else if(k==='volver'){hoyV.ses=false;hoyV.paso=null;fugazQuita();arriba()}
   else if(k==='mas'){hoyMas();hoyV.ses=rep.dia.cola.length>0;hoyV.ver=false;if(!hoyV.ses)toast('No quedan palabras nuevas de ese tipo.');arriba()}
   else if(k==='ver')hoyV.ver=id;
-  else if(k==='son'){regHoy().s=1;repSave()}
+  else if(k==='son'){regHoy().s=1;repSave();hoyV.paso=null;prV.fb={ok:true,q:turno(),t:dicho('si'),sub:'Sonido del día, listo.',nueva:true};sonido('');fugaz()}
   else if(hoyV.ver!==id)return render(); // cambió el día o la cola: se muestra la palabra que toca
-  else{hoyV.ver=false;k==='dom'?hoyDomina(id):hoyResponde(id,k==='si')}
+  else{hoyV.ver=false;if(k==='dom')hoyDomina(id);else{hoyResponde(id,k==='si');anima(k==='si','repaso');fugaz()}arriba()}
   render();
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.tab==='hoy')render()});
@@ -2643,7 +2715,7 @@ async function podDownload(e){
   try{
     const r=await fetch(epUrl(e));if(!r.ok)throw 0;
     const tot=+r.headers.get('content-length')||e.size,parts=[];let n=0;
-    if(r.body&&r.body.getReader){const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;podDown[e.id]=Math.min(99,Math.round(n/tot*100));const b=document.querySelector(`[data-dl="${e.id}"]`);if(b)b.textContent=`Descargando ${podDown[e.id]} %`}}
+    if(r.body&&r.body.getReader){const rd=r.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;podDown[e.id]=Math.min(99,Math.round(n/tot*100));const b=document.querySelector(`[data-dl="${e.id}"]`);if(b)b.textContent=b.dataset.corto?podDown[e.id]+' %':`Descargando ${podDown[e.id]} %`}}
     else{const b=await r.blob();parts.push(b);n=b.size}
     if(n!==e.size)throw 0;
     const c=await caches.open(POD_CACHE);
@@ -2664,14 +2736,19 @@ function podActions(e){
     ${s.t>0?`<button type="button" class="linkbtn" data-pod="restart" data-ep="${e.id}">Empezar de nuevo</button>`:''}</div>`;
 }
 const podTags=e=>`${epSt(e.id).done?'<span class="lvl ok">✓ Escuchado</span> ':''}${podDl.has(e.id)?'<span class="lvl">Sin internet</span> ':''}${ej.com[e.id]===undefined?'':`<span class="lvl">Preguntas: ${ej.com[e.id]} de ${PREG[e.id].length}</span>`}`;
+// Lista: tocar el episodio abre su texto y ejercicios; los botones lo descargan y lo reproducen.
+function epFila(x){
+  const s=epSt(x.id),d=podDl.has(x.id),b=podDown[x.id];
+  return `<li class="ep-f"><button type="button" class="ep-v" data-pod="view" data-ep="${x.id}"><b>${esc(x.t)}</b><small>${x.cl?esc(epTag(x))+' · ':''}${s.t>0?'Vas en '+mmss(s.t)+' de '+mmss(x.dur):mmss(x.dur)+' min'}</small><span class="d">${esc(x.es)}</span>${podTags(x)}</button>
+    ${podCaches?(d?`<span class="ep-d ya" role="img" aria-label="Descargado">${NAV_I(TILDE)}</span>`:`<button type="button" class="ep-d" data-pod="dl" data-corto="1" data-dl="${x.id}" data-ep="${x.id}" aria-label="Descargar ${esc(x.t)}, ${(x.size/1048576).toFixed(1).replace('.',',')} MB">${b!==undefined?b+' %':NAV_I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>')}</button>`):''}
+    <button type="button" class="pb-play" data-pod="play" data-ep="${x.id}" aria-label="${s.t>0?'Continuar':'Escuchar'}: ${esc(x.t)}">${ICO.play}</button>${s.t>0?`<div class="ep-prog"><i style="width:${(s.t/x.dur*100).toFixed(1)}%"></i></div>`:''}</li>`;
+}
 function renderPod(){
   podLine=-1;
   const e=epOf(podView.ep);
   if(!e){
-    $('#main').innerHTML=`<section class="guide"><p class="lead">Conversaciones en inglés claro para repetir mientras suenan. Si vas a manejar, elige el episodio y descárgalo antes de partir.</p></section>
-    ${EPISODES.length>1?`<div class="seg"><button type="button" data-pod="auto" aria-pressed="${pod.auto}">Reproducir episodios seguidos</button></div>`:''}
-    <ul class="list">${EPISODES.map(x=>{const s=epSt(x.id);return `<li class="entry ep"><div class="entry-head"><div><div class="word">${esc(x.t)}</div><div class="cat">${esc(epTag(x))} · ${mmss(x.dur)} min · ${x.words.length} palabras de la app</div></div></div>
-      <div class="es">${esc(x.es)}</div><div style="margin-top:6px">${podTags(x)}</div>${s.t>0?`<div class="ep-prog"><i style="width:${(s.t/x.dur*100).toFixed(1)}%"></i></div>`:''}${podActions(x)}</li>`}).join('')}</ul>`;
+    $('#main').innerHTML=`${EPISODES.length>1?`<div class="seg"><button type="button" data-pod="auto" aria-pressed="${pod.auto}">Reproducir episodios seguidos</button></div>`:''}
+    ${[['Curso de contratos',x=>x.cl],['Reuniones y negociaciones',x=>!x.cl]].map(([t,f])=>`<h2 class="lista-t">${t}</h2><ul class="list">${EPISODES.filter(f).map(epFila).join('')}</ul>`).join('')}`;
     podBar();return;
   }
   const por=new Map(allItems().map(i=>[i.id,i]));
@@ -2682,7 +2759,6 @@ function renderPod(){
   else if(podView.sec==='q')body=comHTML(e);
   else if(podView.sec==='t'){
     body=`<div class="seg"><button type="button" data-pod="tr" aria-pressed="${pod.tr}">Mostrar traducción</button></div>
-      <p class="cat" style="margin:0 0 8px">Toca una palabra para ver su ficha. <b>▶</b> escucha desde esa frase; el botón de la derecha la repite hasta que la detengas.</p>
       ${e.lines.map((l,i)=>`<div class="pline${bucEs(e,i)?' buc':''}" data-pod="line" data-line="${i}"><button type="button" class="pl-b" data-pod="line" data-line="${i}" aria-label="Escuchar desde la frase ${i+1}">${ICO.play}</button><div class="pl-t">${i===0||e.lines[i-1][0]!==l[0]?`<small>${esc(e.who[l[0]])}</small>`:''}<span lang="en">${palabras(l[3])}</span>${pod.tr?`<span class="tr">${esc(l[4])}</span>`:''}</div><button type="button" class="pl-b rep" data-pod="bucle" data-line="${i}" aria-pressed="${bucEs(e,i)}" aria-label="Repetir la frase ${i+1}">${ICO.rep}</button></div>`).join('')}`;
   }else{
     const gs=Object.keys(TYPES).filter(k=>ws.some(i=>i.t===k)),sel=podView.grp?ws.filter(i=>i.t===podView.grp):ws,sh=sel.slice(0,state.limit);
@@ -2690,7 +2766,7 @@ function renderPod(){
       <ul class="list">${sh.map(entryHTML).join('')}</ul>${sel.length>state.limit?`<button class="btn more" id="more">Mostrar más (${sel.length-state.limit} restantes)</button>`:''}`;
   }
   $('#main').innerHTML=`<button type="button" class="linkbtn" data-pod="list">‹ Todos los episodios</button>
-    <section class="guide"><h2>${esc(e.t)}</h2><p class="lead" style="margin-bottom:4px">${esc(epTag(e))} · ${mmss(e.dur)} min</p>${podTags(e)}</section>${ejer?'':podActions(e)}
+    <section class="guide"><h2>${esc(e.t)}</h2><p class="lead" style="margin-bottom:4px">${esc(epTag(e))} · ${mmss(e.dur)} min · ${e.words.length} palabras de la app</p>${ejer?'':`<p style="margin:0 0 8px">${esc(e.es)}</p>`}${podTags(e)}</section>${ejer?'':podActions(e)}
     <div class="seg" style="margin-top:14px"><button type="button" data-pod="sect" aria-pressed="${podView.sec==='t'}">Texto</button><button type="button" data-pod="secw" aria-pressed="${podView.sec==='w'}">Palabras (${ws.length})</button><button type="button" data-pod="secd" aria-pressed="${podView.sec==='d'}">Dictado</button><button type="button" data-pod="secr" aria-pressed="${podView.sec==='r'}">Juego de roles</button><button type="button" data-pod="secq" aria-pressed="${podView.sec==='q'}">Preguntas</button></div>${body}`;
   if(podView.sec==='d')dicBind();else if(podView.sec==='r')rolBind(e);
   const g=$('#podgrp');if(g)g.onchange=x=>{podView.grp=x.target.value;state.limit=60;render()};
@@ -3203,7 +3279,7 @@ function dicHTML(e){
   const R=dic.res,cu=R?R.R.filter(x=>!x.nombre):[],bien=cu.filter(x=>x.ok).length,malas=[];
   if(R){const v=new Set();R.R.forEach(x=>{const k=x.c?x.c.w:x.w.toLowerCase();if(!x.ok&&!x.nombre&&!v.has(k)){v.add(k);malas.push(x)}})}
   const n=f.en.split(/\s+/).length;
-  return `<p class="cat" style="margin:0 0 8px">Escucha la frase y escríbela en inglés. No importan las mayúsculas, la puntuación ni las contracciones.</p>
+  return `
     <div class="quiz-card"><div class="quiz-sub">Frase ${L.findIndex(l=>l.i===f.i)+1} de ${L.length} · ${esc(e.who[f.q])} · ${n} palabras</div>
     <div class="options" style="grid-template-columns:1fr 1fr"><button type="button" class="btn ${R?'':'primary'} hab-go" id="dicOir" data-ej="oir">${eau.paused?'Escuchar':'Sonando…'}</button><button type="button" class="btn hab-go" data-ej="lento">Más lento</button></div>
     ${R?`<div class="hab-fr" lang="en">${R.R.map(x=>`<span class="${x.nombre?'':x.ok?'hab-ok':'hab-no'}">${esc(x.w)}</span>`).join(' ')}</div>
@@ -3338,7 +3414,7 @@ function comHTML(e){
   if(!p)return `<div class="quiz-card"><div class="quiz-prompt">${com.ok} de ${L.length}</div><div class="quiz-sub">${com.ok===L.length?'Entendiste todo. ¡Muy bien!':'Escucha el episodio otra vez y vuelve a intentarlo.'}${ej.com[e.id]>com.ok?' Tu mejor resultado: '+ej.com[e.id]+'.':''}</div>
     <div class="options"><button type="button" class="btn primary hab-go" data-ej="crep">Repetir las preguntas</button></div></div>`;
   const r=com.sel;
-  return `${com.k||r?'':`<p class="cat" style="margin:0 0 8px">Escucha primero el episodio, ojalá sin mirar el texto, y después responde.</p>
+  return `${com.k||r?'':`
     <div class="row-actions" style="margin:0 0 12px"><button type="button" class="btn small" data-pod="comep" data-ep="${e.id}">Escuchar el episodio</button></div>`}
     <div class="quiz-card"><div class="quiz-sub">Pregunta ${com.k+1} de ${L.length}</div><div class="quiz-prompt" style="font-size:1.3rem;line-height:1.3">${esc(p[0])}</div>
     <div class="options">${com.o.map(x=>`<button type="button" class="opt ${r?(x===p[1]?'right':x===r?'wrong':''):''}" style="font-weight:400" data-ej="cp" data-v="${esc(x)}" ${r?'disabled':''}>${esc(x)}</button>`).join('')}</div>
@@ -4704,6 +4780,18 @@ document.addEventListener('click',ev=>{
   else if(k==='bien'){if(!sv.pte)return;sv.pte=false;sv.res=null;sv.msg='Anotada como correcta.';sitAnota(true);animaCorrige('sit')}
   renderQuiz();arriba();
 });
+
+/* ---------- ayuda: instrucciones detrás del botón "?" ---------- */
+const AYUDA={
+  hoy:['Cómo funciona Hoy',()=>`<p>Son tres pasos: repaso, sonido del día y cinco frases en Hablar. Puedes hacerlos por partes y en cualquier orden: lo que avances queda guardado.</p><p>El ejercicio y el podcast son un extra. No hacen falta para completar el día.</p><p>En la semana, <b>✓</b> es un día completo y <b>•</b>, un día con una parte hecha.</p><p>Toca un círculo para ver ese paso.</p>`],
+  quiz:['Cómo funciona Práctica',()=>`<p>Elige un ejercicio. Dentro, la barra de arriba avanza por rondas de diez respuestas; la ✕ te saca cuando quieras.</p><p>El número de cada ejercicio cuenta tus aciertos. Las estrellas suben con ellos y nunca bajan: la primera llega con un cuarto de la meta, la segunda con seis décimos y la tercera con nueve décimos.</p><p>Bubu y Lucky se turnan para darte ánimo y salen juntos cada cinco aciertos seguidos.</p>`],
+  pod:['Cómo usar el podcast',()=>podView.ep?{d:'<p>Escucha la frase y escríbela en inglés. No importan las mayúsculas, la puntuación ni las contracciones.</p>',q:'<p>Escucha primero el episodio, ojalá sin mirar el texto, y después responde.</p>',r:'<p>Elige un personaje y una escena. El otro habla con su voz; cuando te toca a ti, el audio se calla y dices tu frase.</p><p>Arriba puedes cambiar el guion, el tiempo para hablar y la velocidad.</p>',w:'<p>Son las palabras de la app que aparecen en este episodio, con su pronunciación.</p>'}[podView.sec]||'<p>Toca una palabra para ver su ficha.</p><p><b>▶</b> escucha desde esa frase. El botón de la derecha la repite hasta que la detengas.</p>'
+    :`<p>Son conversaciones en inglés claro para repetir mientras suenan.</p><p><b>▶</b> reproduce el episodio. Toca el título para ver el texto, las palabras y los ejercicios.</p>${podCaches?'<p>La flecha hacia abajo lo descarga para escucharlo sin internet. Si vas a manejar, descárgalo antes de partir.</p>':'<p>Si vas a manejar, elige el episodio antes de partir.</p>'}`],
+  sounds:['Cómo leer los sonidos',()=>'<p>Cada palabra muestra la transcripción del Alfabeto Fonético Internacional (IPA) junto a la fonética en español. Aquí está cada símbolo con su explicación.</p><p>La voz no puede pronunciar sonidos aislados, así que cada uno se escucha en palabras de ejemplo: toca una palabra o "Escuchar ejemplos".</p><p>En la transcripción, ˈ marca la sílaba con acento principal y ˌ el acento secundario.</p>']};
+const adlg=$('#adlg');
+$('#ayB').onclick=()=>{const a=AYUDA[state.tab];if(!a)return;$('#ayTit').textContent=a[0];$('#ayCuerpo').innerHTML=a[1]();adlg.showModal?adlg.showModal():adlg.setAttribute('open','')};
+$('#ayCerrar').onclick=()=>{adlg.close?adlg.close():adlg.removeAttribute('open')};
+adlg.addEventListener('click',e=>{if(e.target===adlg&&adlg.close)adlg.close()});
 
 /* ---------- copia del avance ---------- */
 // La copia es un archivo de texto. Al recuperarla se suma a lo que ya hay: nunca borra.
