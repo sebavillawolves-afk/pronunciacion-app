@@ -1,6 +1,6 @@
 // Guarda la app en el teléfono para usarla sin internet.
 // Al cambiar cualquier archivo, sube el número de versión.
-const VERSION = 'v64';
+const VERSION = 'v65';
 const CACHE = 'pronunciacion-' + VERSION;
 // Episodios descargados por el usuario. No lleva versión: se conservan al actualizar la app.
 const AUDIO = 'podcast-audio';
@@ -20,7 +20,7 @@ const FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/apple-touch-icon.png', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {

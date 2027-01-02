@@ -646,7 +646,7 @@ function unlockTTS(ev){
   try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='en-US';speechSynthesis.speak(u)}catch(e){}
 }
 ['pointerdown','touchstart','keydown'].forEach(ev=>document.addEventListener(ev,unlockTTS,{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.tab!=='hab'&&!recViva)sesionAudio()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state.tab!=='hab'&&!recViva&&!gr.fase)sesionAudio()});
 
 let curUtt=null,toastTimer=null;
 function toast(msg){
@@ -781,10 +781,10 @@ const ED={t:'La terminación -ed suena /t/ (ej: worked → "uorkt")',d:'La termi
 const NAV_I=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const NAV=[['hoy','Hoy','<path d="M4 11l8-7 8 7v8.500a1 1 0 0 1-1 1h-4.500v-6h-5v6H5a1 1 0 0 1-1-1z"/>'],['quiz','Práctica','<path d="M5 8v8M8 6v12M16 6v12M19 8v8M8 12h8M2.500 10.500v3M21.500 10.500v3"/>'],['pal','Palabras','<path d="M5 4.500h11a3 3 0 0 1 3 3v12H8a3 3 0 0 1-3-3zM5 16.500a3 3 0 0 1 3-3h11"/>'],['pod','Podcast','<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4.500" height="6" rx="1.500"/><rect x="16.500" y="14" width="4.500" height="6" rx="1.500"/>'],['mas','Más','<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4.500"/>']];
 const PAL_TABS=[['all','Todas las palabras'],['work','Trabajo'],['daily','Día a día'],['legal','Legal'],['jur','Inglés jurídico'],['verbs','Verbos'],['trap','Trampas']];
-const esPal=t=>PAL_TABS.some(x=>x[0]===t), navDe=t=>esPal(t)?'pal':t==='hab'?'quiz':t==='logros'?'hoy':t==='sounds'||t==='tenses'?'mas':t;
+const esPal=t=>PAL_TABS.some(x=>x[0]===t), navDe=t=>esPal(t)?'pal':t==='hab'?'quiz':t==='logros'?'hoy':t==='sounds'||t==='tenses'||t==='graba'?'mas':t;
 let palTab='all'; // última lista abierta en Palabras
 // Pantallas dentro de una sección: [título, a dónde vuelve].
-const SUB={hab:['Hablar','quiz'],sounds:['Sonidos','mas'],tenses:['Tiempos verbales','mas'],logros:['Tus logros','hoy']};
+const SUB={hab:['Hablar','quiz'],sounds:['Sonidos','mas'],tenses:['Tiempos verbales','mas'],logros:['Tus logros','hoy'],graba:['Prueba de grabación','mas']};
 let state={tab:'hoy',cat:'',dif:'',q:'',limit:60,open:new Set(),jview:'v',cl:'',st:''};
 
 function renderTabs(){
@@ -920,9 +920,11 @@ function render(){
   if(!hrEn())hrSale();
   if(!tradEn())tradSale();
   if(!sitEn())sitSale();
+  if(state.tab!=='graba')grSale();
   const all=allItems();
   if(state.tab==='hoy')return renderHoy();
   if(state.tab==='mas')return renderMas();
+  if(state.tab==='graba')return renderGraba();
   if(state.tab==='logros')return renderLogros();
   if(state.tab==='tenses')return renderGuide();
   if(state.tab==='sounds')return renderSounds();
@@ -969,13 +971,16 @@ $('#main').addEventListener('click',e=>{
 });
 
 /* ---------- más: consulta, audio y avance ---------- */
+const APP_V=65; // se muestra en Más; subirlo junto con VERSION de sw.js
 const COPIA=true; // el enlace de Claude no puede guardar ni recuperar copias
 function renderMas(){
   const f=(at,t,s,e)=>`<li><button type="button" class="fila" ${at}><span>${t}${s?`<small>${s}</small>`:''}</span>${e?`<em>${e}</em>`:''}${/vel|son"|ani"/.test(at)?'':'<i aria-hidden="true">›</i>'}</button></li>`;
   const v=['p','f','n'].filter(k=>DES[k].B).length;
   $('#main').innerHTML=`<h2 class="lista-t">Consultar</h2><ul class="lista">${f('data-tab="sounds"','Sonidos','Cada símbolo y cómo se pronuncia')}${f('data-tab="tenses"','Tiempos verbales','Auxiliares y terminación -ed')}</ul>
     <h2 class="lista-t">Audio y animaciones</h2><ul class="lista">${f('data-mas="vel"','Velocidad de la voz','Toca para cambiarla','<b id="speed"></b>')}${f('data-mas="son"','Efectos de sonido','Al acertar, al cumplir la racha y al cerrar el día',pr.s===false?'No':'Sí')}${f('data-mas="ani"','Animaciones',RED.matches?'Apagadas por “Reducir movimiento” de tu iPhone':'Bubu y Lucky se mueven',MV.on?'Sí':'No')}${f('data-mas="voz"','Voz grabada','Descargas de palabras, frases y números',!vozOp.si&&v?'Del teléfono':v===3?'Lista':v+' de 3')}</ul>
-    ${COPIA?`<h2 class="lista-t">Tu avance</h2><ul class="lista">${f('data-mas="copia"','Mi avance','Guardar o recuperar una copia',learned.size?learned.size+(learned.size===1?' aprendida':' aprendidas'):'')}</ul>`:''}`;
+    ${COPIA?`<h2 class="lista-t">Tu avance</h2><ul class="lista">${f('data-mas="copia"','Mi avance','Guardar o recuperar una copia',learned.size?learned.size+(learned.size===1?' aprendida':' aprendidas'):'')}</ul>`:''}
+    ${ROL_MIC?`<h2 class="lista-t">Provisorio</h2><ul class="lista">${f('data-tab="graba"','Prueba de grabación','Para saber si tu iPhone puede grabarte')}</ul>`:''}
+    <p class="cat" style="text-align:center;margin:18px 0 8px">Versión ${APP_V}</p>`;
   renderSpeed();
 }
 document.addEventListener('click',ev=>{
@@ -2255,11 +2260,11 @@ function bHocico(m){
 function bCuerpo(m){
   const c={saluda:'M56 188C30 190 18 172 24 150Q28 158 34 158Q32 166 40 168Q46 172 60 170Z',celebra:'M142 196C166 200 184 190 184 172Q178 178 173 176Q174 184 166 184Q156 184 142 180Z'}[m]||'M144 188C170 190 182 172 176 150Q172 158 166 158Q168 166 160 168Q154 172 140 170Z';
   let b=`<path class="co" d="${c}" fill="${MK}" stroke="${ML}" stroke-width="2" stroke-linejoin="round"/>`;
-  b+=`<path d="M58 210Q50 204 53 194Q48 188 53 178Q50 170 57 162C64 144 80 136 100 136S136 144 143 162Q150 170 147 178Q152 188 147 194${m==='saluda'?'Q151 209 134':'Q150 204 142'} 210Z" fill="${MK}"/>`;
+  b+=`<path d="M${m==='celebra'?'66 210Q49 209':'58 210Q50 204'} 53 194Q48 188 53 178Q50 170 57 162C64 144 80 136 100 136S136 144 143 162Q150 170 147 178Q152 188 147 194${m==='saluda'||m==='celebra'?'Q151 209 134':'Q150 204 142'} 210Z" fill="${MK}"/>`;
   b+=`<path d="M57 180q5 5 10 1M133 181q5 4 10 -1M62 195q5 4 9 0M129 195q4 4 9 0" fill="none" stroke="${ML}" stroke-width="3" stroke-linecap="round"/>`;
   b+=`<path d="M76 146Q100 158 124 146Q126 164 117 172Q115 168 112 169Q111 180 104 186Q102 180 100 180Q98 180 96 186Q89 180 88 169Q85 168 83 172Q74 164 76 146Z" fill="${MG}"/><path d="M88 156Q100 162 112 156Q111 168 100 176Q89 168 88 156Z" fill="${MC}"/>`;
   const pata=x=>`<path d="M${x-20} 212Q${x-22} 198 ${x-10} 196H${x+10}Q${x+22} 198 ${x+20} 212Z" fill="${MG}"/><path d="M${x-6} 204v7M${x+6} 204v7" stroke="${ML}" stroke-width="2.500" stroke-linecap="round"/>`;
-  b+=`<g class="si">${pata(77)}</g><g class="sd"${m==='saluda'?' style="display:none"':''}>${pata(123)}</g>`; // cuatro patas en total: al saludar, la levantada no está también en el suelo (pinta la muestra si baja el brazo)
+  b+=`<g class="si"${m==='celebra'?' style="display:none"':''}>${pata(77)}</g><g class="sd"${m==='saluda'||m==='celebra'?' style="display:none"':''}>${pata(123)}</g>`; // la patita levantada nunca está también en el suelo (pinta la muestra si baja el brazo)
   const br=s=>`<g class="${s<0?'bi':'bd'}"><path d="M${100+s*36} 170q${s*24} -6 ${s*32} -32" fill="none" stroke="${MK}" stroke-width="20" stroke-linecap="round"/><circle cx="${100+s*69}" cy="135" r="12" fill="${MG}"/><path d="M${100+s*69-4} 126v5M${100+s*69+4} 126v5" stroke="${ML}" stroke-width="2.300" stroke-linecap="round"/></g>`;
   return [b,m==='saluda'?br(1):m==='celebra'?br(-1)+br(1):''];
 }
@@ -2303,10 +2308,10 @@ function lHocico(m){
 function lCuerpo(m){
   const c={saluda:'M58 190C40 196 18 186 14 166Q20 168 24 163Q26 170 34 167Q42 172 60 168Z',celebra:'M140 196C160 204 186 196 190 176Q184 178 180 173Q178 180 170 177Q160 182 140 176Z'}[m]||'M142 190C160 196 182 186 186 166Q180 168 176 163Q174 170 166 167Q158 172 140 168Z';
   let b=`<path class="co" d="${c}" fill="${LN}" stroke="${LL}" stroke-width="2" stroke-linejoin="round"/>`;
-  b+=`<path d="M54 211Q45 206 49 197Q41 191 47 182Q41 173 50 166C56 146 78 136 100 136S144 146 150 166Q159 173 153 182Q159 191 151 197${m==='saluda'?'Q156 210 137':'Q155 206 146'} 211Z" fill="${LN}"/>`;
+  b+=`<path d="M${m==='celebra'?'63 211Q44 210':'54 211Q45 206'} 49 197Q41 191 47 182Q41 173 50 166C56 146 78 136 100 136S144 146 150 166Q159 173 153 182Q159 191 151 197${m==='saluda'||m==='celebra'?'Q156 210 137':'Q155 206 146'} 211Z" fill="${LN}"/>`;
   b+=`<path d="M58 178q4 6 10 2M132 180q6 4 10 -2M64 192q5 5 9 0M127 192q4 5 9 0M94 184q6 5 12 0M84 174q5 5 10 1M106 175q5 4 10 -1" fill="none" stroke="${LL}" stroke-width="3" stroke-linecap="round"/>`;
   const pata=x=>`<path d="M${x-21} 213Q${x-25} 207 ${x-20} 203Q${x-20} 196 ${x-10} 196H${x+10}Q${x+20} 196 ${x+20} 203Q${x+25} 207 ${x+21} 213Z" fill="${LL}"/><path d="M${x-6} 205v6M${x+6} 205v6" stroke="${LD}" stroke-width="2.500" stroke-linecap="round"/>`;
-  b+=`<g class="si">${pata(76)}</g><g class="sd"${m==='saluda'?' style="display:none"':''}>${pata(124)}</g>`;
+  b+=`<g class="si"${m==='celebra'?' style="display:none"':''}>${pata(76)}</g><g class="sd"${m==='saluda'||m==='celebra'?' style="display:none"':''}>${pata(124)}</g>`;
   b+=`<path d="M66 150q34 22 68 0" fill="none" stroke="${LAZ}" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="167" r="8.500" fill="#FFD94F" stroke="${LD}" stroke-width="2"/>`;
   const br=s=>`<g class="${s<0?'bi':'bd'}"><path d="M${100+s*38} 172q${s*24} -6 ${s*32} -32" fill="none" stroke="${LN}" stroke-width="22" stroke-linecap="round"/><circle cx="${100+s*71}" cy="136" r="13" fill="${LL}"/><path d="M${100+s*71-4} 126v5M${100+s*71+4} 126v5" stroke="${LD}" stroke-width="2.300" stroke-linecap="round"/></g>`;
   return [b,m==='saluda'?br(1):m==='celebra'?br(-1)+br(1):''];
@@ -2432,10 +2437,10 @@ const MV=(()=>{
       this.pon('ca',`translate(${n(p.cx)} ${n(p.cy-res*74)}) rotate(${n(p.cr)} 100 140)`);
       this.pon('oi',`rotate(${n(this.orI)} 44 52)`);this.pon('od',`rotate(${n(this.orD)} 44 52)`);
       const q=c.cola[this.m]||c.cola.x;this.pon('co',`rotate(${n(co)} ${q[0]} ${q[1]})`);
-      for(const [b,s,r,o] of [['bi',p.ai,p.ri,c.bi],['bd',p.ad,p.rd,c.bd]])if(this.g[b].length){const k=Math.max(0,s);this.ver(b,k>.04);this.pon(b,`translate(${o[0]} ${o[1]}) rotate(${n(r)}) scale(${n(k)}) translate(${-o[0]} ${-o[1]})`)}
-      // Patitas del suelo: la del lado que se levanta sola se esconde; con las dos arriba, está parado en las de atrás.
+      for(const [b,s,r,o] of [['bi',p.ai,p.ri,c.bi],['bd',p.ad,p.rd,c.bd]])if(this.g[b].length){const k=Math.max(0,(s-.3)/.7);this.ver(b,k>.04);this.pon(b,`translate(${o[0]} ${o[1]}) rotate(${n(r)}) scale(${n(k)}) translate(${-o[0]} ${-o[1]})`)}
+      // Cada patita está en el suelo o levantada, nunca en los dos lados: primero se esconde la del suelo (hasta 0,3) y después sale la de arriba.
       const bi=this.g.bi.length?Math.max(0,Math.min(1,p.ai)):0,bd=this.g.bd.length?Math.max(0,Math.min(1,p.ad)):0;
-      for(const [b,x,f] of [['si',c.suelo[0],1-Math.max(0,bi-bd)],['sd',c.suelo[1],1-Math.max(0,bd-bi)]]){this.ver(b,f>.04);this.pon(b,`translate(${n(x*(1-f))} ${n(212*(1-f))}) scale(${n(f)})`)}
+      for(const [b,x,f] of [['si',c.suelo[0],Math.max(0,1-bi/.3)],['sd',c.suelo[1],Math.max(0,1-bd/.3)]]){this.ver(b,f>.04);this.pon(b,`translate(${n(x*(1-f))} ${n(212*(1-f))}) scale(${n(f)})`)}
       if(this.g.oj.length){
         const ce=Math.max(0,Math.min(1,p.ce)),cer=ce>.78;this.ver('oj',!cer);this.ver('ce',cer);
         this.g.oj.forEach((e,j)=>{const k=1-ce*.9,v=`translate(0 ${n(c.oy*(1-k))}) scale(1 ${n(k)})`;if(this.ya['oj'+j]!==v){this.ya['oj'+j]=v;e.setAttribute('transform',v)}});
@@ -2668,7 +2673,7 @@ const dibujo=(q,m,c,k,e)=>`<svg class="${c||''}" viewBox="0 0 200 214" aria-hidd
 /* sonido: notas cortas con Web Audio, el mismo camino del tono de Hablar. Nunca con el micrófono abierto ni cambiando audioSession. */
 let sonN=[];
 function sonCalla(){sonN.forEach(o=>{try{o.stop()}catch(e){}});sonN=[]}
-const conMicro=()=>!!recViva||!!habV.fase||!!tr.fase||!!sv.fase||!!hrV.fase;
+const conMicro=()=>!!recViva||!!habV.fase||!!tr.fase||!!sv.fase||!!hrV.fase||!!gr.fase;
 // Melodías propias, alegres y cortas (estilo pedido por el usuario el 1-1-2027).
 const SONES={
   bien:[[1047,0,.22,.15],[1568,.085,.5,.17]],
@@ -6048,6 +6053,180 @@ $('#cFile').onchange=async ev=>{
   catch(x){copiaLeida=null;cMsg('Ese archivo no es una copia de esta app. Elige el que se llama avance-pronunciacion.')}
 };
 $('#cAplicar').onclick=()=>{if(!copiaLeida)return;aplicarCopia(copiaLeida);copiaLeida=null;cResumen();cMsg('Listo, tu avance quedó en este teléfono.')};
+
+/* ---------- prueba de grabación (provisoria, v65) ---------- */
+// Solo para saber si el iPhone puede grabar al usuario dentro de la app instalada. Se quita, o se reemplaza por "Grabarme y compararme", cuando dé el resultado.
+// Dos formas: 1) MediaRecorder; 2) Web Audio. Las grabaciones viven en la memoria y no salen del teléfono; en K_GRA solo queda el resultado de cada intento.
+const K_GRA='pron_v2_pgraba', GR_F='Let me make sure I understand.', GR_S='let mi méik shur ái anderstánd', GR_N={1:'Forma 1',2:'Forma 2'};
+let gp=Object.assign({n:1,l:[]},load(K_GRA,{}));if(!Array.isArray(gp.l))gp.l=[];
+if(gp.l.length){gp.n=(+gp.n||1)+1;save(K_GRA,gp)}
+let gr={fase:'',m:0,turno:0,b:{},msg:'',oido:'',para:null,nodo:null};
+const grCon=(ms,p,txt)=>{let t;return Promise.race([p,new Promise((k,r)=>{t=setTimeout(()=>r(new Error(txt)),ms)})]).finally(()=>clearTimeout(t))};
+const grPinta=()=>{if(state.tab==='graba')renderGraba()};
+const grAnota=x=>{gp.l.push({a:gp.n,h:new Date().toTimeString().slice(0,5),...x});gp.l=gp.l.slice(-60);save(K_GRA,gp)};
+function grSale(){if(!gr.fase&&!gr.nodo)return;gr.turno++;if(gr.para)gr.para();grCalla();if(!recViva)gr.fase=''}
+function grCalla(){const n=gr.nodo;gr.nodo=null;if(n)try{n.stop?n.stop():n.pause()}catch(e){}}
+async function grCtx(){
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+  if(!actx||actx.state==='closed')actx=new AC();
+  if(actx.state!=='running')await Promise.race([actx.resume().catch(()=>{}),new Promise(k=>setTimeout(k,1500))]);
+  return actx.state==='running';
+}
+const grAbre=ab=>new Promise((k,r)=>{const q=actx.decodeAudioData(ab,k,r);if(q&&q.catch)q.catch(r)});
+// Graba hasta que se toca Detener, o siete segundos.
+async function grGraba(m){
+  if(gr.fase||recViva)return;
+  podSoltar();grCalla();sesionMicro();try{speechSynthesis.cancel()}catch(e){}
+  const v=++gr.turno,vivo=()=>v===gr.turno;let st=null,paso='permiso',tipo='';
+  gr.m=m;gr.msg='';gr.fase='abre';delete gr.b[m];grPinta();
+  const suelta=()=>{if(st)st.getTracks().forEach(t=>t.stop())};
+  try{
+    const ctx=grCtx();
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('este navegador no permite grabar');
+    const pide=navigator.mediaDevices.getUserMedia({audio:true});
+    // Si el permiso llega tarde, o ya se salió de la pantalla, el micrófono se cierra igual.
+    let tarde=false;pide.then(x=>{if(tarde||!vivo())x.getTracks().forEach(t=>t.stop())},()=>{});
+    st=await grCon(30000,pide,'el micrófono no respondió').catch(e=>{tarde=true;throw e});
+    if(!vivo())return;
+    const corre=await ctx;if(!vivo())return;
+    paso='empezar a grabar';let buf;
+    const espera=()=>new Promise(k=>{const t=setTimeout(k,7000);gr.para=()=>{clearTimeout(t);k()}});
+    const ya=()=>{if(vivo()){gr.fase='graba';grPinta()}};
+    if(m===1){
+      if(!window.MediaRecorder)throw new Error('no existe MediaRecorder');
+      const q=['audio/mp4','audio/webm'].find(x=>{try{return MediaRecorder.isTypeSupported(x)}catch(e){return false}}),R=new MediaRecorder(st,q?{mimeType:q}:{}),P=[];
+      let mal;const err=new Promise((k,r)=>{mal=r});err.catch(()=>{});
+      R.ondataavailable=e=>{if(e.data&&e.data.size)P.push(e.data)};
+      R.onerror=e=>mal(new Error((e.error&&e.error.name)||'error al grabar'));
+      await grCon(5000,Promise.race([err,new Promise(k=>{R.onstart=k;R.start()})]),'la grabación no empezó');
+      if(!vivo()){try{R.stop()}catch(e){}return}
+      ya();await Promise.race([espera(),err]);paso='terminar la grabación';
+      if(R.state!=='inactive')await grCon(5000,Promise.race([err,new Promise(k=>{R.onstop=k;R.stop()})]),'la grabación no terminó');
+      suelta();if(!vivo())return;gr.fase='arma';grPinta();
+      const b=new Blob(P,{type:R.mimeType});tipo=(R.mimeType||'?')+' '+Math.round(b.size/1024)+' KB';
+      if(!b.size)throw new Error('la grabación quedó vacía');
+      paso='abrir la grabación';buf=await grCon(8000,grAbre(await b.arrayBuffer()),'no se pudo abrir');
+    }else{
+      if(!corre)throw new Error('el audio no se activó ('+(actx?actx.state:'no existe')+')');
+      const s=actx.createMediaStreamSource(st),n=actx.createScriptProcessor(4096,1,1),g=actx.createGain(),P=[];g.gain.value=0;
+      n.onaudioprocess=e=>P.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+      s.connect(n);n.connect(g);g.connect(actx.destination);ya();await espera();
+      n.onaudioprocess=null;s.disconnect();n.disconnect();g.disconnect();suelta();if(!vivo())return;
+      const T=P.reduce((a,x)=>a+x.length,0);tipo='sin comprimir';if(!T)throw new Error('la grabación quedó vacía');
+      buf=actx.createBuffer(1,T,actx.sampleRate);let o=0;for(const x of P){buf.getChannelData(0).set(x,o);o+=x.length}
+    }
+    if(!vivo())return;
+    let p=0;for(const x of buf.getChannelData(0))if(Math.abs(x)>p)p=Math.abs(x);
+    gr.b[m]={buf,p};gr.fase='';sesionAudio();
+    grAnota({t:m,ok:p>.005?1:0,d:+buf.duration.toFixed(1),p:+p.toFixed(3),x:tipo+' '+buf.sampleRate+' Hz',e:p>.005?'':'quedó en silencio'});
+    gr.msg=p>.005?'Grabada. Ahora escúchala.':'Se grabó, pero quedó en silencio. También es un resultado: sigue con lo demás.';
+  }catch(e){
+    if(!vivo())return;
+    gr.fase='';sesionAudio();const n=(e&&e.name)||'',d=(e&&e.message)||'';
+    grAnota({t:m,ok:0,e:paso+': '+[n==='Error'?'':n,d].filter(Boolean).join(' ').slice(0,140)});
+    gr.msg=n==='NotAllowedError'?'No hay permiso para usar el micrófono. Si no te apareció la pregunta, también es un resultado: sigue con lo demás.':'No se pudo grabar. Es justo lo que queríamos saber: quedó anotado. Sigue con lo demás.';
+  }finally{suelta();if(vivo())gr.para=null;grPinta()}
+}
+// Suena por Web Audio, el mismo camino del tono de Hablar.
+function grNodo(buf,g,v){
+  return new Promise(k=>{
+    const s=actx.createBufferSource(),a=actx.createGain();a.gain.value=g;s.buffer=buf;s.connect(a);a.connect(actx.destination);gr.nodo=s;
+    const fin=()=>{if(gr.nodo===s)gr.nodo=null;k()};s.onended=fin;s.start();setTimeout(fin,buf.duration*1000+1500);
+  });
+}
+async function grOye(m,dos){
+  const x=gr.b[m];if(!x||gr.fase||recViva)return;
+  podSoltar();grCalla();sesionAudio();try{speechSynthesis.cancel()}catch(e){}
+  const v=++gr.turno,vivo=()=>v===gr.turno;gr.msg='';gr.fase='toca';grPinta();
+  try{
+    if(!await grCtx())throw new Error('el audio no se activó ('+(actx?actx.state:'no existe')+')');
+    let mod='';
+    if(dos&&vivo()){
+      const Q=vozPide(GR_F);
+      if(Q&&!Q[0].j){const [p,a,n,d]=Q[0];await grNodo(await grAbre(await DES[d].B[p].slice(a,a+n).arrayBuffer()),1,v)}else mod='sin la voz de la app';
+      if(vivo())await new Promise(k=>setTimeout(k,300));
+    }
+    if(vivo())await grNodo(x.buf,Math.min(6,.8/Math.max(x.p,.01)),v);
+    if(vivo()){grAnota({t:dos?'dos':'oír',m,ok:1,e:mod});gr.msg=mod?'Solo sonó la tuya: la voz de la app aún no está descargada.':''}
+  }catch(e){if(vivo()){grAnota({t:dos?'dos':'oír',m,ok:0,e:String((e&&e.message)||e).slice(0,140)});gr.msg='No se pudo reproducir. Quedó anotado.'}}
+  if(vivo()){gr.fase='';grPinta()}
+}
+// ¿Sigue oyendo Hablar? Las mismas reglas de esa pantalla: tono, 0,4 s y un reconocedor nuevo que termina solo.
+function grHabla(){
+  if(gr.fase||recViva)return;
+  podSoltar();grCalla();sesionMicro();try{speechSynthesis.cancel()}catch(e){}
+  const v=++gr.turno,vivo=()=>v===gr.turno;gr.msg='';gr.oido='';gr.fase='tono';grPinta();
+  const falla=e=>{if(vivo()){gr.fase='';grAnota({t:'hab',ok:0,e});gr.msg='Hablar no te oyó. Quedó anotado. Prueba una vez más antes de seguir.';grPinta()}};
+  const escucha=()=>{
+    const r=new SR();let texto='',error='',mudo=false,hecho=false,t;recViva=r;gr.fase='abre';grPinta();
+    const plazo=ms=>{clearTimeout(t);t=setTimeout(()=>{mudo=true;try{r.abort()}catch(e){}fin()},ms)};
+    const fin=()=>{
+      if(hecho)return;hecho=true;clearTimeout(t);recViva=null;
+      if(state.tab!=='hab')sesionAudio();else habPinta();
+      if(!vivo()){gr.fase='';return grPinta()}
+      if(!texto)return falla(error||(mudo?'no respondió':'no oyó nada'));
+      gr.fase='';gr.oido=texto;grAnota({t:'hab',ok:1,x:texto.slice(0,80)});grPinta();
+    };
+    r.lang='en-US';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
+    r.onstart=()=>{plazo(15000);if(vivo()){gr.fase='oye';grPinta()}};r.onspeechstart=()=>plazo(30000);
+    r.onresult=e=>{texto=Array.from(e.results).map(y=>y[0].transcript).join(' ').replace(/\s+/g,' ').trim();if(!hecho)plazo(20000)};
+    r.onerror=e=>{error=e.error||'error'};r.onend=fin;plazo(40000);
+    try{r.start()}catch(e){error=e.name;fin()}
+  };
+  habTono().then(ok=>{
+    if(!vivo()){if(!recViva&&state.tab!=='hab')sesionAudio();return}
+    if(!ok)return falla('el tono no sonó');
+    setTimeout(()=>{if(vivo()&&!recViva)escucha()},400);
+  },()=>falla('el tono no sonó'));
+}
+const GR_V={si:'se oyó bien',bajo:'se oyó bajo o cortado',no:'no se oyó'};
+const grUlt=(a,t)=>gp.l.filter(x=>x.a===a&&x.t===t).pop();
+function grTexto(){
+  const n=x=>x.t===1||x.t===2?`${GR_N[x.t]}: ${x.ok?'grabó':'FALLÓ'}${x.d?`, ${x.d} s, volumen ${x.p}, ${x.x}`:''}${x.v?', '+GR_V[x.v]:''}`:x.t==='hab'?`Hablar: ${x.ok?'oyó "'+x.x+'"':'FALLÓ'}`:`${x.t==='dos'?'Las dos seguidas':'Oír la mía'} (${GR_N[x.m]}): ${x.ok?'sonó':'FALLÓ'}`;
+  return [`Prueba de grabación, versión ${APP_V}`,navigator.userAgent,'Instalada: '+(navigator.standalone||matchMedia('(display-mode:standalone)').matches?'sí':'no')+' · audioSession: '+(navigator.audioSession?'sí':'no')+' · MediaRecorder: '+(window.MediaRecorder?'sí':'no'),
+    ...gp.l.map(x=>`Apertura ${x.a}, ${x.h} · ${n(x)}${x.e?' ('+x.e+')':''}`)].join('\n');
+}
+function renderGraba(){
+  const oc=!!gr.fase||!!recViva,dis=oc?'disabled':'',est={abre:'Abriendo el micrófono…',arma:'Preparando la grabación…',toca:'Escucha…',tono:'Habla después del tono…',oye:'Te escucho. Termina solo cuando te quedas en silencio.'}[gr.fase]||'';
+  const forma=m=>{
+    const g=gr.m===m&&gr.fase==='graba',u=grUlt(gp.n,m),b=gr.b[m];
+    return `<div class="entry"><h3>${m}. Grábate: forma ${m}</h3><p class="use">${m===1?'Toca Grabar, di la frase y toca Detener.':'Lo mismo, con otra forma de grabar. Hazla aunque la primera funcione.'}</p>
+      ${g?`<button type="button" class="btn primary hab-go" style="width:100%" data-gra="para">Detener</button><p class="cat" role="status">Grabando. Di la frase ahora.</p>`:`<button type="button" class="btn primary hab-go" style="width:100%" data-gra="g" data-m="${m}" ${dis}>${b?'Grabar otra vez':'Grabar'}</button>`}
+      ${b&&!g?`<div class="options" style="grid-template-columns:1fr 1fr;margin-top:10px"><button type="button" class="btn" data-gra="oye" data-m="${m}" ${dis}>Oír la mía</button><button type="button" class="btn" data-gra="dos" data-m="${m}" ${dis}>Oír las dos</button></div>
+        <p class="cat" style="margin-top:12px">¿Cómo se oyó tu voz?</p><div class="seg">${[['si','Bien'],['bajo','Baja o cortada'],['no','Nada']].map(([k,t])=>`<button type="button" data-gra="v" data-m="${m}" data-v="${k}" aria-pressed="${!!u&&u.v===k}" ${dis}>${t}</button>`).join('')}</div>`:''}
+      ${gr.m===m&&gr.msg&&!oc?`<p class="note" role="status">${esc(gr.msg)}</p>`:''}</div>`;
+  };
+  const marca=x=>!x?'–':!x.ok||x.v==='no'?'✗':x.v==='bajo'?'Baja':'✓',ap=[...new Set(gp.l.map(x=>x.a))];
+  const listo=[1,2,'hab'].every(t=>grUlt(gp.n,t));
+  $('#main').innerHTML=`<section class="guide">
+    <p class="lead">Son unos cinco minutos. Tus grabaciones no salen del teléfono y se borran al cerrar la app.</p>
+    <div class="entry"><p class="use">Di siempre esta frase:</p><div class="word" lang="en">${esc(GR_F)}</div><div class="phon">${esc(GR_S)}</div></div>
+    ${est?`<p class="note" role="status">${est}</p>`:''}
+    ${forma(1)}${forma(2)}
+    <div class="entry"><h3>3. ¿Hablar te sigue oyendo?</h3><p class="use">Toca Hablar y di la frase después del tono.</p>
+      <button type="button" class="btn primary hab-go" style="width:100%" data-gra="hab" ${dis}>Hablar</button>
+      ${gr.oido&&!oc?`<p class="note" role="status">Entendí: <b lang="en">${esc(gr.oido)}</b></p>`:''}${gr.m===3&&gr.msg&&!oc?`<p class="note" role="status">${esc(gr.msg)}</p>`:''}</div>
+    <div class="entry"><h3>4. Cierra la app y repite</h3><p class="use">${gp.n>1&&ap.length>1&&listo?'Ya la repetiste. Copia el resultado, más abajo.':'Es lo más importante, porque ahí suele fallar. Cierra la app por completo (desliza desde abajo y sácala hacia arriba), ábrela, vuelve aquí y haz otra vez los pasos 1, 2 y 3.'}</p></div>
+    <div class="entry"><h3>Resultado</h3>${ap.length?`<table style="width:100%;border-collapse:collapse;text-align:center"><thead><tr class="cat"><th scope="col" style="text-align:left">Apertura</th><th scope="col">Forma 1</th><th scope="col">Forma 2</th><th scope="col">Hablar</th></tr></thead><tbody>${ap.slice(-5).map(a=>`<tr><th scope="row" style="text-align:left;padding:6px 0">${a}</th>${[1,2,'hab'].map(t=>`<td>${marca(grUlt(a,t))}</td>`).join('')}</tr>`).join('')}</tbody></table>
+      <button type="button" class="btn primary" style="width:100%;margin-top:10px" data-gra="copia" ${dis}>Copiar resultado</button><p class="cat">Pégalo en el chat con Claude.</p>
+      <details class="tense"><summary>Ver el detalle</summary><textarea id="grTxt" class="hab-txt" rows="8" readonly aria-label="Detalle del resultado">${esc(grTexto())}</textarea></details>`:'<p class="use">Aquí quedará lo que pase en cada paso.</p>'}</div>
+  </section>`;
+}
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-gra]');if(!b)return;const k=b.dataset.gra,m=+b.dataset.m;
+  if(k==='para'){if(gr.para)gr.para();return}
+  if(gr.fase||recViva)return;
+  if(k==='g')grGraba(m);
+  else if(k==='oye'||k==='dos'){gr.m=m;grOye(m,k==='dos')}
+  else if(k==='hab'){gr.m=3;grHabla()}
+  else if(k==='v'){const u=grUlt(gp.n,m);if(u){u.v=b.dataset.v;save(K_GRA,gp);renderGraba()}}
+  else if(k==='copia'){
+    const a=()=>{const d=$('#grTxt');d.closest('details').open=true;d.focus();d.select();toast('Mantén presionado el texto y cópialo.')};
+    try{navigator.clipboard.writeText(grTexto()).then(()=>toast('Copiado. Pégalo en el chat con Claude.'),a)}catch(e){a()}
+  }
+});
+// Al salir de la app se corta la grabación: el iPhone apaga el micrófono.
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&gr.fase==='graba'&&gr.para)gr.para()});
 
 prInicia();jgInicia();mvAplica();renderTabs();render();renderSpeed();podBar();podCheck();setTimeout(hrBaja,4000);Object.values(DES).forEach(vozAbre);extBaja();
 </script>
