@@ -2255,11 +2255,11 @@ function bHocico(m){
 function bCuerpo(m){
   const c={saluda:'M56 188C30 190 18 172 24 150Q28 158 34 158Q32 166 40 168Q46 172 60 170Z',celebra:'M142 196C166 200 184 190 184 172Q178 178 173 176Q174 184 166 184Q156 184 142 180Z'}[m]||'M144 188C170 190 182 172 176 150Q172 158 166 158Q168 166 160 168Q154 172 140 170Z';
   let b=`<path class="co" d="${c}" fill="${MK}" stroke="${ML}" stroke-width="2" stroke-linejoin="round"/>`;
-  b+=`<path d="M58 210Q50 204 53 194Q48 188 53 178Q50 170 57 162C64 144 80 136 100 136S136 144 143 162Q150 170 147 178Q152 188 147 194Q150 204 142 210Z" fill="${MK}"/>`;
+  b+=`<path d="M58 210Q50 204 53 194Q48 188 53 178Q50 170 57 162C64 144 80 136 100 136S136 144 143 162Q150 170 147 178Q152 188 147 194${m==='saluda'?'Q151 209 134':'Q150 204 142'} 210Z" fill="${MK}"/>`;
   b+=`<path d="M57 180q5 5 10 1M133 181q5 4 10 -1M62 195q5 4 9 0M129 195q4 4 9 0" fill="none" stroke="${ML}" stroke-width="3" stroke-linecap="round"/>`;
   b+=`<path d="M76 146Q100 158 124 146Q126 164 117 172Q115 168 112 169Q111 180 104 186Q102 180 100 180Q98 180 96 186Q89 180 88 169Q85 168 83 172Q74 164 76 146Z" fill="${MG}"/><path d="M88 156Q100 162 112 156Q111 168 100 176Q89 168 88 156Z" fill="${MC}"/>`;
   const pata=x=>`<path d="M${x-20} 212Q${x-22} 198 ${x-10} 196H${x+10}Q${x+22} 198 ${x+20} 212Z" fill="${MG}"/><path d="M${x-6} 204v7M${x+6} 204v7" stroke="${ML}" stroke-width="2.500" stroke-linecap="round"/>`;
-  b+=pata(77)+pata(123);
+  b+=`<g class="si">${pata(77)}</g><g class="sd"${m==='saluda'?' style="display:none"':''}>${pata(123)}</g>`; // cuatro patas en total: al saludar, la levantada no está también en el suelo (pinta la muestra si baja el brazo)
   const br=s=>`<g class="${s<0?'bi':'bd'}"><path d="M${100+s*36} 170q${s*24} -6 ${s*32} -32" fill="none" stroke="${MK}" stroke-width="20" stroke-linecap="round"/><circle cx="${100+s*69}" cy="135" r="12" fill="${MG}"/><path d="M${100+s*69-4} 126v5M${100+s*69+4} 126v5" stroke="${ML}" stroke-width="2.300" stroke-linecap="round"/></g>`;
   return [b,m==='saluda'?br(1):m==='celebra'?br(-1)+br(1):''];
 }
@@ -2303,10 +2303,10 @@ function lHocico(m){
 function lCuerpo(m){
   const c={saluda:'M58 190C40 196 18 186 14 166Q20 168 24 163Q26 170 34 167Q42 172 60 168Z',celebra:'M140 196C160 204 186 196 190 176Q184 178 180 173Q178 180 170 177Q160 182 140 176Z'}[m]||'M142 190C160 196 182 186 186 166Q180 168 176 163Q174 170 166 167Q158 172 140 168Z';
   let b=`<path class="co" d="${c}" fill="${LN}" stroke="${LL}" stroke-width="2" stroke-linejoin="round"/>`;
-  b+=`<path d="M54 211Q45 206 49 197Q41 191 47 182Q41 173 50 166C56 146 78 136 100 136S144 146 150 166Q159 173 153 182Q159 191 151 197Q155 206 146 211Z" fill="${LN}"/>`;
+  b+=`<path d="M54 211Q45 206 49 197Q41 191 47 182Q41 173 50 166C56 146 78 136 100 136S144 146 150 166Q159 173 153 182Q159 191 151 197${m==='saluda'?'Q156 210 137':'Q155 206 146'} 211Z" fill="${LN}"/>`;
   b+=`<path d="M58 178q4 6 10 2M132 180q6 4 10 -2M64 192q5 5 9 0M127 192q4 5 9 0M94 184q6 5 12 0M84 174q5 5 10 1M106 175q5 4 10 -1" fill="none" stroke="${LL}" stroke-width="3" stroke-linecap="round"/>`;
   const pata=x=>`<path d="M${x-21} 213Q${x-25} 207 ${x-20} 203Q${x-20} 196 ${x-10} 196H${x+10}Q${x+20} 196 ${x+20} 203Q${x+25} 207 ${x+21} 213Z" fill="${LL}"/><path d="M${x-6} 205v6M${x+6} 205v6" stroke="${LD}" stroke-width="2.500" stroke-linecap="round"/>`;
-  b+=pata(76)+pata(124);
+  b+=`<g class="si">${pata(76)}</g><g class="sd"${m==='saluda'?' style="display:none"':''}>${pata(124)}</g>`;
   b+=`<path d="M66 150q34 22 68 0" fill="none" stroke="${LAZ}" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="167" r="8.500" fill="#FFD94F" stroke="${LD}" stroke-width="2"/>`;
   const br=s=>`<g class="${s<0?'bi':'bd'}"><path d="M${100+s*38} 172q${s*24} -6 ${s*32} -32" fill="none" stroke="${LN}" stroke-width="22" stroke-linecap="round"/><circle cx="${100+s*71}" cy="136" r="13" fill="${LL}"/><path d="M${100+s*71-4} 126v5M${100+s*71+4} 126v5" stroke="${LD}" stroke-width="2.300" stroke-linecap="round"/></g>`;
   return [b,m==='saluda'?br(1):m==='celebra'?br(-1)+br(1):''];
@@ -2338,8 +2338,8 @@ const MV=(()=>{
   const az=(a,b)=>a+Math.random()*(b-a),uno=l=>l[Math.floor(Math.random()*l.length)];
   // Personalidad: Bubu rápida e inquieta; Lucky, tranquilo.
   const SER={
-    b:{dib:bubu,resp:2600,am:.014,pest:[1700,4200],ges:[2200,4600],cf:.024,ca:13,bi:[64,170],bd:[136,170],oy:88,ox:24,top:16,oreja:1.25,cola:{saluda:[58,182],celebra:[142,190],x:[142,182]}},
-    l:{dib:lucky,resp:3900,am:.019,pest:[2800,6000],ges:[4600,8600],cf:.0115,ca:9,bi:[62,172],bd:[138,172],oy:92,ox:25,top:6,oreja:1,cola:{saluda:[58,182],celebra:[142,188],x:[142,182]}}};
+    b:{dib:bubu,resp:2600,am:.014,pest:[1700,4200],ges:[2200,4600],cf:.024,ca:13,bi:[64,170],bd:[136,170],suelo:[77,123],oy:88,ox:24,top:16,oreja:1.25,cola:{saluda:[58,182],celebra:[142,190],x:[142,182]}},
+    l:{dib:lucky,resp:3900,am:.019,pest:[2800,6000],ges:[4600,8600],cf:.0115,ca:9,bi:[62,172],bd:[138,172],suelo:[76,124],oy:92,ox:25,top:6,oreja:1,cola:{saluda:[58,182],celebra:[142,188],x:[142,182]}}};
   const perros=new Set();let raf=0,ult=0,acum=0,toque=0,on=true;
   // Con una ventana de pantalla completa encima no se ven: no gastan.
   const seVe=p=>p.ve&&!(jgd.open&&!jgd.contains(p.svg));
@@ -2354,7 +2354,7 @@ const MV=(()=>{
     monta(){
       this.svg.innerHTML=this.c.dib(this.m,this.o,this.h)+(this.chis||'');this.ya={};
       const $=c=>[...this.svg.getElementsByClassName(c)];
-      this.g={t:$('t'),cu:$('cu'),ca:$('ca'),oi:$('oi'),od:$('od'),co:$('co'),oj:$('oj'),ir:$('ir'),ce:$('ce'),cj:$('cj'),bi:$('bi'),bd:$('bd'),z1:$('z1'),z2:$('z2'),p1:$('p1'),p2:$('p2'),ct:$('ct'),ch:$('ch')};
+      this.g={t:$('t'),cu:$('cu'),ca:$('ca'),oi:$('oi'),od:$('od'),co:$('co'),oj:$('oj'),ir:$('ir'),ce:$('ce'),cj:$('cj'),bi:$('bi'),bd:$('bd'),si:$('si'),sd:$('sd'),z1:$('z1'),z2:$('z2'),p1:$('p1'),p2:$('p2'),ct:$('ct'),ch:$('ch')};
     }
     cara(o,h){if(o===this.o&&h===this.h)return;this.o=o;this.h=h;this.monta()}
     modo(m){this.m=this.o=this.h=m;this.monta()}
@@ -2433,6 +2433,9 @@ const MV=(()=>{
       this.pon('oi',`rotate(${n(this.orI)} 44 52)`);this.pon('od',`rotate(${n(this.orD)} 44 52)`);
       const q=c.cola[this.m]||c.cola.x;this.pon('co',`rotate(${n(co)} ${q[0]} ${q[1]})`);
       for(const [b,s,r,o] of [['bi',p.ai,p.ri,c.bi],['bd',p.ad,p.rd,c.bd]])if(this.g[b].length){const k=Math.max(0,s);this.ver(b,k>.04);this.pon(b,`translate(${o[0]} ${o[1]}) rotate(${n(r)}) scale(${n(k)}) translate(${-o[0]} ${-o[1]})`)}
+      // Patitas del suelo: la del lado que se levanta sola se esconde; con las dos arriba, está parado en las de atrás.
+      const bi=this.g.bi.length?Math.max(0,Math.min(1,p.ai)):0,bd=this.g.bd.length?Math.max(0,Math.min(1,p.ad)):0;
+      for(const [b,x,f] of [['si',c.suelo[0],1-Math.max(0,bi-bd)],['sd',c.suelo[1],1-Math.max(0,bd-bi)]]){this.ver(b,f>.04);this.pon(b,`translate(${n(x*(1-f))} ${n(212*(1-f))}) scale(${n(f)})`)}
       if(this.g.oj.length){
         const ce=Math.max(0,Math.min(1,p.ce)),cer=ce>.78;this.ver('oj',!cer);this.ver('ce',cer);
         this.g.oj.forEach((e,j)=>{const k=1-ce*.9,v=`translate(0 ${n(c.oy*(1-k))}) scale(1 ${n(k)})`;if(this.ya['oj'+j]!==v){this.ya['oj'+j]=v;e.setAttribute('transform',v)}});
