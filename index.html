@@ -547,7 +547,7 @@ function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 let custom=load(K_CUSTOM,[]), hidden=new Set(load(K_HIDDEN,[]));
 const K_LEARN='pron_v2_learned';
 let learned=new Set(load(K_LEARN,[]));
-function toggleLearn(id){if(learned.has(id))learned.delete(id);else{learned.add(id);repQuita(id)}save(K_LEARN,[...learned])}
+function toggleLearn(id){if(learned.has(id)){learned.delete(id);if(rep.v[id]&&rep.v[id][0]>APREND)repQuita(id)}else{learned.add(id);repQuita(id)}save(K_LEARN,[...learned])}
 
 const TYPES={work:'Trabajo',daily:'Día a día',legal:'Legal',jur:'Inglés jurídico',trap:'Trampas',verbs:'Verbos'};
 const LVL={f:'fácil',d:'difícil',m:'muy difícil'};
@@ -2920,8 +2920,9 @@ function numHTML(c){
 }
 
 /* ---------- hoy: repaso espaciado y sesión del día ---------- */
+// Tras el acierto de los 21 días (nivel APREND) la palabra queda aprendida, pero vuelve a los 60 y a los 120 días.
 // v: palabra → [nivel, fecha en que toca]. dia: cola de hoy. reg: lo hecho cada día. t: tipo de las palabras nuevas.
-const K_REP='pron_v2_repaso', PLAZOS=[1,3,7,21], HOY_REP=20, HOY_NUEVAS=5, HOY_FRASES=5;
+const K_REP='pron_v2_repaso', PLAZOS=[1,3,7,21,60,120], APREND=3, HOY_REP=20, HOY_NUEVAS=5, HOY_FRASES=5;
 const isoDia=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const diaMas=n=>{const h=new Date();return isoDia(new Date(h.getFullYear(),h.getMonth(),h.getDate()+n,12))};
 let rep=Object.assign({v:{},dia:null,reg:{},t:''},load(K_REP,{}));
@@ -2965,16 +2966,35 @@ function hoyMas(){
   d.cola.push(...(t.length?t:nuevasLista(m).filter(id=>!d.cola.includes(id)).slice(0,HOY_NUEVAS)));
   repSave();
 }
+// Del español al inglés: en los repasos de los 3, 21 y 120 días. Si se falla así, se repite así el mismo día (dia.inv).
+// Quedan fuera las que no se pueden preguntar bien: varias palabras en una ficha, el significado trae la palabra en inglés o es una explicación.
+function alReves(c){
+  const d=rep.dia,v=rep.v[c.id];
+  if(!(d.fal.includes(c.id)?(d.inv||[]).includes(c.id):v&&v[0]%2===1))return false;
+  const n=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[^a-z']+/g,' ').trim(),en=n(soloEn(c)),es=n(c.es);
+  return en.length>2&&!!es&&!/ \/ |\.\.\./.test(qEn(c))&&!/["“]/.test(c.es)&&!(' '+es+' ').includes(' '+en+' ');
+}
+const soloEn=c=>qEn(c).replace(/\s*\(.*?\)/g,'');
+function pistaEn(c){
+  const l=soloEn(c).split(/[\s-]+/).filter(x=>/[a-z]/i.test(x)),i=x=>x.match(/[a-zé]/i)[0].toLowerCase();
+  return l.length>1?`Son ${l.length} palabras: ${l.map(x=>i(x)+'…').join(' ')}`:`Empieza con “${i(l[0])}” y tiene ${l[0].match(/[a-zé]/gi).length} letras`;
+}
 function hoyResponde(id,ok){
-  const d=rep.dia,v=rep.v[id],repetida=d.fal.includes(id);
+  const d=rep.dia,v=rep.v[id],repetida=d.fal.includes(id),c=porId().get(id);
+  if(!ok&&!repetida&&c&&alReves(c))(d.inv=d.inv||[]).push(id);
   d.cola=d.cola.filter(x=>x!==id);
   if(!repetida)v?d.rv++:d.nv++;
   if(ok){
     regHoy().r++;d.ok++;
     if(repetida)d.fal=d.fal.filter(x=>x!==id); // ya quedó para mañana al fallarla
     else if(!v)rep.v[id]=[0,diaMas(PLAZOS[0])];
-    else if(v[0]>=PLAZOS.length-1){delete rep.v[id];learned.add(id);save(K_LEARN,[...learned]);toast('Pasó a tus palabras aprendidas.')}
-    else rep.v[id]=[v[0]+1,diaMas(PLAZOS[v[0]+1])];
+    else{
+      const ult=v[0]>=PLAZOS.length-1,nueva=v[0]>=APREND&&!learned.has(id);
+      if(nueva){learned.add(id);save(K_LEARN,[...learned])}
+      if(ult)delete rep.v[id];else rep.v[id]=[v[0]+1,diaMas(PLAZOS[v[0]+1])];
+      if(ult)toast('La recordaste después de cuatro meses. Ya no vuelve al repaso.');
+      else if(nueva)toast('Pasó a tus palabras aprendidas. Vuelve en '+PLAZOS[v[0]+1]+' días, para que no se olvide.');
+    }
   }else{
     rep.v[id]=[0,diaMas(PLAZOS[0])];if(!repetida)d.fal.push(id);d.cola.push(id);
   }
@@ -3103,10 +3123,10 @@ function renderSesion(m){
     return prTras();
   }
   const v=rep.v[id],fal=d.fal.includes(id),en=n=>n===1?'mañana':'en '+n+' días',ver=hoyV.ver===id;
-  const prox=fal||!v?en(1):v[0]>=PLAZOS.length-1?'queda aprendida':en(PLAZOS[v[0]+1]);
-  const vb=c.t==='verbs';
+  const prox=fal||!v?en(1):v[0]>=PLAZOS.length-1?'no vuelve más':(v[0]===APREND&&!learned.has(id)?'aprendida, vuelve ':'')+en(PLAZOS[v[0]+1]);
+  const vb=c.t==='verbs',inv=alReves(c);
   $('#main').innerHTML=`${prCab()}<div class="quiz-card"><div class="quiz-sub">${fal?'Otra vez':v?'Repaso':'Nueva'} · ${d.cola.length===1?'queda 1':'quedan '+d.cola.length}</div>
-    <div class="quiz-prompt" lang="en">${esc(qEn(c))}</div>
+    ${inv&&!ver?`<div class="quiz-sub" style="margin-top:8px">¿Cómo se dice en inglés?</div><div class="quiz-prompt" lang="es">${esc(c.es)}</div><div class="quiz-sub">${pistaEn(c)}</div>`:`<div class="quiz-prompt" lang="en">${esc(qEn(c))}</div>`}
     ${ver?`<div class="reveal"><div style="display:flex;justify-content:center">${vb?pron(c.bf,c.bi,c.bs||c.b):pron(c.f,c.i,spokenOf(c))}</div><div class="es">${esc(c.es)}</div>
       ${vb&&c.b!=='be'?`<div class="forms" style="text-align:left"><div class="form"><small>Pasado</small><b>${esc(c.p)}</b><span class="son">${senas(c.pf,c.pi)}</span>${sayBtn(c.ps||c.p.split(' / ').join(', '),1)}</div><div class="form"><small>Participio</small><b>${esc(c.pt)}</b><span class="son">${senas(c.ptf,c.pti)}</span>${sayBtn(c.pts||c.pt,1)}</div></div>`:''}
       ${c.ex&&c.ex!==c.en?exLine(c.ex):''}${notaDe(c)?`<div class="note" style="text-align:left">${esc(notaDe(c))}</div>`:''}</div>
@@ -5509,7 +5529,7 @@ document.addEventListener('click',ev=>{
 
 /* ---------- ayuda: instrucciones detrás del botón "?" ---------- */
 const AYUDA={
-  hoy:['Cómo funciona Hoy',()=>`<p>Son tres pasos: repaso, sonido del día y cinco frases en Hablar. Puedes hacerlos por partes y en cualquier orden: lo que avances queda guardado.</p><p>El ejercicio y el podcast son un extra. No hacen falta para completar el día.</p><p>En la semana, <b>✓</b> es un día completo y <b>•</b>, un día con una parte hecha. La <b>z</b> es tu día libre.</p><p>Basta una parte del día para mantener la racha. Toca la racha o tu nivel para ver tus puntos y medallas.</p><p>Toca un círculo para ver ese paso.</p>`],
+  hoy:['Cómo funciona Hoy',()=>`<p>Son tres pasos: repaso, sonido del día y cinco frases en Hablar. Puedes hacerlos por partes y en cualquier orden: lo que avances queda guardado.</p><p>En el repaso, cada palabra vuelve a los 1, 3, 7 y 21 días. Ahí queda aprendida, pero vuelve a los 60 y a los 120, para que no se olvide. A veces te la pregunta en español, para que la digas en inglés. “Ya la domino” la saca del repaso.</p><p>El ejercicio y el podcast son un extra. No hacen falta para completar el día.</p><p>En la semana, <b>✓</b> es un día completo y <b>•</b>, un día con una parte hecha. La <b>z</b> es tu día libre.</p><p>Basta una parte del día para mantener la racha. Toca la racha o tu nivel para ver tus puntos y medallas.</p><p>Toca un círculo para ver ese paso.</p>`],
   quiz:['Cómo funciona Práctica',()=>`<p>Elige un ejercicio. Dentro, la barra de arriba avanza por rondas de diez respuestas; la ✕ te saca cuando quieras.</p><p>El número de cada ejercicio cuenta tus aciertos. Las estrellas suben con ellos y nunca bajan: la primera llega con un cuarto de la meta, la segunda con seis décimos y la tercera con nueve décimos.</p><p>Bubu y Lucky se turnan para darte ánimo y salen juntos cada cinco aciertos seguidos.</p>`],
   pod:['Cómo usar el podcast',()=>podView.ep?{d:'<p>Escucha la frase y escríbela en inglés. No importan las mayúsculas, la puntuación ni las contracciones.</p>',q:'<p>Escucha primero el episodio, ojalá sin mirar el texto, y después responde.</p>',r:'<p>Elige un personaje y una escena. El otro habla con su voz; cuando te toca a ti, el audio se calla y dices tu frase.</p><p>Arriba puedes cambiar el guion, el tiempo para hablar y la velocidad.</p>',w:'<p>Son las palabras de la app que aparecen en este episodio, con su pronunciación.</p>'}[podView.sec]||'<p>Toca una palabra para ver su ficha.</p><p><b>▶</b> escucha desde esa frase. El botón de la derecha la repite hasta que la detengas.</p>'
     :`<p>Son conversaciones en inglés claro para repetir mientras suenan.</p><p><b>▶</b> reproduce el episodio. Toca el título para ver el texto, las palabras y los ejercicios.</p>${podCaches?'<p>La flecha hacia abajo lo descarga para escucharlo sin internet. Si vas a manejar, descárgalo antes de partir. Para quitar la descarga, toca el título.</p>':'<p>Si vas a manejar, elige el episodio antes de partir.</p>'}`],
@@ -5574,7 +5594,7 @@ function leerCopia(txt){
 function aplicarCopia(c){
   // Repaso: manda lo de este teléfono; de cada día queda lo que más se hizo.
   if(!Object.keys(rep.v).length&&!rep.t)rep.t=c.repaso.t;
-  for(const id in c.repaso.v)if(!rep.v[id]&&!learned.has(id))rep.v[id]=c.repaso.v[id];
+  for(const id in c.repaso.v)if(!rep.v[id]&&(!learned.has(id)||c.repaso.v[id][0]>APREND))rep.v[id]=c.repaso.v[id];
   for(const k in c.repaso.reg){const a=rep.reg[k]||(rep.reg[k]={r:0,h:0,p:0,s:0,rf:0}),b=c.repaso.reg[k];for(const x in b)a[x]=Math.max(a[x]||0,b[x])}
   for(const k in c.pares)if(!oido[k])oido[k]=c.pares[k];
   save(K_PAR,oido);
